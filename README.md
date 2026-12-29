@@ -130,7 +130,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=18` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=19` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 

@@ -93,7 +93,7 @@ async function abrirPortal(doLogin) {
 let avisos = [], avisosTodos = false;
 function renderAvisos() {
   const av = $('avisos'); av.innerHTML = '';
-  if (!avisos.length) av.appendChild(el('p', 'nota', 'Nenhum aviso no momento.'));
+  av.hidden = !avisos.length;
   (avisosTodos ? avisos : avisos.slice(0, 3)).forEach(a => { const d = el('article', 'aviso-item'); d.append(el('span', 'data-chip', SITE.dataBonita(a.data)), el('b', '', a.titulo), el('p', '', a.texto)); av.appendChild(d); });
   const mais = $('avisos-mais'); mais.hidden = avisos.length <= 3;
   mais.textContent = avisosTodos ? 'Mostrar só os mais recentes' : 'Ver todos os avisos (' + avisos.length + ')';
