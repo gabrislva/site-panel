@@ -1,0 +1,33 @@
+# A cada hora, copia o que foi publicado no painel para conteudo-painel.js.
+name: Atualizar conteúdo do painel
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [config.js, ferramentas/**, .github/workflows/conteudo.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency: conteudo-painel
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ferramentas/atualizar-conteudo.js
+      - name: Publicar se mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add conteudo-painel.js
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Atualiza conteúdo do painel'
+          git pull --rebase
+          git push
+          # Commits feitos por uma ação não atualizam o GitHub Pages sozinhos
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo '::warning::Peça a publicação do Pages manualmente.'

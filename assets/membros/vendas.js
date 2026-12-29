@@ -29,9 +29,9 @@ $('f-venda').addEventListener('submit', async e => {
   finally { b.disabled = false; b.textContent = 'Registrar venda'; }
 });
 async function carregarVendas() {
-  const tb = $('vd-linhas'); $('vd-vazio').hidden = false; $('vd-vazio').textContent = 'Carregando…'; tb.innerHTML = '';
+  const tb = $('vd-linhas'); if (!jaCarregou.vendas) { $('vd-vazio').hidden = false; $('vd-vazio').textContent = 'Carregando…'; }
   try {
-    const r = await api('vdListar');
+    const r = await api('vdListar'); jaCarregou.vendas = true; tb.innerHTML = '';
     document.querySelectorAll('#painel-vendas-th, [data-painel="vendas"] .so-gestor').forEach(x => x.hidden = !r.podeGerir);
     $('vd-lista-titulo').textContent = r.podeGerir ? 'Todas as vendas' : 'Minhas vendas';
     r.vendas.forEach(v => {
@@ -50,6 +50,6 @@ async function carregarVendas() {
       tr.appendChild(ac); tb.appendChild(tr);
     });
     $('vd-vazio').hidden = r.vendas.length > 0; $('vd-vazio').textContent = 'Nenhuma venda registrada ainda.';
-  } catch (e) { if (!e.sessao) $('vd-vazio').textContent = e.message; }
+  } catch (e) { erroAoAtualizar(e, jaCarregou.vendas, $('vd-vazio'), $('vd-erro')); }
 }
 $('vd-atualizar').addEventListener('click', () => { carregarItens(); carregarVendas(); });

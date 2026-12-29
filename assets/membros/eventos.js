@@ -4,9 +4,9 @@
 let eventos = [], eventoAtual = null, chamada = [], chamadaOriginal = {};
 async function carregarEventos() {
   if (!podeGerir()) return;
-  $('ev-vazio').hidden = false; $('ev-vazio').textContent = 'Carregando eventos…'; $('ev-lista').innerHTML = '';
-  try { eventos = (await api('evListar')).eventos; renderEventos(); }
-  catch (e) { if (!e.sessao) $('ev-vazio').textContent = e.message; }
+  if (!jaCarregou.eventos) { $('ev-vazio').hidden = false; $('ev-vazio').textContent = 'Carregando eventos…'; }
+  try { eventos = (await api('evListar')).eventos; jaCarregou.eventos = true; renderEventos(); }
+  catch (e) { erroAoAtualizar(e, jaCarregou.eventos, $('ev-vazio'), $('ev-erro')); }
 }
 $('ev-atualizar').addEventListener('click', carregarEventos);
 function renderEventos() {

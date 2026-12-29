@@ -80,9 +80,10 @@ $('rb-novo').addEventListener('click', () => {
 /* ---------- Meus pedidos ---------- */
 function pilula(st) { return el('span', 'pilula st-' + String(st).normalize('NFD').replace(/[^\w]/g, ''), st); }
 async function carregarMeus() {
-  const box = $('meus'); box.innerHTML = ''; box.appendChild(el('p', 'nota', 'Carregando…'));
+  const box = $('meus');
+  if (!jaCarregou.meus) { box.innerHTML = ''; box.appendChild(el('p', 'nota', 'Carregando…')); }
   try {
-    const r = await api('rbMeus');
+    const r = await api('rbMeus'); jaCarregou.meus = true;
     box.innerHTML = '';
     if (!r.pedidos.length) { box.appendChild(el('div', 'vazio', 'Você ainda não fez nenhum pedido. Use "Pedir reembolso" quando precisar.')); return; }
     r.pedidos.forEach(p => {
@@ -102,9 +103,9 @@ async function carregarMeus() {
 /* ---------- Aprovar ---------- */
 async function carregarAprovacao(silencioso) {
   if (!podeAprovar()) return;
-  if (!silencioso) { $('ap-vazio').hidden = false; $('ap-vazio').textContent = 'Carregando pedidos…'; $('ap-linhas').innerHTML = ''; }
+  if (!silencioso && !jaCarregou.aprovar) { $('ap-vazio').hidden = false; $('ap-vazio').textContent = 'Carregando pedidos…'; $('ap-linhas').innerHTML = ''; }
   try {
-    const r = await api('rbListar');
+    const r = await api('rbListar'); jaCarregou.aprovar = true;
     pedidos = r.pedidos;
     const meuStatus = ehPres() ? 'Aprovado' : 'Pendente';
     const pend = pedidos.filter(p => p.status === meuStatus).length;
@@ -116,7 +117,7 @@ async function carregarAprovacao(silencioso) {
     projs.forEach(p => { const o = el('option', '', p); o.value = p; sel.appendChild(o); });
     sel.value = projs.includes(v) ? v : '';
     renderAprovacao();
-  } catch (e) { if (!silencioso && !e.sessao) { $('ap-vazio').textContent = e.message; } }
+  } catch (e) { if (!silencioso && !e.sessao) { $('ap-vazio').hidden = false; $('ap-vazio').textContent = 'Não foi possível atualizar: ' + e.message; } }
 }
 $('ap-atualizar').addEventListener('click', () => carregarAprovacao());
 function filtrados(ignorarStatus) {

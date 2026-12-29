@@ -19,10 +19,16 @@ try { token = localStorage.getItem('portal-token') || ''; } catch (e) {}
 const guardar = t => { token = t; try { t ? localStorage.setItem('portal-token', t) : localStorage.removeItem('portal-token'); } catch (e) {} };
 
 // Toda chamada do portal leva o token; sessão expirada volta para o login
+let chamadas = 0;
 async function api(acao, dados) {
+  document.body.classList.toggle('ocupado', ++chamadas > 0); // faixa fina no topo enquanto atualiza
   try { return await API.post(Object.assign({ action: acao, token }, dados || {})); }
   catch (e) { if (e.sessao) { sairLocal(); mostrarErroLogin(e.message); } throw e; }
+  finally { document.body.classList.toggle('ocupado', --chamadas > 0); }
 }
+// Ao voltar para uma aba, o que já foi carregado continua na tela e é atualizado por trás.
+// Só a primeira vez mostra "Carregando…".
+const jaCarregou = {};
 
 /* ---------- Login ---------- */
 // Mostra uma das telas de entrada: login, esqueci ou redefinir (senha.js)
@@ -41,10 +47,10 @@ $('f-login').addEventListener('submit', async e => {
   if (!API.configurado()) { mostrarErroLogin('Sistema ainda não configurado: preencha API_URL em config.js.'); return; }
   const b = $('l-entrar'); b.disabled = true; b.textContent = 'Entrando…';
   try {
-    const r = await API.post({ action: 'login', email, senha });
+    const r = await API.post({ action: 'login', email, senha, inicio: querInicio() });
     guardar(r.token); $('l-senha').value = '';
     if (ultimoEmail && ultimoEmail !== r.perfil.email) { location.reload(); return; } // entrou outra pessoa: apaga o que a anterior carregou
-    await abrirPortal();
+    await abrirPortal(r);
   } catch (err) { mostrarErroLogin(err.message); }
   finally { b.disabled = false; b.textContent = 'Entrar'; }
 });
@@ -64,8 +70,11 @@ $('b-sair').addEventListener('click', async () => {
   history.replaceState(null, '', location.pathname); location.reload();
 });
 
-async function abrirPortal() {
-  const r = await api('eu');
+const querInicio = () => !location.hash || location.hash === '#inicio';
+// O login já traz tudo que a primeira tela precisa; ao recarregar a página, vem na ação "eu"
+async function abrirPortal(doLogin) {
+  const r = doLogin && doLogin.avisos ? doLogin : await api('eu', { inicio: querInicio() });
+  dashPronto = r.dash || null;
   perfil = r.perfil; servidorAntigo = perfil.area === undefined;
   if (AREAS.includes(perfil.papel)) perfil.papel = diretoria(perfil.papel);
   filtroStatus = perfil.papel === PRES ? 'Aprovado' : 'Pendente';
@@ -114,7 +123,7 @@ function rota() {
   if (aba === 'caixa') carregarCaixa();
   if (aba === 'atividades') carregarAtividades();
   if (aba === 'eventos') carregarEventos();
-  if (aba.indexOf('site-') === 0) carregarCms(aba.slice(5));
+  if (aba.indexOf('site-') === 0) carregarCms(aba.slice(5), true);
   if (aba === 'meus') carregarMeus();
   if (aba === 'aprovar') carregarAprovacao();
 }
@@ -137,4 +146,11 @@ async function confirmarEExecutar(btn, textoConfirmar, acao, caixaErro, textoExe
   try { await acao(); }
   catch (err) { if (!err.sessao) { caixaErro.textContent = err.message; caixaErro.hidden = false; } }
   finally { normal(); }
+}
+
+/** Falha ao carregar uma lista: na primeira vez, no lugar dela; depois, num aviso, mantendo o que já estava na tela. */
+function erroAoAtualizar(e, haviaDados, vazio, caixaErro) {
+  if (e.sessao) return;
+  if (!haviaDados) { vazio.hidden = false; vazio.textContent = e.message; return; }
+  caixaErro.textContent = 'Não foi possível atualizar. Os dados abaixo podem estar desatualizados. ' + e.message; caixaErro.hidden = false;
 }

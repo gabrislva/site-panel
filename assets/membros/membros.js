@@ -3,9 +3,9 @@
 /* ---------- Membros (Presidência e Gestão de Pessoas) ---------- */
 async function carregarMembros() {
   if (!podeGerir()) return;
-  $('mb-vazio').hidden = false; $('mb-vazio').textContent = 'Carregando membros…'; $('mb-linhas').innerHTML = '';
-  try { membros = (await api('mbListar')).membros; renderMembros(); }
-  catch (e) { if (!e.sessao) $('mb-vazio').textContent = e.message; }
+  if (!jaCarregou.membros) { $('mb-vazio').hidden = false; $('mb-vazio').textContent = 'Carregando membros…'; }
+  try { membros = (await api('mbListar')).membros; jaCarregou.membros = true; renderMembros(); }
+  catch (e) { erroAoAtualizar(e, jaCarregou.membros, $('mb-vazio'), $('mb-erro')); }
 }
 $('mb-atualizar').addEventListener('click', carregarMembros);
 $('mb-busca').addEventListener('input', renderMembros);

@@ -113,36 +113,24 @@ window.CONTEUDO = {
 
     privacidade: {
       titulo: 'Política de privacidade',
-      abertura: 'Esta política explica quais dados pessoais a Associação Atlética de Economia da UFSC (ATECO UFSC) usa neste site e na Área do membro, para quê e quais são os seus direitos pela Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018). A ATECO UFSC é a controladora desses dados, ou seja, é quem decide como eles são usados.',
+      abertura: 'Esta política explica como a Associação Atlética de Economia da UFSC (ATECO UFSC) usa dados pessoais, para quê e quais são os seus direitos pela Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018). A ATECO UFSC é a controladora desses dados, ou seja, é quem decide como eles são usados.',
       secoes: [
         { titulo: 'Quais dados usamos e para quê', lista: [
-          'Formulário de contato: nome, e-mail, assunto e mensagem, para responder a você.',
-          'Cadastro de membro: nome, e-mail, senha, cargo, área, foto (opcional) e data do último acesso, para dar acesso à Área do membro.',
-          'Reembolsos: dados da despesa, comprovante, chave PIX ou dados bancários e histórico do pedido, para analisar, pagar e prestar contas.',
-          'Vendas, compras e caixa: quem registrou cada operação, para controlar o estoque e o dinheiro da atlética.',
-          'Atividades: quem criou, quem é responsável e as mudanças de status, para organizar o trabalho e avisar por e-mail.',
-          'Eventos internos: presenças, faltas e justificativas, para acompanhar a participação da equipe.'
+          'De quem fala com a gente pelo site: nome, e-mail e mensagem, para responder.',
+          'De quem faz parte da equipe: dados de identificação, contato e acesso, foto (opcional), dados de pagamento e comprovantes, quando necessários, e registros da participação, para organizar as atividades, fazer pagamentos e prestar contas.'
         ] },
         { titulo: 'Por que podemos usar esses dados', texto: [
-          'Usamos os dados de contato para atender ao seu pedido. Os dados de membros são usados para manter a relação entre a pessoa e a atlética, pagar reembolsos, cumprir obrigações legais e atender ao interesse legítimo de organizar as atividades e prestar contas. A foto de perfil é opcional, e você pode removê-la quando quiser em Minha conta.'
+          'Usamos os dados para atender aos pedidos de quem nos procura, manter a relação com quem faz parte da equipe, fazer pagamentos, cumprir obrigações legais e atender ao interesse legítimo de organizar as atividades e prestar contas. A foto é opcional e pode ser removida quando a pessoa quiser.'
         ] },
-        { titulo: 'Quem pode ver', lista: [
-          'Mensagens de contato: quem cuida do e-mail e da planilha da atlética.',
-          'Reembolsos, com PIX e comprovantes: a própria pessoa, o Financeiro e a Presidência.',
-          'Cadastro e presenças: a própria pessoa, a Gestão de Pessoas e a Presidência.',
-          'Atividades: a Presidência e as diretorias veem todas; os membros veem as da própria área e as que receberam.',
-          'Rankings de vendas e de presença: todos os membros com acesso veem nome, foto e resultado.',
-          'Fotos de perfil: ficam em um link do Google Drive que abre para qualquer pessoa que tenha o endereço.',
-          'Quem administra a planilha e a conta Google da atlética tem acesso técnico a todos os dados guardados nelas.'
-        ] },
-        { titulo: 'Serviços que usamos', texto: [
-          'O site fica hospedado no GitHub Pages. Os dados ficam em serviços do Google (Planilhas, Drive, Apps Script e e-mail), e as letras do site vêm do Google Fonts. Esses serviços podem receber dados técnicos, como o endereço IP, e guardar informações em servidores fora do Brasil. Não vendemos dados pessoais.'
+        { titulo: 'Quem pode ver', texto: [
+          'O acesso é limitado conforme a função de cada pessoa na atlética. Dados de pagamento ficam restritos à própria pessoa e a quem cuida das finanças e da administração. Nome, foto e resultados de participação podem ser vistos pela equipe. A foto de perfil também pode ser aberta por quem tiver o endereço dela.',
+          'Usamos fornecedores de tecnologia para hospedar o site, guardar informações e enviar e-mails. Eles podem receber dados técnicos, como o endereço IP, e guardar informações em servidores fora do Brasil. Não vendemos dados pessoais.'
         ] },
         { titulo: 'O que fica no seu navegador', texto: [
-          'Guardamos no navegador uma cópia do conteúdo público, para o site abrir mais rápido, e o código que mantém você conectado à Área do membro. Não usamos cookies de publicidade. Em computador compartilhado, clique em Sair ao terminar.'
+          'Guardamos no navegador uma cópia do conteúdo público, para o site abrir mais rápido, e, para quem faz parte da equipe, a informação que mantém o acesso aberto. Não usamos cookies de publicidade.'
         ] },
         { titulo: 'Por quanto tempo guardamos', texto: [
-          'Guardamos os dados enquanto forem necessários para as finalidades acima. Quando uma pessoa deixa a atlética, o cadastro pode ser excluído. Registros de reembolsos, vendas e caixa podem ser mantidos pelo tempo necessário para prestar contas e cumprir obrigações legais.'
+          'Guardamos os dados enquanto forem necessários para as finalidades acima. Quando uma pessoa deixa a equipe, o cadastro pode ser excluído. Registros financeiros podem ser mantidos pelo tempo necessário para prestar contas e cumprir obrigações legais.'
         ] },
         { titulo: 'Seus direitos', texto: ['Você pode pedir, a qualquer momento e sem custo:'], lista: [
           'a confirmação de que usamos seus dados e uma cópia deles;',
@@ -163,30 +151,26 @@ window.CONTEUDO = {
 
     termos: {
       titulo: 'Termos de uso',
-      abertura: 'Ao usar este site e a Área do membro, você concorda com as regras abaixo.',
+      abertura: 'Ao usar este site, você concorda com as regras abaixo.',
       secoes: [
         { titulo: 'Para que serve', texto: [
-          'O site divulga as atividades da ATECO UFSC. A Área do membro é uma ferramenta interna para atividades, reembolsos, vendas, estoque, caixa, eventos e conteúdo do site.'
+          'O site divulga as atividades da ATECO UFSC e oferece acesso restrito a quem faz parte da equipe.'
         ] },
-        { titulo: 'Sua conta', lista: [
-          'O acesso é pessoal e criado pela Presidência ou pela Gestão de Pessoas.',
-          'Não compartilhe sua senha. Se desconfiar que alguém a descobriu, troque em Minha conta ou use Esqueci minha senha.',
-          'O acesso pode ser bloqueado ou excluído quando a pessoa deixa a atlética ou descumpre estes termos.'
+        { titulo: 'Acesso restrito', lista: [
+          'O acesso é pessoal e concedido pela atlética. Não compartilhe sua senha.',
+          'Registre informações verdadeiras e envie só arquivos que você pode compartilhar.',
+          'Use os dados de outras pessoas apenas nas atividades da atlética, sem copiar nem divulgar.',
+          'Não tente acessar áreas ou dados que não são da sua função.',
+          'O acesso pode ser bloqueado ou excluído quando a pessoa deixa a equipe ou descumpre estes termos.'
         ] },
-        { titulo: 'O que esperamos de você', lista: [
-          'Registrar informações verdadeiras, inclusive em pedidos de reembolso, vendas e presenças.',
-          'Enviar só comprovantes e fotos que você pode compartilhar.',
-          'Usar os dados de outras pessoas apenas nas atividades da atlética, sem copiar nem divulgar.',
-          'Não tentar acessar áreas ou dados que não são do seu cargo.'
-        ] },
-        { titulo: 'Conteúdo do site', texto: [
-          'Textos, fotos e a marca da ATECO UFSC pertencem à atlética ou a quem autorizou o uso. Se você aparece em uma foto e quer que ela saia do site, fale com a gente pelo Contato.'
+        { titulo: 'Conteúdo e direitos autorais', texto: [
+          'Textos, fotos, a marca da ATECO UFSC e os sistemas do site pertencem à atlética ou a quem autorizou o uso, e não podem ser copiados sem autorização. Se você aparece em uma foto e quer que ela saia do site, fale com a gente pelo Contato.'
         ] },
         { titulo: 'Parceiros e links', texto: [
           'O site pode ter links de parceiros e redes sociais. Cada um tem as próprias regras, e as ofertas dos parceiros são responsabilidade deles.'
         ] },
         { titulo: 'Funcionamento', texto: [
-          'Procuramos manter tudo no ar e correto, mas o site depende de serviços de terceiros e pode ficar indisponível ou ter erros. Se encontrar um problema, avise pelo Contato.'
+          'Procuramos manter tudo no ar e correto, mas o site pode ficar indisponível ou ter erros. Se encontrar um problema, avise pelo Contato.'
         ] },
         { titulo: 'Mudanças e lei aplicável', texto: [
           'Estes termos podem mudar, e a versão mais recente fica sempre nesta página. Aplica-se a lei brasileira.'

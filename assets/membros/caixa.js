@@ -6,7 +6,8 @@ async function carregarCaixa() {
   if (!podeAprovar()) return;
   if (!$('cx-mes').value) $('cx-mes').value = hojeLocal().slice(0, 7);
   const mes = $('cx-mes').value;
-  $('cx-erro').hidden = true; $('cx-linhas').innerHTML = ''; $('cx-vazio').hidden = false; $('cx-vazio').textContent = 'Carregando…';
+  $('cx-erro').hidden = true;
+  if (!caixa || caixa.mes !== mes) { $('cx-linhas').innerHTML = ''; $('cx-vazio').hidden = false; $('cx-vazio').textContent = 'Carregando…'; }
   try {
     const r = await api('cxListar', { mes });
     if ($('cx-mes').value !== mes) return; // a pessoa já trocou de mês: vale a resposta mais nova

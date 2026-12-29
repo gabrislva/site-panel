@@ -72,7 +72,9 @@ const RB_STATUS = ['Pendente', 'Aprovado', 'Recusado', 'Pago', 'Em revisão'];
 
 /** Planilha do portal: a planilha onde o script foi aberto (Extensões > Apps Script).
  *  Se o script foi criado solto em script.google.com, usa/cria uma planilha e guarda o ID em PLANILHA_ID. */
-function ss_() {
+let PLANILHA = null; // aberta uma vez só por chamada: abrir de novo a cada aba deixava tudo mais lento
+function ss_() { return PLANILHA || (PLANILHA = abrirPlanilha_()); }
+function abrirPlanilha_() {
   const props = PropertiesService.getScriptProperties();
   const id = (props.getProperty('PLANILHA_ID') || '').trim();
   if (id) return SpreadsheetApp.openById(id);
@@ -120,6 +122,7 @@ function configurar() {
   // Nomes antigos de papel: Admin → Presidência, Aprovador e Financeiro → Diretoria de Financeiro, Marketing → Diretoria de Marketing…
   const papeis = mem.getRange(2, M.papel + 1, Math.max(mem.getLastRow() - 1, 1), 1);
   papeis.setValues(papeis.getValues().map(r => [r[0] ? papelNome_(r[0]) : r[0]]));
+  LIDAS = {}; // os papéis acabaram de mudar
   membros_().forEach(x => { const a = area_(x.r); if (String(x.r[M.area] || '') !== a) mem.getRange(x.linha, M.area + 1).setValue(a); });
 
   let av = ss.getSheetByName(ABAS.avisos);
@@ -167,9 +170,10 @@ function configurar() {
 
 /* ------------------------------------------------------------- roteador */
 
-function doGet() { return json_({ ok: true, servico: 'portal', versao: 'atividades-1' }); }
+function doGet() { return json_({ ok: true, servico: 'portal', versao: 'rapido-1' }); }
 
 function doPost(e) {
+  LIDAS = {}; PLANILHA = null;
   try {
     const b = JSON.parse(e.postData.contents || '{}');
     const acoes = {
@@ -196,6 +200,17 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 /* -------------------------------------------------------------- helpers */
 
 function aba_(nome) { return ss_().getSheetByName(nome); }
+/** Linhas de uma aba, sem o cabeçalho, lidas uma vez só por chamada. Só para consultar: quem vai gravar lê de novo. */
+let LIDAS = {};
+function linhas_(nome) {
+  if (!LIDAS[nome]) {
+    const a = aba_(nome); if (!a) throw new Error('A aba "' + nome + '" não existe. Rode a função configurar no Apps Script.');
+    LIDAS[nome] = a.getDataRange().getValues().slice(1);
+  }
+  return LIDAS[nome];
+}
+/** Trava de gravação. Depois de esperar a vez, o que foi lido antes pode ter mudado. */
+function travar_(ms) { const lock = LockService.getScriptLock(); lock.waitLock(ms || 20000); LIDAS = {}; return lock; }
 function txt_(v, max) { const s = String(v == null ? '' : v).trim().slice(0, max || 2000); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 function emailOk_(s) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s || '')); }
 function agora_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'); }
@@ -218,7 +233,7 @@ function lerConfig_() {
 }
 
 function membros_() {
-  return aba_(ABAS.membros).getDataRange().getValues().slice(1)
+  return linhas_(ABAS.membros)
     .map((r, i) => ({ linha: i + 2, r }))
     .filter(x => x.r[M.email]);
 }
@@ -263,16 +278,28 @@ function guardarSessao_(token, r) {
   CacheService.getScriptCache().put('s_' + token, perfil_(r).email + '|' + marcaSenha_(r), SESSAO_HORAS * 3600);
 }
 
-/** Confere o token e devolve o membro (relido da planilha a cada chamada). */
+/* Quem é a pessoa da sessão fica guardado por alguns minutos, para não ler a aba Membros a cada clique.
+ * Mudanças pelo painel valem na hora; edições feitas direto na planilha, em até MEMBRO_CACHE_MIN minutos. */
+const MEMBRO_CACHE_MIN = 5;
+function esquecerMembro_(email) { CacheService.getScriptCache().remove('m_' + email); }
+function membroDaSessao_(email) {
+  const cache = CacheService.getScriptCache(), g = cache.get('m_' + email);
+  if (g) return JSON.parse(g);
+  const m = acharMembro_(email); if (!m) return null;
+  const x = { perfil: perfil_(m.r), ativo: ativo_(m.r), marca: marcaSenha_(m.r) }; // a senha em si não é guardada
+  try { cache.put('m_' + email, JSON.stringify(x), MEMBRO_CACHE_MIN * 60); } catch (e) { /* foto grande demais para o cache */ }
+  return x;
+}
+
+/** Confere o token e devolve o perfil de quem está usando. */
 function sessao_(token, papeisPermitidos) {
   if (!token) throw erroSessao_();
-  const guardado = CacheService.getScriptCache().get('s_' + token);
+  const cache = CacheService.getScriptCache(), guardado = cache.get('s_' + token);
   if (!guardado) throw erroSessao_();
-  const corte = guardado.lastIndexOf('|');
-  const m = acharMembro_(guardado.slice(0, corte));
-  if (!m || !ativo_(m.r) || guardado.slice(corte + 1) !== marcaSenha_(m.r)) throw erroSessao_();
-  guardarSessao_(token, m.r); // renova
-  const p = perfil_(m.r);
+  const corte = guardado.lastIndexOf('|'), x = membroDaSessao_(guardado.slice(0, corte));
+  if (!x || !x.ativo || guardado.slice(corte + 1) !== x.marca) throw erroSessao_();
+  cache.put('s_' + token, guardado, SESSAO_HORAS * 3600); // renova
+  const p = x.perfil;
   if (papeisPermitidos && papeisPermitidos.indexOf(p.papel) < 0) throw new Error('Seu papel (' + p.papel + ') não tem acesso a esta função.');
   return p;
 }
@@ -312,9 +339,11 @@ function login_(b) {
     throw new Error('E-mail ou senha incorretos.');
   }
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+  esquecerMembro_(perfil_(m.r).email); // a senha conferida é a da planilha: a sessão nasce com os dados atuais
   guardarSessao_(token, m.r);
   aba_(ABAS.membros).getRange(m.linha, M.acesso + 1).setValue(new Date());
-  return { ok: true, token, perfil: perfil_(m.r) };
+  // Já devolve o que a primeira tela precisa, em vez de o site fazer mais duas chamadas
+  return Object.assign({ token }, eu_({ token, inicio: b.inicio }));
 }
 
 function sair_(b) { if (b.token) CacheService.getScriptCache().remove('s_' + b.token); return { ok: true }; }
@@ -325,7 +354,9 @@ function eu_(b) {
     .filter(r => r[1] && String(r[3]).trim().toLowerCase() === 'sim')
     .map(r => ({ data: fmt_(r[0], 'yyyy-MM-dd'), titulo: String(r[1]), texto: String(r[2] || '') }))
     .sort((a, c) => c.data.localeCompare(a.data)).slice(0, 20);
-  return { ok: true, perfil: p, avisos, reembolsoAtivo: true };
+  const res = { ok: true, perfil: p, avisos, reembolsoAtivo: true };
+  if (b.inicio) { try { res.dash = dash_(b); } catch (e) { /* o site pede de novo e mostra o erro */ } }
+  return res;
 }
 
 function trocarSenha_(b) {
@@ -335,7 +366,7 @@ function trocarSenha_(b) {
   const m = acharMembro_(p.email);
   if (String(m.r[M.senha]) !== String(b.atual || '')) throw new Error('A senha atual não confere.');
   aba_(ABAS.membros).getRange(m.linha, M.senha + 1).setNumberFormat('@').setValue(nova);
-  m.r[M.senha] = nova; guardarSessao_(b.token, m.r); // este acesso continua; os outros caem
+  esquecerMembro_(p.email); m.r[M.senha] = nova; guardarSessao_(b.token, m.r); // este acesso continua; os outros caem
   return { ok: true };
 }
 
@@ -380,13 +411,14 @@ function redefinir_(b) {
   validarSenha_(nova);
   const invalido = 'Este link venceu ou já foi usado. Peça outro em "Esqueci minha senha".';
   if (!/^[a-f0-9]{64}$/.test(token)) throw new Error(invalido);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const cache = CacheService.getScriptCache(), email = cache.get('rs_' + token);
     const m = email ? acharMembro_(email) : null;
     if (!m || !ativo_(m.r)) throw new Error(invalido);
     cache.remove('rs_' + token); cache.remove('rse_' + email);
     aba_(ABAS.membros).getRange(m.linha, M.senha + 1).setNumberFormat('@').setValue(nova);
+    esquecerMembro_(email);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
@@ -427,7 +459,7 @@ function rbCriar_(b) {
   if (bytes.length > TAMANHO_MAX_MB * 1048576) throw new Error('Arquivo maior que ' + TAMANHO_MAX_MB + ' MB.');
   if (['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/heic'].indexOf(b.arquivo.tipo) < 0) throw new Error('Envie PDF, JPG, PNG, WEBP ou HEIC.');
 
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = rbAba_();
     const ano = new Date().getFullYear(), pref = 'RB-' + ano + '-';
@@ -466,7 +498,7 @@ function rbReenviar_(b) {
   if (!(valor > 0)) throw new Error('Valor inválido.');
   if (!b.pix && !b.banco) throw new Error('Informe uma chave PIX ou dados bancários.');
 
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = rbAba_(), dados = aba.getDataRange().getValues();
     const idx = dados.findIndex((r, i) => i > 0 && r[R['Protocolo']] === b.protocolo);
@@ -540,7 +572,7 @@ function rbAtualizar_(b) {
   if ((novo === 'Recusado' || novo === 'Em revisão') && !String(b.comentario || '').trim())
     throw new Error(novo === 'Recusado' ? 'Explique o motivo da recusa.' : 'Explique o que o membro precisa corrigir.');
 
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = rbAba_(), dados = aba.getDataRange().getValues();
     const idx = dados.findIndex((r, i) => i > 0 && r[R['Protocolo']] === b.protocolo);
@@ -637,7 +669,7 @@ function mbSalvar_(b) {
   if (senha) validarSenha_(senha);
   if (!ehPres && papel === PRES) throw new Error('Só a Presidência pode dar o cargo de Presidência.');
 
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = aba_(ABAS.membros);
     const existente = original ? acharMembro_(original) : null;
@@ -658,6 +690,7 @@ function mbSalvar_(b) {
     else if (b.foto) atual[M.foto] = salvarFoto_(b.foto, email, atual[M.foto]);
     aba.getRange(linha, M.senha + 1).setNumberFormat('@');
     aba.getRange(linha, 1, 1, COL_MEMBROS.length).setValues([atual]);
+    esquecerMembro_(email); if (original) esquecerMembro_(original);
     if (existente && original !== email) atvTrocarEmail_(original, email); // as atividades seguem com a pessoa
     if (existente && original === p.email) guardarSessao_(b.token, atual); // mudou os próprios dados: continua conectado
 
@@ -676,7 +709,7 @@ function mbRemover_(b) {
   const p = sessao_(b.token, GERE_MEMBROS);
   const email = String(b.email || '').trim().toLowerCase();
   if (email === p.email) throw new Error('Você não pode excluir a si mesmo.');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const m = acharMembro_(email);
     if (!m) throw new Error('Membro não encontrado. Atualize a lista.');
@@ -684,6 +717,7 @@ function mbRemover_(b) {
     if (!restaPresidencia_(email, '', false)) throw new Error('Precisa sobrar pelo menos uma pessoa ativa na Presidência.');
     apagarFoto_(m.r[M.foto]);
     aba_(ABAS.membros).deleteRow(m.linha);
+    esquecerMembro_(email);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
@@ -691,13 +725,14 @@ function mbRemover_(b) {
 /** Qualquer membro troca a própria foto em "Minha conta". */
 function contaFoto_(b) {
   const p = sessao_(b.token);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const m = acharMembro_(p.email);
     let url;
     if (b.remover) { apagarFoto_(m.r[M.foto]); url = ''; }
     else url = salvarFoto_(b.foto, p.email, m.r[M.foto]);
     aba_(ABAS.membros).getRange(m.linha, M.foto + 1).setValue(url);
+    esquecerMembro_(p.email);
     return { ok: true, foto: url };
   } finally { lock.releaseLock(); }
 }
@@ -771,7 +806,7 @@ function itSalvar_(b) {
   if (!nome) throw new Error('Informe o nome do item.');
   const preco = din_(b.preco), custo = din_(b.custo), minimo = Math.max(0, Math.floor(num_(b.minimo)));
   if (preco < 0 || custo < 0) throw new Error('Preço e custo não podem ser negativos.');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = abaEst_(ABAS_EST.itens);
     const lista = itensLinhas_();
@@ -812,7 +847,7 @@ function vdRegistrar_(b) {
   const qtd = Math.floor(num_(b.qtd));
   if (!(qtd > 0)) throw new Error('Informe a quantidade vendida.');
   const pag = FORMAS_PAGAMENTO.indexOf(b.pagamento) >= 0 ? b.pagamento : 'Outro';
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const x = itensLinhas_().find(y => String(y.r[I.id]) === b.itemId);
     if (!x || String(x.r[I.ativo]).trim().toLowerCase() === 'não') throw new Error('Item não encontrado ou desativado.');
@@ -847,7 +882,7 @@ function vdListar_(b) {
 
 function vdCancelar_(b) {
   const p = sessao_(b.token, GERE_ESTOQUE);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = abaEst_(ABAS_EST.vendas), dados = aba.getDataRange().getValues();
     const idx = dados.findIndex((r, i) => i > 0 && r[V.id] === b.id);
@@ -871,7 +906,7 @@ function cpRegistrar_(b) {
   const dia = b.data ? dia_(b.data) : hoje_();
   if (!dia) throw new Error('Data inválida.');
   if (status === 'Recebida' && dia > hoje_()) throw new Error('Uma compra recebida não pode ter data futura.');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const x = itensLinhas_().find(y => String(y.r[I.id]) === b.itemId);
     if (!x) throw new Error('Item não encontrado.');
@@ -901,7 +936,7 @@ function cpListar_(b) {
 function cpAtualizar_(b) {
   const p = sessao_(b.token, GERE_ESTOQUE);
   if (['Recebida', 'Cancelada'].indexOf(b.status) < 0) throw new Error('Status inválido.');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = abaEst_(ABAS_EST.compras), dados = aba.getDataRange().getValues();
     const idx = dados.findIndex((r, i) => i > 0 && r[C.id] === b.id);
@@ -930,7 +965,7 @@ function dash_(b) {
   for (let k = 5; k >= 0; k--) { const d = new Date(hoje.getFullYear(), hoje.getMonth() - k, 1); meses.push(mesDe(d)); }
   const serie = {}; meses.forEach(m => { serie[m] = { mes: m, faturamento: 0, lucro: 0, vendas: 0 }; });
 
-  let vendasAba = []; try { vendasAba = abaEst_(ABAS_EST.vendas).getDataRange().getValues().slice(1); } catch (e) { }
+  let vendasAba = []; try { vendasAba = linhas_(ABAS_EST.vendas); } catch (e) { }
   vendasAba.forEach(r => {
     if (!r[V.id] || r[V.status] === 'Cancelada' || !r[V.data]) return;
     const m = mesDe(r[V.data]);
@@ -954,13 +989,13 @@ function dash_(b) {
   // Despesas previstas: reembolsos ainda não pagos + compras previstas
   let rbValor = 0, rbQtd = 0, rbOk = true;
   try {
-    rbAba_().getDataRange().getValues().slice(1).forEach(r => {
+    linhas_(RB_ABA).forEach(r => {
       if (r[0] && ['Pendente', 'Aprovado', 'Em revisão'].indexOf(r[R['Status']]) >= 0) { rbValor += num_(r[R['Valor (R$)']]); rbQtd++; }
     });
   } catch (e) { rbOk = false; }
   let cpValor = 0, cpQtd = 0;
   try {
-    abaEst_(ABAS_EST.compras).getDataRange().getValues().slice(1).forEach(r => {
+    linhas_(ABAS_EST.compras).forEach(r => {
       if (r[C.id] && r[C.status] === 'Prevista') { cpValor += num_(r[C.total]); cpQtd++; }
     });
   } catch (e) { }
@@ -1064,23 +1099,23 @@ function caixaInicio_() {
 }
 
 function caixaMovimentos_() {
-  const linhas = nome => abaEst_(nome).getDataRange().getValues().slice(1), movs = [];
-  linhas(ABAS_EST.vendas).forEach(r => {
+  const movs = [];
+  linhas_(ABAS_EST.vendas).forEach(r => {
     if (!r[V.id] || r[V.status] === 'Cancelada') return;
     movs.push({ ref: String(r[V.id]), data: dia_(r[V.data]), tipo: 'Entrada', origem: 'Venda', categoria: 'Vendas',
       descricao: num_(r[V.qtd]) + ' × ' + r[V.item], valor: din_(r[V.total]), forma: String(r[V.pag] || ''), por: String(r[V.por] || '') });
   });
-  linhas(RB_ABA).forEach(r => {
+  linhas_(RB_ABA).forEach(r => {
     if (!r[0] || r[R['Status']] !== 'Pago') return;
     movs.push({ ref: String(r[0]), data: dia_(r[R['Pago em']]) || dia_(r[R['Decidido em']]) || dia_(r[R['Criado em']]), tipo: 'Saída', origem: 'Reembolso',
       categoria: 'Reembolsos', descricao: r[R['Categoria']] + ' · ' + r[R['Nome']], valor: din_(r[R['Valor (R$)']]), forma: '', por: String(r[R['Decidido por']] || '') });
   });
-  linhas(ABAS_EST.compras).forEach(r => {
+  linhas_(ABAS_EST.compras).forEach(r => {
     if (!r[C.id] || r[C.status] !== 'Recebida') return;
     movs.push({ ref: String(r[C.id]), data: dia_(r[C.recebida]) || dia_(r[C.atualizado]) || dia_(r[C.data]), tipo: 'Saída', origem: 'Compra', categoria: 'Compras',
       descricao: num_(r[C.qtd]) + ' × ' + r[C.item] + (r[C.forn] ? ' · ' + r[C.forn] : ''), valor: din_(r[C.total]), forma: '', por: String(r[C.por] || '') });
   });
-  linhas(ABA_CAIXA).forEach(r => {
+  linhas_(ABA_CAIXA).forEach(r => {
     if (!r[X.id] || r[X.status] === 'Cancelado') return;
     movs.push({ ref: String(r[X.id]), data: dia_(r[X.data]), tipo: r[X.tipo] === 'Entrada' ? 'Entrada' : 'Saída', origem: 'Manual', categoria: String(r[X.cat] || ''),
       descricao: String(r[X.desc] || ''), valor: din_(r[X.valor]), forma: String(r[X.forma] || ''), por: String(r[X.por] || '') });
@@ -1108,8 +1143,8 @@ function cxListar_(b) {
   sessao_(b.token, GERE_ESTOQUE);
   const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(b.mes) ? b.mes : hoje_().slice(0, 7);
   let reembolsos = 0, compras = 0;
-  rbAba_().getDataRange().getValues().slice(1).forEach(r => { if (r[0] && ['Pendente', 'Aprovado', 'Em revisão'].indexOf(r[R['Status']]) >= 0) reembolsos += num_(r[R['Valor (R$)']]); });
-  abaEst_(ABAS_EST.compras).getDataRange().getValues().slice(1).forEach(r => { if (r[C.id] && r[C.status] === 'Prevista') compras += num_(r[C.total]); });
+  linhas_(RB_ABA).forEach(r => { if (r[0] && ['Pendente', 'Aprovado', 'Em revisão'].indexOf(r[R['Status']]) >= 0) reembolsos += num_(r[R['Valor (R$)']]); });
+  linhas_(ABAS_EST.compras).forEach(r => { if (r[C.id] && r[C.status] === 'Prevista') compras += num_(r[C.total]); });
   const c = caixaResumo_(mes);
   return Object.assign({ ok: true, categorias: CX_CATEGORIAS, formas: FORMAS_PAGAMENTO,
     aPagar: { reembolsos: din_(reembolsos), compras: din_(compras), total: din_(reembolsos + compras), sobra: din_(c.saldoHoje - reembolsos - compras) } }, c);
@@ -1126,7 +1161,7 @@ function cxSalvar_(b) {
   const inicio = caixaInicio_().data;
   if (inicio && data < inicio) throw new Error('A data é anterior ao saldo inicial do caixa (' + inicio.split('-').reverse().join('/') + ').');
   if (!desc) throw new Error('Descreva o lançamento.');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = abaEst_(ABA_CAIXA), id = proximoId_(aba, 'CX-' + data.slice(0, 4) + '-', 4);
     const r = new Array(COL_CAIXA.length).fill('');
@@ -1141,7 +1176,7 @@ function cxSalvar_(b) {
 /** Cancela um lançamento manual. A linha fica na planilha, com quem cancelou. */
 function cxCancelar_(b) {
   const p = sessao_(b.token, GERE_ESTOQUE);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = abaEst_(ABA_CAIXA), dados = aba.getDataRange().getValues();
     const idx = dados.findIndex((r, i) => i > 0 && r[X.id] === b.id);
@@ -1159,7 +1194,7 @@ function cxInicio_(b) {
   const data = dia_(b.data), saldo = Number(b.saldo);
   if (!isFinite(saldo) || b.saldo === null || b.saldo === '') throw new Error('Informe o saldo inicial.');
   if (!data || data > hoje_()) throw new Error('Informe uma data de hoje ou anterior.');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const cfg = aba_(ABAS.config);
     [[P.caixaSaldo, din_(saldo), '0.00'], [P.caixaData, data, '@']].forEach(([nome, valor, formato]) => {
@@ -1216,7 +1251,7 @@ function evSalvar_(b) {
   const nome = txt_(b.nome, 120), data = String(b.data || '').slice(0, 10);
   if (!nome) throw new Error('Informe o nome do evento.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) throw new Error('Informe a data do evento.');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = abaEst_(ABAS_EV.eventos);
     const existente = b.id ? eventosLinhas_().find(x => x.r[E.id] === b.id) : null;
@@ -1234,7 +1269,7 @@ function evSalvar_(b) {
 /** Apaga o evento e todas as presenças dele. */
 function evApagar_(b) {
   sessao_(b.token, GERE_MEMBROS);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const ev = eventosLinhas_().find(x => x.r[E.id] === b.id);
     if (!ev) throw new Error('Evento não encontrado. Atualize a lista.');
@@ -1263,7 +1298,7 @@ function evPresencas_(b) {
 function evMarcar_(b) {
   const p = sessao_(b.token, GERE_MEMBROS);
   if (!Array.isArray(b.marcacoes)) throw new Error('Nada para salvar.');
-  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  const lock = travar_(25000);
   try {
     if (!eventosLinhas_().some(x => x.r[E.id] === b.id)) throw new Error('Evento não encontrado.');
     const aba = abaEst_(ABAS_EV.presencas);
@@ -1381,7 +1416,7 @@ function atvSalvar_(b) {
   const validar = () => { if (!nome) throw new Error('Informe o nome da atividade.'); if (!prazo) throw new Error('Informe o prazo.'); };
   const criados = [];
 
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const aba = abaEst_(ABA_ATV);
     if (b.id) {
@@ -1451,7 +1486,7 @@ function atvAvisar_(autor, avisos) {
 function atvStatus_(b) {
   const p = sessao_(b.token);
   if (ATV_STATUS.indexOf(b.status) < 0) throw new Error('Status inválido.');
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const x = atvLinhas_().find(y => String(y.r[T.id]) === String(b.id));
     if (!x || !atvPode_(p, x.r).ver) throw new Error('Atividade não encontrada. Atualize o quadro.');
@@ -1468,7 +1503,7 @@ function atvStatus_(b) {
 
 function atvExcluir_(b) {
   const p = sessao_(b.token);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const x = atvLinhas_().find(y => String(y.r[T.id]) === String(b.id));
     if (!x || !atvPode_(p, x.r).ver) throw new Error('Atividade não encontrada. Atualize o quadro.');
@@ -1662,7 +1697,7 @@ function cmsSalvar_(b) {
   const c = b.colecao, cfg = SITE_COL[c]; if (!cfg) throw new Error('Lista desconhecida.');
   const p = sessao_(b.token, SITE_PAGINAS[paginaDaColecao_(c)].papeis);
   const it = b.item || {};
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const a = siteAba_(c), cols = siteCols_(c);
     const atual = it.id ? siteItens_(c).find(x => x.id === String(it.id)) : null;
@@ -1702,7 +1737,7 @@ function cmsSalvar_(b) {
 function cmsExcluir_(b) {
   const c = b.colecao; if (!SITE_COL[c]) throw new Error('Lista desconhecida.');
   sessao_(b.token, SITE_PAGINAS[paginaDaColecao_(c)].papeis);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const x = siteItens_(c).find(i => i.id === String(b.id));
     if (!x) throw new Error('Item não encontrado. Atualize a página.');
@@ -1717,7 +1752,7 @@ function cmsExcluir_(b) {
 function cmsTextos_(b) {
   const pg = SITE_PAGINAS[b.pagina]; if (!pg) throw new Error('Página desconhecida.');
   sessao_(b.token, pg.papeis);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  const lock = travar_();
   try {
     const a = aba_('Site · Textos'); if (!a) throw new Error('Faltam as abas do site: rode a função configurar no Apps Script.');
     const vals = a.getDataRange().getValues(), idx = {};

@@ -25,7 +25,12 @@
     return /^[a-z][a-z0-9+.-]*:/i.test(limpo) ? '' : s;
   }
 
-  const UTIL = { lerValor, hojeLocal, linkSeguro };
+  /** Foto do painel (Google) na largura pedida e em WebP, mais leve. Outros endereços ficam como estão. */
+  function fotoNoTamanho(url, largura) {
+    return String(url || '').replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+)(=.*)?$/, '$1=w' + largura + '-rw');
+  }
+
+  const UTIL = { lerValor, hojeLocal, linkSeguro, fotoNoTamanho };
   if (typeof module !== 'undefined' && module.exports) module.exports = UTIL;
   else window.UTIL = UTIL;
 })();

@@ -3,7 +3,7 @@
   const CFG = window.CONFIG || {};
   const C0 = window.CONTEUDO || {};
   const pagina = document.body.dataset.pagina || '';
-  const { linkSeguro } = UTIL;
+  const { linkSeguro, fotoNoTamanho } = UTIL;
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
@@ -14,8 +14,7 @@
     ['esportes', 'esportes.html', 'Esportes'],
     ['eventos', 'eventos.html', 'Eventos'],
     ['parcerias', 'parcerias.html', 'Parcerias'],
-    ['contato', 'contato.html', 'Contato'],
-    ['legal', 'privacidade.html', 'LGPD']
+    ['contato', 'contato.html', 'Contato']
   ];
   const topo = document.getElementById('topo');
   if (topo) {
@@ -64,9 +63,15 @@
     const f = el('div', 'foto' + (cls ? ' ' + cls : ''));
     f.appendChild(el('span', 'vazio-foto', 'Sua foto aqui'));
     if (src) {
-      const img = el('img'); img.alt = alt || ''; img.loading = 'lazy';
+      const img = el('img'); img.alt = alt || '';
+      const capa = cls === 'capa'; // a capa aparece primeiro: não espera a rolagem
+      if (capa) img.fetchPriority = 'high'; else img.loading = 'lazy';
       img.onload = () => f.classList.add('com-img'); img.onerror = () => img.remove();
-      img.src = src; f.appendChild(img);
+      if (fotoNoTamanho(src, 480) !== src) { // o navegador escolhe a menor que serve para a tela
+        img.sizes = capa ? '(max-width: 860px) 94vw, 520px' : '(max-width: 700px) 94vw, 380px';
+        img.srcset = [480, 800, 1200].map(l => fotoNoTamanho(src, l) + ' ' + l + 'w').join(', ');
+      }
+      img.src = fotoNoTamanho(src, 800); f.appendChild(img);
     }
     return f;
   }
@@ -100,8 +105,8 @@
   const set = (id, t) => { const e = $(id); if (e) e.textContent = t || ''; };
 
   /* ---------- Conteúdo editado pelo painel (planilha) ----------
-     O site mostra primeiro o que está guardado no navegador e depois
-     atualiza com a planilha. Sem API ou se a planilha falhar, usa conteudo.js. */
+     O site mostra primeiro a cópia mais nova entre a guardada no navegador e a
+     publicada em conteudo-painel.js, e depois atualiza com a planilha. Sem API ou se a planilha falhar, usa conteudo.js. */
   function mesclar(base, P) {
     const C = JSON.parse(JSON.stringify(base || {}));
     const T = (P && P.textos) || {}, L = (P && P.colecoes) || {};
@@ -128,7 +133,7 @@
       const I = C.inicio;
       set('h-chamada', I.chamada); set('h-titulo', I.titulo); set('h-texto', I.texto);
       const b = $('h-botao'); if (I.botao && I.botao.texto) { b.hidden = false; b.textContent = I.botao.texto; b.href = linkSeguro(I.botao.link) || '#'; } else b.hidden = true;
-      const hf = $('h-foto'); hf.innerHTML = ''; hf.appendChild(foto(I.imagem, 'Foto de capa'));
+      const hf = $('h-foto'); hf.innerHTML = ''; hf.appendChild(foto(I.imagem, 'Foto de capa', 'capa'));
       const nums = $('numeros'); nums.innerHTML = '';
       if (I.numeros && I.numeros.length) { nums.hidden = false; I.numeros.forEach(n => { const d = el('div', 'numero'); d.append(el('b', '', n.valor), el('span', '', n.rotulo)); nums.appendChild(d); }); }
       else nums.hidden = true;
@@ -206,7 +211,7 @@
         const link = linkSeguro(x.link), c = el(link ? 'a' : 'article', 'parceiro');
         if (link) { c.href = link; if (/^https?:/.test(link)) { c.target = '_blank'; c.rel = 'noopener'; } }
         const logo = el('div', 'parceiro-logo');
-        if (x.imagem) { const im = el('img'); im.src = x.imagem; im.alt = x.nome; im.loading = 'lazy'; logo.appendChild(im); }
+        if (x.imagem) { const im = el('img'); im.src = fotoNoTamanho(x.imagem, 480); im.alt = x.nome; im.loading = 'lazy'; logo.appendChild(im); }
         else logo.appendChild(el('span', '', String(x.nome || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()));
         const corpo = el('div', 'parceiro-corpo');
         corpo.appendChild(el('h3', '', x.nome));
@@ -222,15 +227,18 @@
     const CHAVE = 'site-publico-v1';
     let guardado = null;
     try { guardado = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { }
+    const publicado = window.CONTEUDO_PAINEL;
+    if (publicado && publicado.textos && !(guardado && String(guardado.em || '') > publicado.em)) guardado = publicado;
     const usaApi = window.API && API.configurado();
     if (!usaApi) render(C0);
     else {
       if (guardado) render(mesclar(C0, guardado));
       else document.body.classList.add('carregando');
       API.post({ action: 'publico' }).then(P => {
-        const novo = { textos: P.textos, colecoes: P.colecoes };
+        const novo = { textos: P.textos, colecoes: P.colecoes }, igual = guardado && JSON.stringify([novo.textos, novo.colecoes]) === JSON.stringify([guardado.textos, guardado.colecoes]);
+        novo.em = new Date().toISOString();
         try { localStorage.setItem(CHAVE, JSON.stringify(novo)); } catch (e) { }
-        if (!guardado || JSON.stringify(novo) !== JSON.stringify(guardado)) render(mesclar(C0, novo));
+        if (!igual) render(mesclar(C0, novo));
       }).catch(() => { if (!guardado) render(C0); })
         .finally(() => document.body.classList.remove('carregando'));
     }

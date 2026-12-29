@@ -72,7 +72,8 @@ function campoFoto(rotulo, urlAtual, aoErro) {
   return { no, estado: () => ({ foto, remover }) };
 }
 
-async function carregarCms(pg) {
+// voltando: abriu a aba de novo. Sem isso (depois de salvar), a tela é sempre refeita.
+async function carregarCms(pg, voltando) {
   if (!podeSite(pg)) return;
   const box = $('cms-' + pg), P = CMS_PAG[pg];
   if (!box.dataset.montado) {
@@ -86,15 +87,19 @@ async function carregarCms(pg) {
     const corpo = el('div', 'cms-corpo'); corpo.id = 'cms-corpo-' + pg;
     box.append(head, erro, corpo);
   }
-  const corpo = $('cms-corpo-' + pg); corpo.innerHTML = ''; corpo.appendChild(el('div', 'vazio', 'Carregando…'));
-  try { cmsDados[pg] = await api('cmsPagina', { pagina: pg }); renderCms(pg); }
-  catch (e) { if (!e.sessao) { corpo.innerHTML = ''; corpo.appendChild(el('div', 'aviso erro', e.message)); } }
+  const corpo = $('cms-corpo-' + pg);
+  if (!voltando || !cmsDados[pg]) { corpo.innerHTML = ''; corpo.appendChild(el('div', 'vazio', 'Carregando…')); delete cmsDados[pg]; }
+  try {
+    const novo = await api('cmsPagina', { pagina: pg }), mudou = JSON.stringify(novo) !== JSON.stringify(cmsDados[pg]);
+    if (mudou && !(cmsDados[pg] && corpo.dataset.digitou)) { cmsDados[pg] = novo; renderCms(pg); } // não apaga o que a pessoa está escrevendo
+  }
+  catch (e) { if (!e.sessao && !cmsDados[pg]) { corpo.innerHTML = ''; corpo.appendChild(el('div', 'aviso erro', e.message)); } }
 }
 
 function renderCms(pg) {
   const P = CMS_PAG[pg], D = cmsDados[pg], corpo = $('cms-corpo-' + pg), caixaErro = $('cms-erro-' + pg);
   const erro = t => { caixaErro.textContent = t; caixaErro.hidden = false; };
-  corpo.innerHTML = ''; caixaErro.hidden = true;
+  corpo.innerHTML = ''; caixaErro.hidden = true; delete corpo.dataset.digitou;
   // Textos da página
   const ct = el('section', 'cartao cms-textos');
   const hd = el('header'); hd.append(el('h3', '', 'Textos e capa'), el('p', '', 'Deixe em branco para manter o texto padrão do site.'));
@@ -118,6 +123,9 @@ function renderCms(pg) {
   });
   const ac = el('div', 'acoes'); ac.style.justifyContent = 'flex-end'; ac.append(ok, bs);
   ct.append(grade, ac); corpo.appendChild(ct);
+  grade.addEventListener('input', () => { corpo.dataset.digitou = '1'; });
+  grade.addEventListener('change', () => { corpo.dataset.digitou = '1'; });
+  grade.addEventListener('click', e => { if (e.target.closest('.btn-excluir')) corpo.dataset.digitou = '1'; });
   // Listas
   P.colecoes.forEach(c => {
     const C = CMS_COL[c], itens = D.colecoes[c] || [];
@@ -129,7 +137,7 @@ function renderCms(pg) {
     if (!itens.length) lst.appendChild(el('div', 'vazio', 'Nada aqui ainda. Clique em "+ Adicionar ' + C.um + '".'));
     itens.forEach(i => {
       const row = el('article', 'cms-item' + (i.visivel ? '' : ' oculto'));
-      const th = el('div', 'cms-thumb'); if (i.imagem) { const im = el('img'); im.src = i.imagem; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); } else th.appendChild(el('span', '', 'sem foto'));
+      const th = el('div', 'cms-thumb'); if (i.imagem) { const im = el('img'); im.src = UTIL.fotoNoTamanho(i.imagem, 200); im.alt = ''; im.loading = 'lazy'; th.appendChild(im); } else th.appendChild(el('span', '', 'sem foto'));
       const [tit, sub] = C.linha(i);
       const inf = el('div', 'cms-info'); const tb = el('b', '', tit || '(sem título)'); inf.appendChild(tb);
       if (!i.visivel) tb.appendChild(el('span', 'pilula st-Recusado', 'Oculto'));

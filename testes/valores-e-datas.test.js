@@ -1,6 +1,6 @@
 process.env.TZ = 'America/Sao_Paulo';
 const test = require('node:test'), assert = require('node:assert/strict');
-const { lerValor, hojeLocal, linkSeguro } = require('../assets/util.js');
+const { lerValor, hojeLocal, linkSeguro, fotoNoTamanho } = require('../assets/util.js');
 
 test('lerValor entende os formatos usados no Brasil', () => {
   const casos = { '1.500': 1500, '1.500,00': 1500, '12.345.678,90': 12345678.9, '1500': 1500, '45,90': 45.9, '45.90': 45.9, '45.9': 45.9, 'R$ 1.500': 1500, '0,5': 0.5, ',50': 0.5, '10,': 10, '0': 0 };
@@ -19,4 +19,8 @@ test('hojeLocal não vira o dia às 21h', () => {
 test('linkSeguro bloqueia links que executam código', () => {
   for (const l of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\nscript:alert(1)', '\u0001javascript:x', 'data:text/html,x', 'vbscript:x']) assert.equal(linkSeguro(l), '', JSON.stringify(l));
   for (const l of ['https://x.br/a?b=c:d', 'http://x.br', 'mailto:a@b.br', 'sobre.html', 'eventos.html#a', '']) assert.equal(linkSeguro(l), l);
+});
+test('fotoNoTamanho só mexe em fotos do painel', () => {
+  assert.equal(fotoNoTamanho('https://lh3.googleusercontent.com/d/a_B-1=w1600', 480), 'https://lh3.googleusercontent.com/d/a_B-1=w480-rw');
+  for (const u of ['fotos/time.jpg', 'https://x.br/a=w1600', 'data:image/png;base64,AA==', '']) assert.equal(fotoNoTamanho(u, 480), u);
 });

@@ -10,10 +10,11 @@ function kpiDash(rot, valor, linhas, cls) {
   (linhas || []).forEach(t => d.appendChild(el('span', 'sub', t)));
   return d;
 }
+let dashPronto = null; // números que já vieram junto com o login
 async function carregarDash() {
   $('dash-erro').hidden = true;
   try {
-    const d = await api('dash');
+    const d = dashPronto || await api('dash'); dashPronto = null;
     ranking = d.ranking; presenca = d.presenca; renderRanking(); renderMinhasPresencas();
     $('dash').hidden = !d.financeiro;
     if (!d.financeiro) return;

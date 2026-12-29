@@ -28,9 +28,9 @@ $('f-compra').addEventListener('submit', async e => {
 async function carregarCompras() {
   if (!podeAprovar()) return;
   $('cp-data').value = $('cp-data').value || hojeLocal();
-  const tb = $('cp-linhas'); $('cp-vazio').hidden = false; $('cp-vazio').textContent = 'Carregando…'; tb.innerHTML = '';
+  const tb = $('cp-linhas'); if (!jaCarregou.compras) { $('cp-vazio').hidden = false; $('cp-vazio').textContent = 'Carregando…'; }
   try {
-    const r = await api('cpListar');
+    const r = await api('cpListar'); jaCarregou.compras = true; tb.innerHTML = '';
     r.compras.forEach(c => {
       const tr = el('tr', c.status === 'Cancelada' ? 'cancelada' : '');
       const td = (t, k) => { const d = el('td', k, t); tr.appendChild(d); return d; };
@@ -47,6 +47,6 @@ async function carregarCompras() {
       tr.appendChild(ac); tb.appendChild(tr);
     });
     $('cp-vazio').hidden = r.compras.length > 0; $('cp-vazio').textContent = 'Nenhuma compra registrada ainda.';
-  } catch (e) { if (!e.sessao) $('cp-vazio').textContent = e.message; }
+  } catch (e) { erroAoAtualizar(e, jaCarregou.compras, $('cp-vazio'), $('cp-erro')); }
 }
 $('cp-atualizar').addEventListener('click', () => { carregarItens(); carregarCompras(); });

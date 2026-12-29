@@ -80,6 +80,6 @@ function criarPortal(agora = '2026-12-28T21:30:00-03:00') {
     if (!abas.Membros.d.some(l => l[1] === email)) abas.Membros.appendRow([nome, email, 'segredo1', papel, 'Sim', '', '', area]);
     return ok('login', { email, senha: 'segredo1' }).token;
   };
-  return { mundo, abas, cota, emails, logs, chamar, ok, entrar, avancar: minutos => { relogio.t += minutos * 60000; } };
+  return { mundo, abas, cota, cache, emails, logs, chamar, ok, entrar, avancar: minutos => { relogio.t += minutos * 60000; } };
 }
 module.exports = { criarPortal };

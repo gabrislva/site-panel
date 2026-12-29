@@ -4,7 +4,7 @@ Mesmo modelo dos outros sistemas:
 
 | Parte | Onde fica | Quem edita |
 |---|---|---|
-| Páginas públicas (Início, Sobre nós, Esportes, Eventos, Parcerias, Contato, LGPD) | GitHub, arquivo `conteudo.js` | Você, editando o texto |
+| Páginas públicas (Início, Sobre nós, Esportes, Eventos, Parcerias, Contato e Privacidade) | GitHub, arquivo `conteudo.js` | Você, editando o texto |
 | Área do membro (login, avisos, reembolsos, vendas, eventos…) | GitHub + Apps Script + **uma planilha só** | Planilha |
 
 Custo: R$ 0.
@@ -20,6 +20,7 @@ Custo: R$ 0.
 ├── privacidade.html    ← LGPD: política de privacidade e termos de uso
 ├── membros.html        ← Área do membro (só as telas)
 ├── config.js           ← URL da API, nome e logo
+├── conteudo-painel.js  ← cópia do que foi publicado no painel (gerada sozinha, não edite)
 ├── conteudo.js         ← textos e fotos das páginas públicas, da LGPD e dos termos
 ├── fotos/              ← logo.png e fotos
 ├── assets/
@@ -30,6 +31,7 @@ Custo: R$ 0.
 │   └── membros/        ← Área do membro, um arquivo por função
 ├── apps-script/
 │   └── Code.gs         ← servidor: cole no Apps Script a cada mudança
+├── ferramentas/        ← script que gera conteudo-painel.js
 ├── testes/             ← testes automáticos
 └── package.json        ← só para rodar os testes
 ```
@@ -123,7 +125,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=10` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=11` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
@@ -253,11 +255,21 @@ Como funciona:
 - As fotos são reduzidas no navegador e guardadas na pasta **Portal — Fotos do site** do Drive.
 - Em *Textos e capa*, campo em branco = o site usa o texto do `conteudo.js`.
 - Cada lista (notícias, eventos…) continua vindo do `conteudo.js` **até a primeira vez** que alguém adicionar ou excluir algo nela pelo painel. A partir daí, vale só o que está na planilha. Os **números** do Início, o **Contato** e as **redes** continuam no `conteudo.js`.
-- O site mostra a última versão guardada no navegador e atualiza sozinho em seguida. Depois de salvar no painel, é só recarregar a página do site.
+- O site abre com a cópia mais nova entre a do navegador e a de `conteudo-painel.js`, e atualiza sozinho em seguida. Depois de salvar no painel, é só recarregar a página do site.
 
 ## Privacidade (LGPD) e termos de uso
 
-Os textos ficam em `conteudo.js`, na parte `legal`, e aparecem em `privacidade.html`. Ao guardar um dado novo ou usar outro serviço, atualize o texto e a data. Peça para alguém da área jurídica revisar antes de tratar como versão final.
+Os textos ficam em `conteudo.js`, na parte `legal`, e aparecem em `privacidade.html`, com link no rodapé. O texto é genérico de propósito: não cita os serviços usados nem as telas internas. Ao guardar um tipo novo de dado, atualize o texto e a data. Peça para alguém da área jurídica revisar antes de tratar como versão final.
+
+## Velocidade
+
+Cada conversa com o Apps Script leva perto de 1 segundo, mesmo sem ler a planilha. Por isso:
+
+- **O login traz tudo da primeira tela** em uma chamada só.
+- **As abas já abertas continuam na tela** e são atualizadas por trás. A faixa amarela no topo indica que está atualizando.
+- **O site público abre com `conteudo-painel.js`**, uma cópia do conteúdo do painel. O GitHub refaz essa cópia de hora em hora (aba **Actions → Atualizar conteúdo do painel**, onde também dá para rodar na hora). Se o repositório ficar 60 dias sem mudanças, o GitHub pausa essa tarefa e é preciso reativá-la lá.
+- **As fotos do painel** são pedidas no tamanho da tela.
+- **O cadastro de quem está conectado fica guardado por 5 minutos.** Mudanças pelo painel valem na hora; bloqueios feitos direto na planilha podem levar até 5 minutos.
 
 ## Testes
 
@@ -269,6 +281,7 @@ Com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, rode `npm test` n
 | `permissoes.test.js` | O que cada um dos 9 cargos pode fazer em todas as ações do servidor |
 | `senha.test.js` | Senha inicial, *Esqueci minha senha* e encerramento dos outros acessos |
 | `atividades.test.js` | Quem vê, cria e move cada atividade, os e-mails enviados e a conversão de cargos e áreas |
+| `velocidade.test.js` | Login em uma chamada, cache de quem está conectado e cópia do conteúdo |
 | `caixa.test.js` | Contas do fluxo de caixa, saldo inicial, cancelamentos e datas |
 
 ## Próximas funções
