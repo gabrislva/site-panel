@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=15">
+<link rel="stylesheet" href="assets/styles.css?v=16">
 </head>
 <body data-pagina="membros">
 <div id="topo"></div>
@@ -213,13 +213,14 @@
     <section data-painel="vendas" hidden>
       <div class="painel">
         <div class="cartao">
-          <header><span class="eyebrow">Vendas</span><h2>Registrar venda</h2><p>Escolha o item e a quantidade. O estoque baixa sozinho.</p></header>
+          <header><span class="eyebrow">Vendas</span><h2>Registrar venda</h2><p>Escolha um produto, kit ou associação. O estoque baixa sozinho.</p></header>
           <form id="f-venda" class="grade" novalidate>
             <div class="campo inteiro"><label for="vd-item">Item</label><select id="vd-item"><option value="">Carregando…</option></select><span class="dica" id="vd-item-dica"></span></div>
             <div class="campo"><label for="vd-qtd">Quantidade</label><input id="vd-qtd" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
             <div class="campo"><label for="vd-preco">Preço unitário</label><div class="prefixo"><span>R$</span><input id="vd-preco" inputmode="decimal" placeholder="0,00"></div></div>
             <div class="campo"><label for="vd-pag">Pagamento</label><select id="vd-pag"></select></div>
-            <div class="campo"><label for="vd-obs">Observação (opcional)</label><input id="vd-obs" placeholder="Ex.: tamanho M, venda no evento X"></div>
+            <div class="campo"><label for="vd-obs" id="vd-obs-rot">Observação (opcional)</label><input id="vd-obs" placeholder="Ex.: tamanho M, venda no evento X"></div>
+            <div class="campo inteiro"><label for="vd-arq">Comprovante de pagamento (opcional)</label><input id="vd-arq" type="file" accept="image/*,application/pdf"><span class="dica">Foto, print ou PDF. Dá para anexar depois, na lista abaixo.</span></div>
             <div class="total-linha inteiro"><span>Total da venda</span><b id="vd-total">R$ 0,00</b></div>
             <div id="vd-aviso" class="aviso inteiro" hidden role="status"></div>
             <div class="acoes inteiro"><button class="btn grande" id="vd-enviar" type="submit">Registrar venda</button></div>
@@ -232,7 +233,7 @@
         <div id="vd-erro" class="aviso erro" hidden role="alert"></div>
         <div class="tabela-wrap">
           <table>
-            <thead><tr><th>Venda</th><th>Data</th><th>Item</th><th style="text-align:right">Qtd.</th><th style="text-align:right">Total</th><th class="so-gestor" style="text-align:right">Lucro</th><th>Pagamento</th><th class="so-gestor">Vendido por</th><th><span class="sr">Ações</span></th></tr></thead>
+            <thead><tr><th>Venda</th><th>Data</th><th>Item</th><th style="text-align:right">Qtd.</th><th style="text-align:right">Total</th><th class="so-gestor" style="text-align:right">Lucro</th><th>Pagamento</th><th class="so-gestor">Vendido por</th><th>Comprovante</th><th><span class="sr">Ações</span></th></tr></thead>
             <tbody id="vd-linhas"></tbody>
           </table>
           <div class="vazio" id="vd-vazio" hidden></div>
@@ -244,7 +245,7 @@
     <section data-painel="estoque" hidden>
       <div class="painel">
         <div class="painel-head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
-          <div style="display:grid;gap:6px"><span class="eyebrow">Financeiro</span><h2>Estoque</h2><p class="nota">Itens à venda, preço, custo e quantidade. Clique num item para editar.</p></div>
+          <div style="display:grid;gap:6px"><span class="eyebrow">Financeiro</span><h2>Estoque</h2><p class="nota">Produtos, kits e associações. Clique num item para editar.</p></div>
           <div class="acoes"><button class="btn sec peq" id="it-atualizar" type="button">Atualizar</button><button class="btn peq" id="it-novo" type="button">+ Novo item</button></div>
         </div>
         <div class="resumo" id="it-resumo"></div>
@@ -486,12 +487,14 @@
   <form class="det" id="f-item" novalidate>
     <header><h2 id="it-titulo">Novo item</h2><button class="fechar" id="it-fechar" type="button" aria-label="Fechar">×</button></header>
     <div class="grade">
+      <div class="campo inteiro"><label for="it-tipo">Tipo</label><select id="it-tipo"><option value="Produto">Produto</option><option value="Kit">Kit (vários itens juntos)</option><option value="Associação">Associação (sem estoque)</option></select><span class="dica" id="it-tipo-dica"></span></div>
       <div class="campo inteiro"><label for="it-nome">Nome do item</label><input id="it-nome" placeholder="Ex.: Camiseta oficial 2026"></div>
       <div class="campo inteiro"><label for="it-cat">Categoria</label><input id="it-cat" list="it-cats" placeholder="Ex.: Roupas, Canecas, Ingressos"><datalist id="it-cats"></datalist></div>
+      <fieldset class="escolhas inteiro" id="it-kit" hidden><legend>O que vem no kit</legend><div id="it-kit-linhas" class="kit-linhas"></div><div class="acoes"><button class="btn sec peq" id="it-kit-mais" type="button">+ Outro item</button></div><p class="nota" id="it-kit-conta" aria-live="polite"></p></fieldset>
       <div class="campo"><label for="it-preco">Preço de venda</label><div class="prefixo"><span>R$</span><input id="it-preco" inputmode="decimal" placeholder="0,00"></div></div>
-      <div class="campo"><label for="it-custo">Custo unitário</label><div class="prefixo"><span>R$</span><input id="it-custo" inputmode="decimal" placeholder="0,00"></div><span class="dica">Quanto a instituição paga por unidade.</span></div>
-      <div class="campo"><label for="it-estoque" id="it-estoque-rot">Estoque inicial</label><input id="it-estoque" type="number" min="0" step="1" inputmode="numeric"><span class="dica" id="it-estoque-dica"></span></div>
-      <div class="campo"><label for="it-min">Avisar quando tiver menos de</label><input id="it-min" type="number" min="0" step="1" inputmode="numeric" value="0"></div>
+      <div class="campo" id="it-campo-custo"><label for="it-custo">Custo unitário</label><div class="prefixo"><span>R$</span><input id="it-custo" inputmode="decimal" placeholder="0,00"></div><span class="dica" id="it-custo-dica"></span></div>
+      <div class="campo" id="it-campo-estoque"><label for="it-estoque" id="it-estoque-rot">Estoque inicial</label><input id="it-estoque" type="number" min="0" step="1" inputmode="numeric"><span class="dica" id="it-estoque-dica"></span></div>
+      <div class="campo" id="it-campo-min"><label for="it-min">Avisar quando tiver menos de</label><input id="it-min" type="number" min="0" step="1" inputmode="numeric" value="0"></div>
       <div class="campo inteiro"><label for="it-ativo">Situação</label><select id="it-ativo"><option value="sim">À venda</option><option value="nao">Desativado (some da lista de venda)</option></select></div>
       <div class="total-linha inteiro"><span>Lucro por unidade</span><b id="it-margem">R$ 0,00</b></div>
     </div>
@@ -580,26 +583,26 @@
 </dialog>
 
 <footer id="rodape"></footer>
-<script src="config.js?v=15"></script>
-<script src="conteudo.js?v=15"></script>
-<script src="assets/util.js?v=15"></script>
-<script src="assets/api.js?v=15"></script>
-<script src="assets/site.js?v=15"></script>
-<script src="assets/membros/nucleo.js?v=15"></script>
-<script src="assets/membros/fotos.js?v=15"></script>
-<script src="assets/membros/reembolsos.js?v=15"></script>
-<script src="assets/membros/membros.js?v=15"></script>
-<script src="assets/membros/conta.js?v=15"></script>
-<script src="assets/membros/inicio.js?v=15"></script>
-<script src="assets/membros/conteudo-site.js?v=15"></script>
-<script src="assets/membros/eventos.js?v=15"></script>
-<script src="assets/membros/estoque.js?v=15"></script>
-<script src="assets/membros/vendas.js?v=15"></script>
-<script src="assets/membros/compras.js?v=15"></script>
-<script src="assets/membros/caixa.js?v=15"></script>
-<script src="assets/membros/atividades.js?v=15"></script>
-<script src="assets/membros/inscricoes.js?v=15"></script>
-<script src="assets/membros/senha.js?v=15"></script>
-<script src="assets/membros/iniciar.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="conteudo.js?v=16"></script>
+<script src="assets/util.js?v=16"></script>
+<script src="assets/api.js?v=16"></script>
+<script src="assets/site.js?v=16"></script>
+<script src="assets/membros/nucleo.js?v=16"></script>
+<script src="assets/membros/fotos.js?v=16"></script>
+<script src="assets/membros/reembolsos.js?v=16"></script>
+<script src="assets/membros/membros.js?v=16"></script>
+<script src="assets/membros/conta.js?v=16"></script>
+<script src="assets/membros/inicio.js?v=16"></script>
+<script src="assets/membros/conteudo-site.js?v=16"></script>
+<script src="assets/membros/eventos.js?v=16"></script>
+<script src="assets/membros/estoque.js?v=16"></script>
+<script src="assets/membros/vendas.js?v=16"></script>
+<script src="assets/membros/compras.js?v=16"></script>
+<script src="assets/membros/caixa.js?v=16"></script>
+<script src="assets/membros/atividades.js?v=16"></script>
+<script src="assets/membros/inscricoes.js?v=16"></script>
+<script src="assets/membros/senha.js?v=16"></script>
+<script src="assets/membros/iniciar.js?v=16"></script>
 </body>
 </html>

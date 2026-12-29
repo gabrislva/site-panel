@@ -47,8 +47,8 @@ function criarPortal(agora = '2026-12-28T21:30:00-03:00') {
   const relogio = { t: new Date(agora).getTime() };
   class Data extends Date { constructor(...a) { a.length ? super(...a) : super(relogio.t); } static now() { return relogio.t; } static [Symbol.hasInstance](x) { return Object.prototype.toString.call(x) === '[object Date]'; } }
   const ss = { getSheetByName: n => abas[n] || null, insertSheet: n => (abas[n] = new Aba(n)), getId: () => 'P', getUrl: () => 'url' };
-  let arquivos = 0; const cota = { n: 100 };
-  const pasta = { getId: () => 'pasta', createFile: () => { const id = 'arq' + (++arquivos); return { getId: () => id, getUrl: () => 'https://drive/' + id, setSharing() {}, setTrashed() {} }; } };
+  const guardados = {}; let arquivos = 0; const cota = { n: 100 };
+  const pasta = { getId: () => 'pasta', createFile: blob => { const id = 'arq' + (++arquivos); guardados[id] = blob; return { getId: () => id, getUrl: () => 'https://drive/' + id, setSharing() {}, setTrashed() {} }; } };
   const caixaRapida = {
     get: k => { const x = cache.get(k); return x && x.fim > relogio.t ? x.v : null; },
     put: (k, v, s) => cache.set(k, { v: String(v), fim: relogio.t + s * 1000 }), remove: k => cache.delete(k)
@@ -60,14 +60,14 @@ function criarPortal(agora = '2026-12-28T21:30:00-03:00') {
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     CacheService: { getScriptCache: () => caixaRapida },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    DriveApp: { createFolder: () => pasta, getFolderById: () => pasta, getFileById: () => ({ setTrashed() {} }), Access: {}, Permission: {} },
+    DriveApp: { createFolder: () => pasta, getFolderById: () => pasta, getFileById: id => ({ setTrashed() {}, getBlob: () => { if (!guardados[id]) throw new Error('sumiu'); return guardados[id]; } }), Access: {}, Permission: {} },
     ScriptApp: { requireAllScopes() {}, AuthMode: {} },
     MailApp: { getRemainingDailyQuota: () => { if (cota.erro) throw new Error(cota.erro); return cota.n; }, sendEmail: m => { if (cota.recusa) throw new Error(cota.recusa); emails.push(m); } },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'pres@ateco.br' }), getScriptTimeZone: () => FUSO },
     ContentService: { createTextOutput: t => ({ setMimeType: () => t }), MimeType: {} },
     Utilities: {
       sleep() {}, getUuid: () => crypto.randomUUID(), formatDate: (d, tz, f) => formatar(d, f),
-      base64Decode: s => Buffer.from(s, 'base64'), base64Encode: b => Buffer.from(b).toString('base64'), base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'), newBlob: () => ({}),
+      base64Decode: s => Buffer.from(s, 'base64'), base64Encode: b => Buffer.from(b).toString('base64'), base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'), newBlob: (bytes, tipo) => { if (cota.drive) throw new Error('Drive cheio'); return { getBytes: () => bytes, getContentType: () => tipo }; },
       computeDigest: (a, s) => crypto.createHash('sha256').update(s).digest(), DigestAlgorithm: {}, Charset: {}
     }
   };

@@ -127,13 +127,14 @@ window.CONTEUDO = {
         { titulo: 'Quais dados usamos e para quê', lista: [
           'De quem fala com a gente pelo site: nome, e-mail e mensagem, para responder.',
           'De quem se inscreve em modalidades esportivas: nome, celular, e-mail, matrícula e modalidades escolhidas, para organizar os times e entrar em contato.',
+          'De quem compra com a gente ou se associa: nome, quando necessário, e comprovante de pagamento, para confirmar a venda e prestar contas.',
           'De quem faz parte da equipe: dados de identificação, contato e acesso, foto (opcional), dados de pagamento e comprovantes, quando necessários, e registros da participação, para organizar as atividades, fazer pagamentos e prestar contas.'
         ] },
         { titulo: 'Por que podemos usar esses dados', texto: [
           'Usamos os dados para atender aos pedidos de quem nos procura, manter a relação com quem faz parte da equipe, fazer pagamentos, cumprir obrigações legais e atender ao interesse legítimo de organizar as atividades e prestar contas. A foto é opcional e pode ser removida quando a pessoa quiser.'
         ] },
         { titulo: 'Quem pode ver', texto: [
-          'O acesso é limitado conforme a função de cada pessoa na atlética. As inscrições esportivas são vistas por quem cuida dos esportes e da administração. Dados de pagamento ficam restritos à própria pessoa e a quem cuida das finanças e da administração. Nome, foto e resultados de participação podem ser vistos pela equipe. A foto de perfil também pode ser aberta por quem tiver o endereço dela.',
+          'O acesso é limitado conforme a função de cada pessoa na atlética. As inscrições esportivas são vistas por quem cuida dos esportes e da administração. Dados de pagamento ficam restritos à própria pessoa, a quem registrou a venda e a quem cuida das finanças e da administração. Nome, foto e resultados de participação podem ser vistos pela equipe. A foto de perfil também pode ser aberta por quem tiver o endereço dela.',
           'Usamos fornecedores de tecnologia para hospedar o site, guardar informações e enviar e-mails. Eles podem receber dados técnicos, como o endereço IP, e guardar informações em servidores fora do Brasil. Não vendemos dados pessoais.'
         ] },
         { titulo: 'O que fica no seu navegador', texto: [

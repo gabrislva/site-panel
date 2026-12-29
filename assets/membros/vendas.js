@@ -3,7 +3,10 @@
 /* ---------- Vendas ---------- */
 function atualizarVenda() {
   const it = itens.find(i => i.id === $('vd-item').value), q = Math.max(0, Math.floor(Number($('vd-qtd').value) || 0));
-  $('vd-item-dica').textContent = it ? (it.estoque + ' em estoque · preço sugerido ' + R$(it.preco)) : '';
+  $('vd-item-dica').textContent = !it ? '' : (it.tipo === 'Kit' ? 'Kit com ' + textoKit(it) + ' · ' : '') + textoEstoque(it) + ' · preço ' + R$(it.preco) + (it.separado > it.preco ? ' (separados: ' + R$(it.separado) + ')' : '');
+  // Associação sozinha ou dentro de um kit: vale anotar de quem é
+  const assoc = !!it && (it.tipo === 'Associação' || (it.componentes || []).some(c => c.tipo === 'Associação'));
+  $('vd-obs-rot').textContent = assoc ? 'Nome do associado' : 'Observação (opcional)'; $('vd-obs').placeholder = assoc ? 'Ex.: Bia Souza' : 'Ex.: tamanho M, venda no evento X'
   const preco = $('vd-preco').value.trim() ? lerValor($('vd-preco').value) : (it ? it.preco : 0);
   $('vd-total').textContent = R$((preco || 0) * q);
 }
@@ -16,14 +19,16 @@ $('f-venda').addEventListener('submit', async e => {
   box.hidden = true;
   if (!it) return msg('erro', 'Escolha o item vendido.');
   if (!(q > 0)) return msg('erro', 'Informe a quantidade.');
-  if (q > it.estoque) return msg('erro', 'Só há ' + it.estoque + ' unidade(s) de ' + it.nome + ' em estoque.');
+  if (q > disponivel(it)) return msg('erro', it.tipo === 'Kit' ? 'Os produtos em estoque dão para ' + it.estoque + ' unidade(s) de ' + it.nome + '.' : 'Só há ' + it.estoque + ' unidade(s) de ' + it.nome + ' em estoque.');
   const preco = $('vd-preco').value.trim() ? lerValor($('vd-preco').value) : it.preco;
   if (!(preco >= 0)) return msg('erro', 'Confira o preço: use números, por exemplo 25,00.');
   const b = $('vd-enviar'); b.disabled = true; b.textContent = 'Registrando…';
   try {
-    const r = await api('vdRegistrar', { itemId: it.id, qtd: q, preco, pagamento: $('vd-pag').value, obs: $('vd-obs').value });
-    msg('info', 'Venda ' + r.id + ' registrada: ' + R$(r.total) + '.');
-    $('vd-qtd').value = 1; $('vd-obs').value = '';
+    const arq = $('vd-arq').files[0], arquivo = arq ? await prepararComprovante(arq) : undefined;
+    const r = await api('vdRegistrar', { itemId: it.id, qtd: q, preco, pagamento: $('vd-pag').value, obs: $('vd-obs').value, arquivo });
+    const falhou = arquivo && !r.comprovante;
+    msg(falhou ? 'erro' : 'info', 'Venda ' + r.id + ' registrada: ' + R$(r.total) + '.' + (falhou ? ' Mas o comprovante não foi salvo. Não registre de novo: use Anexar na lista abaixo.' : arquivo ? ' Comprovante salvo.' : ''));
+    $('vd-qtd').value = 1; $('vd-obs').value = ''; $('vd-arq').value = '';
     await carregarItens(); carregarVendas(); carregarDash();
   } catch (err) { if (!err.sessao) msg('erro', err.message); }
   finally { b.disabled = false; b.textContent = 'Registrar venda'; }
@@ -40,6 +45,10 @@ async function carregarVendas() {
       td(v.id, 'mono'); td(API.dataBR(v.data)); td(v.item); td(String(v.qtd), 'num'); td(R$(v.total), 'num');
       if (r.podeGerir) td(R$(v.lucro), 'num');
       td(v.pagamento); if (r.podeGerir) td(v.por);
+      const cp = el('td'); tr.appendChild(cp);
+      if (v.comprovante) { const c = el('button', 'btn-acao', 'Ver'); c.type = 'button'; c.title = 'Ver o comprovante da venda ' + v.id; c.addEventListener('click', () => verComprovante(v, c)); cp.appendChild(c); }
+      else if (v.status !== 'Cancelada' && v.comprovante === false) { const c = el('button', 'btn-acao', 'Anexar'); c.type = 'button'; c.title = 'Anexar o comprovante da venda ' + v.id; c.addEventListener('click', () => anexarComprovante(v, c)); cp.appendChild(c); }
+      else cp.textContent = '—';
       const ac = el('td', 'acoes-linha');
       if (v.status === 'Cancelada') ac.appendChild(el('span', 'pilula st-Recusado', 'Cancelada'));
       else if (r.podeGerir) {
@@ -53,3 +62,35 @@ async function carregarVendas() {
   } catch (e) { erroAoAtualizar(e, jaCarregou.vendas, $('vd-vazio'), $('vd-erro')); }
 }
 $('vd-atualizar').addEventListener('click', () => { carregarItens(); carregarVendas(); });
+
+/* ---------- Comprovante de pagamento ---------- */
+const TIPOS_COMPROVANTE = /^(application\/pdf|image\/(jpeg|png|webp|heic))$/;
+/** Foto vai reduzida, para enviar rápido no celular; PDF vai como está. */
+async function prepararComprovante(file) {
+  if (/^image\//.test(file.type)) { try { const f = await reduzirImagem(file, 1600); return { tipo: f.tipo, base64: f.base64 }; } catch (e) { /* HEIC: o navegador não abre, vai o original */ } }
+  if (!TIPOS_COMPROVANTE.test(file.type)) throw new Error('Envie o comprovante em PDF, JPG, PNG, WEBP ou HEIC.');
+  if (file.size > 10 * 1048576) throw new Error('O comprovante tem mais de 10 MB.');
+  return { tipo: file.type, base64: await API.arquivoParaBase64(file) };
+}
+function erroVendas(e) { if (!e.sessao) { $('vd-erro').textContent = e.message; $('vd-erro').hidden = false; } }
+async function verComprovante(v, botao) {
+  const aba = window.open('', '_blank'); // abre já no clique; depois da espera, o navegador bloquearia
+  botao.disabled = true; $('vd-erro').hidden = true;
+  try {
+    const r = await api('vdComprovante', { id: v.id }), bin = atob(r.base64), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: r.tipo }));
+    if (aba) aba.location.href = url; else { const a = el('a'); a.href = url; a.download = v.id; a.click(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { if (aba) aba.close(); erroVendas(e); }
+  finally { botao.disabled = false; }
+}
+function anexarComprovante(v, botao) {
+  const inp = el('input'); inp.type = 'file'; inp.accept = 'image/*,application/pdf';
+  inp.addEventListener('change', async () => {
+    if (!inp.files[0]) return;
+    botao.disabled = true; botao.textContent = 'Enviando…'; $('vd-erro').hidden = true;
+    try { await api('vdAnexar', { id: v.id, arquivo: await prepararComprovante(inp.files[0]) }); await carregarVendas(); }
+    catch (e) { erroVendas(e); botao.disabled = false; botao.textContent = 'Anexar'; }
+  });
+  inp.click();
+}

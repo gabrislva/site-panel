@@ -10,7 +10,7 @@ const REGRAS = {
   emailTeste: ['Presidência'],
   insListar: ['Diretoria de Esportes', 'Presidência'], insStatus: ['Diretoria de Esportes', 'Presidência'], insExcluir: ['Diretoria de Esportes', 'Presidência'],
   mbListar: GP, mbSalvar: GP, mbRemover: GP, evListar: GP, evSalvar: GP, evApagar: GP, evPresencas: GP, evMarcar: GP,
-  eu: TODOS, rbConfig: TODOS, rbCriar: TODOS, rbMeus: TODOS, rbReenviar: TODOS, dash: TODOS, itListar: TODOS, vdListar: TODOS, vdRegistrar: TODOS, trocarSenha: TODOS, contaFoto: TODOS,
+  eu: TODOS, rbConfig: TODOS, rbCriar: TODOS, rbMeus: TODOS, rbReenviar: TODOS, dash: TODOS, itListar: TODOS, vdListar: TODOS, vdRegistrar: TODOS, vdAnexar: TODOS, vdComprovante: TODOS, trocarSenha: TODOS, contaFoto: TODOS,
   atvListar: TODOS, atvSalvar: TODOS, atvStatus: TODOS, atvExcluir: TODOS // o que cada um pode em cada atividade está em atividades.test.js
 };
 const CMS = { inicio: ['noticias', ['Diretoria de Marketing', 'Presidência']], eventos: ['agenda', ['Diretoria de Eventos', 'Presidência']], esportes: ['modalidades', ['Diretoria de Esportes', 'Presidência']], parcerias: ['parcerias', ['Diretoria de Comercial', 'Presidência']] };

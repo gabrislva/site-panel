@@ -130,7 +130,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=15` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=16` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
@@ -196,8 +196,8 @@ Ficam na planilha do Portal, nas abas **Itens**, **Vendas** e **Compras**, criad
 | Tela | Quem usa | O que faz |
 |---|---|---|
 | **Panorama financeiro** (no Início) | Todos os cargos, menos *Membro* | Lucro previsto, previsão de despesas, saldo previsto e vendas do mês. Financeiro e Presidência veem também o dinheiro em caixa |
-| **Vendas** | Todos | Registrar venda; o estoque baixa sozinho. Cada um vê as próprias vendas |
-| **Estoque** | Financeiro e Presidência | Cadastrar e editar itens: preço, custo, quantidade e estoque mínimo |
+| **Vendas** | Todos | Registrar venda, com comprovante de pagamento opcional; o estoque baixa sozinho. Cada um vê as próprias vendas |
+| **Estoque** | Financeiro e Presidência | Cadastrar e editar produtos, kits e associações |
 | **Compras** | Financeiro e Presidência | Registrar compra prevista ou recebida e marcar quando chegou |
 
 **Como as contas são feitas:**
@@ -205,6 +205,18 @@ Ficam na planilha do Portal, nas abas **Itens**, **Vendas** e **Compras**, criad
 - **Lucro previsto com vendas** = lucro das vendas do mês (preço − custo) + o que o estoque atual renderia se fosse todo vendido.
 - **Previsão de despesas** = reembolsos ainda não pagos (Pendente, Aprovado ou Em revisão) + compras *previstas*.
 - **Saldo previsto** = lucro previsto − previsão de despesas.
+
+**Tipos de item:**
+
+| Tipo | Estoque | Exemplo |
+|---|---|---|
+| **Produto** | Próprio, baixa a cada venda | Camiseta |
+| **Kit** | O dos produtos dele. Vender 1 kit baixa cada produto; cancelar devolve | Camiseta + caneca por um preço menor |
+| **Associação** | Não tem: vende sem limite | Associação atleta 2027 |
+
+Um kit pode incluir uma associação, mas não outro kit. O tipo não muda depois de criado.
+
+**Comprovante da venda:** foto ou PDF, na hora ou depois, em **Anexar**. Fica em uma pasta privada do Drive e abre pelo painel só para quem vendeu, o Financeiro e a Presidência.
 
 **Regras:**
 
@@ -307,6 +319,7 @@ Com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, rode `npm test` n
 | `permissoes.test.js` | O que cada um dos 9 cargos pode fazer em todas as ações do servidor |
 | `senha.test.js` | Senha inicial, proteção das senhas, bloqueio por tentativas, *Esqueci minha senha* e encerramento dos outros acessos |
 | `atividades.test.js` | Quem vê, cria e move cada atividade, os e-mails enviados e a conversão de cargos e áreas |
+| `vendas.test.js` | Kits, associações, cancelamentos e comprovantes |
 | `esportes.test.js` | Inscrições, limites, privacidade dos inscritos e campeonatos |
 | `emails.test.js` | Modelos, registro de envios e mensagens de erro |
 | `velocidade.test.js` | Login em uma chamada, cache de quem está conectado e cópia do conteúdo |

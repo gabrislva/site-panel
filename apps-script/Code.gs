@@ -180,7 +180,7 @@ function configurar() {
 
 /* ------------------------------------------------------------- roteador */
 
-function doGet() { return json_({ ok: true, servico: 'portal', versao: 'esportes-1' }); }
+function doGet() { return json_({ ok: true, servico: 'portal', versao: 'kits-1' }); }
 
 function doPost(e) {
   LIDAS = {}; PLANILHA = null;
@@ -191,7 +191,7 @@ function doPost(e) {
       login: login_, sair: sair_, eu: eu_, trocarSenha: trocarSenha_, esqueci: esqueci_, redefinir: redefinir_,
       rbConfig: rbConfig_, rbCriar: rbCriar_, rbMeus: rbMeus_, rbListar: rbListar_, rbAtualizar: rbAtualizar_, rbReenviar: rbReenviar_,
       mbListar: mbListar_, mbSalvar: mbSalvar_, mbRemover: mbRemover_, contaFoto: contaFoto_,
-      dash: dash_, itListar: itListar_, itSalvar: itSalvar_, vdRegistrar: vdRegistrar_, vdListar: vdListar_, vdCancelar: vdCancelar_,
+      dash: dash_, itListar: itListar_, itSalvar: itSalvar_, vdRegistrar: vdRegistrar_, vdListar: vdListar_, vdCancelar: vdCancelar_, vdAnexar: vdAnexar_, vdComprovante: vdComprovante_,
       cpRegistrar: cpRegistrar_, cpListar: cpListar_, cpAtualizar: cpAtualizar_,
       cxListar: cxListar_, cxSalvar: cxSalvar_, cxCancelar: cxCancelar_, cxInicio: cxInicio_,
       atvListar: atvListar_, atvSalvar: atvSalvar_, atvStatus: atvStatus_, atvExcluir: atvExcluir_,
@@ -976,12 +976,15 @@ function contaFoto_(b) {
    ESTOQUE, VENDAS, COMPRAS E DASHBOARD
    ===================================================================== */
 
-const COL_ITENS = ['ID', 'Nome', 'Categoria', 'Preço de venda', 'Custo unitário', 'Estoque', 'Estoque mínimo', 'Ativo', 'Atualizado em'];
-const I = { id: 0, nome: 1, cat: 2, preco: 3, custo: 4, estoque: 5, minimo: 6, ativo: 7, atualizado: 8 };
-const COL_VENDAS = ['ID', 'Data', 'Item ID', 'Item', 'Quantidade', 'Preço unitário', 'Total', 'Custo total', 'Lucro', 'Pagamento', 'Vendido por', 'E-mail', 'Observação', 'Status'];
-const V = { id: 0, data: 1, itemId: 2, item: 3, qtd: 4, preco: 5, total: 6, custo: 7, lucro: 8, pag: 9, por: 10, email: 11, obs: 12, status: 13 };
+const COL_ITENS = ['ID', 'Nome', 'Categoria', 'Preço de venda', 'Custo unitário', 'Estoque', 'Estoque mínimo', 'Ativo', 'Atualizado em', 'Tipo', 'Composição'];
+const I = { id: 0, nome: 1, cat: 2, preco: 3, custo: 4, estoque: 5, minimo: 6, ativo: 7, atualizado: 8, tipo: 9, comp: 10 };
+const COL_VENDAS = ['ID', 'Data', 'Item ID', 'Item', 'Quantidade', 'Preço unitário', 'Total', 'Custo total', 'Lucro', 'Pagamento', 'Vendido por', 'E-mail', 'Observação', 'Status', 'Saiu do estoque', 'Comprovante'];
+const V = { id: 0, data: 1, itemId: 2, item: 3, qtd: 4, preco: 5, total: 6, custo: 7, lucro: 8, pag: 9, por: 10, email: 11, obs: 12, status: 13, saiu: 14, arq: 15 };
 const COL_COMPRAS = ['ID', 'Data', 'Item ID', 'Item', 'Quantidade', 'Custo unitário', 'Total', 'Fornecedor', 'Status', 'Registrado por', 'Observação', 'Atualizado em', 'Recebida em'];
 const C = { id: 0, data: 1, itemId: 2, item: 3, qtd: 4, custo: 5, total: 6, forn: 7, status: 8, por: 9, obs: 10, atualizado: 11, recebida: 12 };
+/* Tipos de item. Produto tem estoque; Kit junta outros itens por um preço próprio e usa o estoque deles;
+ * Associação não tem estoque nem limite de venda. Item sem tipo é Produto (cadastrado antes de existirem os outros). */
+const PRODUTO = 'Produto', KIT = 'Kit', ASSOC = 'Associação';
 const FORMAS_PAGAMENTO = ['Pix', 'Dinheiro', 'Cartão', 'Outro'];
 const GERE_ESTOQUE = [FIN, PRES];   // cadastram itens, registram compras e cancelam vendas
 
@@ -1015,14 +1018,36 @@ function proximoId_(aba, prefixo, digitos) {
 function itensLinhas_() {
   return abaEst_(ABAS_EST.itens).getDataRange().getValues().slice(1).map((r, i) => ({ linha: i + 2, r })).filter(x => x.r[I.id]);
 }
-function itemObj_(r, comCusto) {
+function tipoItem_(r) { const k = chave_(r[I.tipo]); return k === 'kit' ? KIT : k === 'associacao' ? ASSOC : PRODUTO; }
+/** Composição guardada como "IT-001x2, IT-004x1" → [{ id, qtd }] */
+function lerComposicao_(v) { return (String(v || '').match(/IT-\d+x\d+/g) || []).map(t => { const p = t.split('x'); return { id: p[0], qtd: Number(p[1]) }; }); }
+function escreverComposicao_(lista) { return lista.map(c => c.id + 'x' + c.qtd).join(', '); }
+
+/** linhas: todas as de Itens, para calcular o estoque e o custo dos kits. estoque null = sem limite. */
+function itemObj_(r, comCusto, linhas) {
   const o = {
-    id: String(r[I.id]), nome: String(r[I.nome] || ''), categoria: String(r[I.cat] || ''),
+    id: String(r[I.id]), nome: String(r[I.nome] || ''), categoria: String(r[I.cat] || ''), tipo: tipoItem_(r),
     preco: din_(r[I.preco]), estoque: num_(r[I.estoque]), minimo: num_(r[I.minimo]),
     ativo: String(r[I.ativo] || 'Sim').trim().toLowerCase() !== 'não'
   };
-  if (comCusto) o.custo = din_(r[I.custo]);
+  let custo = din_(r[I.custo]);
+  if (o.tipo === ASSOC) { o.estoque = null; o.minimo = 0; }
+  if (o.tipo === KIT) {
+    o.minimo = 0; o.estoque = null; o.separado = 0; custo = 0;
+    o.componentes = lerComposicao_(r[I.comp]).map(c => {
+      const x = linhas.find(y => String(y.r[I.id]) === c.id), p = x ? itemObj_(x.r, true, linhas) : { nome: '(item removido)', tipo: PRODUTO, preco: 0, custo: 0, estoque: 0 };
+      if (p.estoque !== null) { const da = Math.floor(p.estoque / c.qtd); o.estoque = o.estoque === null ? da : Math.min(o.estoque, da); }
+      o.separado = din_(o.separado + p.preco * c.qtd); custo += p.custo * c.qtd;
+      return { id: c.id, qtd: c.qtd, nome: p.nome, tipo: p.tipo };
+    });
+  }
+  if (comCusto) o.custo = din_(custo);
   return o;
+}
+/** O que sai do estoque ao vender uma unidade: o próprio produto, os produtos do kit ou nada. */
+function saidaEstoque_(o) {
+  if (o.tipo === PRODUTO) return [{ id: o.id, qtd: 1 }];
+  return (o.componentes || []).filter(c => c.tipo === PRODUTO).map(c => ({ id: c.id, qtd: c.qtd }));
 }
 
 /* ---------- Itens ---------- */
@@ -1030,7 +1055,8 @@ function itemObj_(r, comCusto) {
 function itListar_(b) {
   const p = sessao_(b.token);
   const gere = GERE_ESTOQUE.indexOf(p.papel) >= 0;
-  const itens = itensLinhas_().map(x => itemObj_(x.r, gere)).filter(o => gere || o.ativo)
+  const linhas = itensLinhas_();
+  const itens = linhas.map(x => itemObj_(x.r, gere, linhas)).filter(o => gere || o.ativo)
     .sort((a, c) => a.nome.localeCompare(c.nome));
   return { ok: true, itens, podeGerir: gere, formas: FORMAS_PAGAMENTO };
 }
@@ -1050,10 +1076,26 @@ function itSalvar_(b) {
     if (lista.some(x => x !== existente && chave_(x.r[I.nome]) === chave_(nome))) throw new Error('Já existe um item com este nome.');
     const r = existente ? existente.r.slice(0, COL_ITENS.length) : new Array(COL_ITENS.length).fill('');
     while (r.length < COL_ITENS.length) r.push('');
+    if (!existente) r[I.tipo] = tipoItem_({ [I.tipo]: b.tipo }); // depois de criado, o tipo não muda: o estoque perderia o sentido
+    const tipo = tipoItem_(r);
+    if (tipo === KIT) {
+      const soma = {};
+      (Array.isArray(b.componentes) ? b.componentes : []).forEach(c => { const q = Math.floor(num_(c.qtd)); if (q > 0) soma[String(c.id)] = (soma[String(c.id)] || 0) + q; });
+      const comp = Object.keys(soma).map(id => ({ id, qtd: soma[id] }));
+      if (comp.reduce((a, c) => a + c.qtd, 0) < 2) throw new Error('Um kit precisa ter pelo menos dois itens.');
+      comp.forEach(c => {
+        const x = lista.find(y => String(y.r[I.id]) === c.id);
+        if (!x) throw new Error('Um dos itens do kit não foi encontrado. Atualize a lista.');
+        if (tipoItem_(x.r) === KIT) throw new Error('Um kit não pode ter outro kit dentro.');
+        if (c.qtd > 99) throw new Error('Quantidade grande demais em "' + x.r[I.nome] + '".');
+      });
+      r[I.comp] = escreverComposicao_(comp);
+    }
     if (!existente) r[I.id] = proximoId_(aba, 'IT-', 3);
-    r[I.nome] = nome; r[I.cat] = txt_(b.categoria, 80); r[I.preco] = preco; r[I.custo] = custo; r[I.minimo] = minimo;
+    r[I.nome] = nome; r[I.cat] = txt_(b.categoria, 80); r[I.preco] = preco; r[I.custo] = tipo === KIT ? '' : custo; r[I.minimo] = tipo === PRODUTO ? minimo : '';
     r[I.ativo] = b.ativo === false ? 'Não' : 'Sim'; r[I.atualizado] = new Date();
-    if (!existente) r[I.estoque] = Math.max(0, Math.floor(num_(b.estoque)));
+    if (tipo !== PRODUTO) r[I.estoque] = '';
+    else if (!existente) r[I.estoque] = Math.max(0, Math.floor(num_(b.estoque)));
     else if (b.estoque !== undefined && b.estoque !== null && b.estoque !== '') r[I.estoque] = Math.max(0, Math.floor(num_(b.estoque))); // correção de inventário
     aba.getRange(existente ? existente.linha : aba.getLastRow() + 1, 1, 1, COL_ITENS.length).setValues([r]);
     return { ok: true, id: r[I.id] };
@@ -1082,23 +1124,83 @@ function vdRegistrar_(b) {
   const qtd = Math.floor(num_(b.qtd));
   if (!(qtd > 0)) throw new Error('Informe a quantidade vendida.');
   const pag = FORMAS_PAGAMENTO.indexOf(b.pagamento) >= 0 ? b.pagamento : 'Outro';
+  const arquivo = lerComprovante_(b.arquivo); let res;
   const lock = travar_();
   try {
-    const x = itensLinhas_().find(y => String(y.r[I.id]) === b.itemId);
-    if (!x || String(x.r[I.ativo]).trim().toLowerCase() === 'não') throw new Error('Item não encontrado ou desativado.');
+    const linhas = itensLinhas_(), x = linhas.find(y => String(y.r[I.id]) === b.itemId), item = x && itemObj_(x.r, true, linhas);
+    if (!item || !item.ativo) throw new Error('Item não encontrado ou desativado.');
     const preco = b.preco === undefined || b.preco === '' ? din_(x.r[I.preco]) : din_(b.preco);
     if (preco < 0) throw new Error('Preço inválido.');
-    moverEstoque_(b.itemId, -qtd);
+    // Confere tudo antes de baixar: um kit não pode sair pela metade
+    const saida = saidaEstoque_(item);
+    saida.forEach(c => {
+      const y = linhas.find(z => String(z.r[I.id]) === c.id), ha = y ? num_(y.r[I.estoque]) : 0;
+      if (ha < c.qtd * qtd) throw new Error('Estoque insuficiente de "' + (y ? y.r[I.nome] : c.id) + '": ' + (item.tipo === KIT ? 'o pedido usa ' + c.qtd * qtd + ' e ' : '') + 'só há ' + ha + '.');
+    });
+    saida.forEach(c => moverEstoque_(c.id, -c.qtd * qtd));
     const aba = abaEst_(ABAS_EST.vendas);
     const id = proximoId_(aba, 'VD-' + new Date().getFullYear() + '-', 4);
-    const total = din_(preco * qtd), custo = din_(num_(x.r[I.custo]) * qtd);
+    const total = din_(preco * qtd), custo = din_(item.custo * qtd);
     const r = new Array(COL_VENDAS.length).fill('');
     r[V.id] = id; r[V.data] = new Date(); r[V.itemId] = b.itemId; r[V.item] = String(x.r[I.nome]); r[V.qtd] = qtd;
     r[V.preco] = preco; r[V.total] = total; r[V.custo] = custo; r[V.lucro] = din_(total - custo);
     r[V.pag] = pag; r[V.por] = p.nome; r[V.email] = p.email; r[V.obs] = txt_(b.obs, 300); r[V.status] = 'Ativa';
+    r[V.saiu] = escreverComposicao_(saida) || 'nada'; // por unidade vendida; o cancelamento devolve exatamente isto
     aba.appendRow(r);
-    return { ok: true, id, total };
+    res = { ok: true, id, total };
   } finally { lock.releaseLock(); }
+  // A venda já está registrada: se o arquivo falhar, ela continua valendo e dá para anexar depois
+  if (arquivo) { try { anexarNaVenda_(res.id, arquivo); res.comprovante = true; } catch (e) { res.comprovante = false; } }
+  return res;
+}
+
+/* ---------- Comprovante de pagamento da venda ---------- */
+
+const COMPROVANTE_TIPOS = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic' };
+function lerComprovante_(arq) {
+  if (!arq || !arq.base64) return null;
+  if (!COMPROVANTE_TIPOS[arq.tipo]) throw new Error('Envie o comprovante em PDF, JPG, PNG, WEBP ou HEIC.');
+  const bytes = Utilities.base64Decode(arq.base64);
+  if (bytes.length > TAMANHO_MAX_MB * 1048576) throw new Error('Comprovante maior que ' + TAMANHO_MAX_MB + ' MB.');
+  return { bytes, tipo: arq.tipo };
+}
+function acharVenda_(id) {
+  const dados = abaEst_(ABAS_EST.vendas).getDataRange().getValues(), idx = dados.findIndex((r, i) => i > 0 && String(r[V.id]) === String(id));
+  if (idx < 0) throw new Error('Venda não encontrada.');
+  return { linha: idx + 1, r: dados[idx] };
+}
+/** Arquivo privado no Drive; a planilha guarda só o código dele. */
+function anexarNaVenda_(id, arquivo) {
+  const props = PropertiesService.getScriptProperties(); let pasta = props.getProperty('PASTA_VENDAS_ID');
+  if (!pasta) { pasta = DriveApp.createFolder('Portal — Comprovantes de venda').getId(); props.setProperty('PASTA_VENDAS_ID', pasta); }
+  const arq = DriveApp.getFolderById(pasta).createFile(Utilities.newBlob(arquivo.bytes, arquivo.tipo, id + '.' + COMPROVANTE_TIPOS[arquivo.tipo]));
+  const lock = travar_();
+  try {
+    const v = acharVenda_(id);
+    if (v.r[V.arq]) { arq.setTrashed(true); throw new Error('Esta venda já tem comprovante.'); }
+    abaEst_(ABAS_EST.vendas).getRange(v.linha, V.arq + 1).setValue(arq.getId());
+  } finally { lock.releaseLock(); }
+}
+/** Só quem vendeu, o Financeiro e a Presidência. */
+function vendaPermitida_(p, id) {
+  const v = acharVenda_(id);
+  if (GERE_ESTOQUE.indexOf(p.papel) < 0 && String(v.r[V.email]).trim().toLowerCase() !== p.email) throw new Error('Venda não encontrada.');
+  return v;
+}
+function vdAnexar_(b) {
+  const p = sessao_(b.token), v = vendaPermitida_(p, b.id), arquivo = lerComprovante_(b.arquivo);
+  if (!arquivo) throw new Error('Escolha o arquivo do comprovante.');
+  if (v.r[V.status] === 'Cancelada') throw new Error('Esta venda foi cancelada.');
+  if (v.r[V.arq]) throw new Error('Esta venda já tem comprovante.');
+  anexarNaVenda_(b.id, arquivo);
+  return { ok: true };
+}
+function vdComprovante_(b) {
+  const p = sessao_(b.token), v = vendaPermitida_(p, b.id);
+  if (!v.r[V.arq]) throw new Error('Esta venda não tem comprovante.');
+  let blob; try { blob = DriveApp.getFileById(String(v.r[V.arq])).getBlob(); } catch (e) { throw new Error('O arquivo não foi encontrado no Drive.'); }
+  const tipo = blob.getContentType();
+  return { ok: true, tipo: COMPROVANTE_TIPOS[tipo] ? tipo : 'application/octet-stream', base64: Utilities.base64Encode(blob.getBytes()) };
 }
 
 function vdListar_(b) {
@@ -1108,7 +1210,7 @@ function vdListar_(b) {
     .filter(r => r[V.id] && (gere || String(r[V.email]).trim().toLowerCase() === p.email))
     .map(r => {
       const o = { id: r[V.id], data: fmt_(r[V.data]), item: r[V.item], qtd: num_(r[V.qtd]), preco: din_(r[V.preco]), total: din_(r[V.total]),
-        pagamento: r[V.pag], por: r[V.por], obs: r[V.obs], status: r[V.status] || 'Ativa' };
+        pagamento: r[V.pag], por: r[V.por], obs: r[V.obs], status: r[V.status] || 'Ativa', comprovante: !!r[V.arq] };
       if (gere) o.lucro = din_(r[V.lucro]);
       return o;
     }).reverse().slice(0, 300);
@@ -1123,7 +1225,9 @@ function vdCancelar_(b) {
     const idx = dados.findIndex((r, i) => i > 0 && r[V.id] === b.id);
     if (idx < 0) throw new Error('Venda não encontrada.');
     if (dados[idx][V.status] === 'Cancelada') throw new Error('Esta venda já foi cancelada.');
-    try { moverEstoque_(String(dados[idx][V.itemId]), num_(dados[idx][V.qtd])); } catch (e) { /* item removido: só cancela */ }
+    // Vendas antigas não têm a coluna "Saiu do estoque": era sempre o próprio item
+    const saiu = dados[idx][V.saiu] ? lerComposicao_(dados[idx][V.saiu]) : [{ id: String(dados[idx][V.itemId]), qtd: 1 }];
+    saiu.forEach(c => { try { moverEstoque_(c.id, c.qtd * num_(dados[idx][V.qtd])); } catch (e) { /* item removido: só cancela */ } });
     aba.getRange(idx + 1, V.status + 1).setValue('Cancelada');
     aba.getRange(idx + 1, V.obs + 1).setValue((String(dados[idx][V.obs] || '') + ' [cancelada por ' + p.nome + ' em ' + agora_() + ']').trim());
     return { ok: true };
@@ -1145,6 +1249,7 @@ function cpRegistrar_(b) {
   try {
     const x = itensLinhas_().find(y => String(y.r[I.id]) === b.itemId);
     if (!x) throw new Error('Item não encontrado.');
+    if (tipoItem_(x.r) !== PRODUTO) throw new Error('Só produtos têm estoque. Para um kit, registre a compra de cada produto dele.');
     if (status === 'Recebida') moverEstoque_(b.itemId, qtd, custo);
     const aba = abaEst_(ABAS_EST.compras);
     const id = proximoId_(aba, 'CP-' + new Date().getFullYear() + '-', 4);
@@ -1213,6 +1318,7 @@ function dash_(b) {
   let lucroEstoque = 0, valorEstoque = 0, baixos = [];
   try {
     itensLinhas_().forEach(x => {
+      if (tipoItem_(x.r) !== PRODUTO) return; // kits usam o estoque dos produtos: contar aqui somaria duas vezes
       const o = itemObj_(x.r, true);
       if (!o.ativo) return;
       lucroEstoque += o.estoque * (o.preco - o.custo);
