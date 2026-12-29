@@ -53,6 +53,10 @@
   }
 
   function aplicarMarca() {
+    // Ícone da aba do navegador: sempre a mesma logo de config.js
+    if (cfg.LOGO) document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(l => {
+      if (l.getAttribute('href') !== cfg.LOGO) { l.removeAttribute('type'); l.href = cfg.LOGO; }
+    });
     document.querySelectorAll('[data-org]').forEach(el => { el.textContent = cfg.NOME_ORGANIZACAO || ''; });
     const ini = (cfg.NOME_ORGANIZACAO || 'R').trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
     document.querySelectorAll('[data-sigla]').forEach(el => { el.textContent = ini; });

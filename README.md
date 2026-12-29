@@ -125,12 +125,12 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 ## Passo 2 · Site no GitHub
 
 1. Em `config.js`, cole a URL em `API_URL` e ajuste o nome.
-2. Suba a logo em `fotos/logo.png`. Uns 200 px de altura bastam; arquivos grandes deixam o site lento.
+2. Suba a logo em `fotos/logo.png`. Uns 200 px de altura bastam; arquivos grandes deixam o site lento. Use uma imagem quadrada: ela também é o ícone da aba do navegador e dos e-mails, e tudo muda junto quando você troca o arquivo.
 3. Neste repositório (`site-panel`), coloque os arquivos **na raiz** (Add file → Upload files, arrastando também as pastas).
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=14` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=15` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
