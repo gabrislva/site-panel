@@ -3,6 +3,7 @@
   const CFG = window.CONFIG || {};
   const C0 = window.CONTEUDO || {};
   const pagina = document.body.dataset.pagina || '';
+  const { linkSeguro } = UTIL;
 
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
@@ -13,7 +14,8 @@
     ['esportes', 'esportes.html', 'Esportes'],
     ['eventos', 'eventos.html', 'Eventos'],
     ['parcerias', 'parcerias.html', 'Parcerias'],
-    ['contato', 'contato.html', 'Contato']
+    ['contato', 'contato.html', 'Contato'],
+    ['legal', 'privacidade.html', 'LGPD']
   ];
   const topo = document.getElementById('topo');
   if (topo) {
@@ -50,6 +52,7 @@
     esq.append(el('b', '', CFG.NOME_ORGANIZACAO || ''), el('small', '', '© ' + new Date().getFullYear() + ' ' + (CFG.NOME_COMPLETO || CFG.NOME_ORGANIZACAO || '')));
     const redes = el('div', 'redes');
     (C0.redes || []).forEach(r => { if (!r.link) return; const a = el('a', '', r.nome); a.href = r.link; if (/^https?:/.test(r.link)) { a.target = '_blank'; a.rel = 'noopener'; } redes.appendChild(a); });
+    [['Privacidade', 'privacidade.html#privacidade'], ['Termos de uso', 'privacidade.html#termos']].forEach(([t, h]) => { const a = el('a', '', t); a.href = h; redes.appendChild(a); });
     const m = el('a', '', 'Área do membro'); m.href = 'membros.html'; redes.appendChild(m);
     inn.append(esq, redes); rod.appendChild(inn);
   }
@@ -73,8 +76,8 @@
     return m ? Number(m[3]) + ' ' + MESES[Number(m[2]) - 1] + ' ' + m[1] : String(s || '');
   }
   function card(item, opts) {
-    const c = el(item.link ? 'a' : 'article', 'card');
-    if (item.link) { c.href = item.link; if (/^https?:/.test(item.link)) { c.target = '_blank'; c.rel = 'noopener'; } }
+    const link = linkSeguro(item.link), c = el(link ? 'a' : 'article', 'card');
+    if (link) { c.href = link; if (/^https?:/.test(link)) { c.target = '_blank'; c.rel = 'noopener'; } }
     c.appendChild(foto(item.imagem, item.titulo || item.nome));
     const corpo = el('div', 'card-corpo');
     if (opts && opts.chip) corpo.appendChild(el('span', 'data-chip', opts.chip));
@@ -82,7 +85,7 @@
     if (opts && opts.sub) corpo.appendChild(el('span', 'eyebrow', opts.sub));
     const txt = item.resumo || item.descricao;
     if (txt) corpo.appendChild(el('p', '', txt));
-    if (item.link) corpo.appendChild(el('span', 'mais', 'Saiba mais →'));
+    if (link) corpo.appendChild(el('span', 'mais', 'Saiba mais →'));
     c.appendChild(corpo);
     return c;
   }
@@ -124,7 +127,7 @@
     if (pagina === 'inicio' && C.inicio) {
       const I = C.inicio;
       set('h-chamada', I.chamada); set('h-titulo', I.titulo); set('h-texto', I.texto);
-      const b = $('h-botao'); if (I.botao && I.botao.texto) { b.hidden = false; b.textContent = I.botao.texto; b.href = I.botao.link || '#'; } else b.hidden = true;
+      const b = $('h-botao'); if (I.botao && I.botao.texto) { b.hidden = false; b.textContent = I.botao.texto; b.href = linkSeguro(I.botao.link) || '#'; } else b.hidden = true;
       const hf = $('h-foto'); hf.innerHTML = ''; hf.appendChild(foto(I.imagem, 'Foto de capa'));
       const nums = $('numeros'); nums.innerHTML = '';
       if (I.numeros && I.numeros.length) { nums.hidden = false; I.numeros.forEach(n => { const d = el('div', 'numero'); d.append(el('b', '', n.valor), el('span', '', n.rotulo)); nums.appendChild(d); }); }
@@ -152,7 +155,7 @@
       (S.galeria || []).forEach(g => {
         const f = el('figure');
         const ft = foto(g.imagem, g.legenda);
-        if (g.imagem) { const a = el('a'); a.href = g.imagem; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(ft); f.appendChild(a); } else f.appendChild(ft);
+        if (linkSeguro(g.imagem)) { const a = el('a'); a.href = linkSeguro(g.imagem); a.target = '_blank'; a.rel = 'noopener'; a.appendChild(ft); f.appendChild(a); } else f.appendChild(ft);
         if (g.legenda) f.appendChild(el('figcaption', '', g.legenda));
         gal.appendChild(f);
       });
@@ -182,7 +185,7 @@
     if (pagina === 'eventos' && C.eventos) {
       const E = C.eventos;
       set('p-titulo', E.titulo); set('p-texto', E.texto);
-      const hoje = new Date().toISOString().slice(0, 10);
+      const hoje = UTIL.hojeLocal();
       const todos = (E.lista || []).slice().sort((a, c) => String(a.data).localeCompare(String(c.data)));
       const prox = todos.filter(e => !e.data || String(e.data) >= hoje), pass = todos.filter(e => e.data && String(e.data) < hoje).reverse();
       const l = $('lista'); l.innerHTML = ''; l.className = 'cards';
@@ -200,15 +203,15 @@
       const ps = P.lista || [];
       if (!ps.length) { l.className = ''; emBreve(l, 'Em breve', 'Nossas parcerias vão aparecer aqui. Quer ser parceiro? Fale com a gente pelo Contato.'); }
       ps.forEach(x => {
-        const c = el(x.link ? 'a' : 'article', 'parceiro');
-        if (x.link) { c.href = x.link; if (/^https?:/.test(x.link)) { c.target = '_blank'; c.rel = 'noopener'; } }
+        const link = linkSeguro(x.link), c = el(link ? 'a' : 'article', 'parceiro');
+        if (link) { c.href = link; if (/^https?:/.test(link)) { c.target = '_blank'; c.rel = 'noopener'; } }
         const logo = el('div', 'parceiro-logo');
         if (x.imagem) { const im = el('img'); im.src = x.imagem; im.alt = x.nome; im.loading = 'lazy'; logo.appendChild(im); }
         else logo.appendChild(el('span', '', String(x.nome || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()));
         const corpo = el('div', 'parceiro-corpo');
         corpo.appendChild(el('h3', '', x.nome));
         if (x.beneficios) { const bf = el('div', 'beneficio'); bf.append(el('span', 'eyebrow', 'Benefício'), el('p', '', x.beneficios)); corpo.appendChild(bf); }
-        if (x.link) corpo.appendChild(el('span', 'mais', 'Conhecer →'));
+        if (link) corpo.appendChild(el('span', 'mais', 'Conhecer →'));
         c.append(logo, corpo); l.appendChild(c);
       });
     }
@@ -263,6 +266,23 @@
         box.className = 'aviso erro'; box.textContent = 'A mensagem não foi enviada: ' + err.message; box.hidden = false;
       } finally { btn.disabled = false; btn.textContent = 'Enviar mensagem'; }
     });
+  }
+
+  /* Privacidade e termos: textos em conteudo.js > legal */
+  if (pagina === 'legal' && C0.legal) {
+    set('g-atualizado', 'Última atualização: ' + dataBonita(C0.legal.atualizado));
+    ['privacidade', 'termos'].forEach(k => {
+      const doc = C0.legal[k], alvo = $(k); if (!doc) return;
+      alvo.appendChild(el('h2', '', doc.titulo));
+      if (doc.abertura) alvo.appendChild(el('p', '', doc.abertura));
+      doc.secoes.forEach(s => {
+        alvo.appendChild(el('h3', '', s.titulo));
+        (s.texto || []).forEach(t => alvo.appendChild(el('p', '', t)));
+        if (s.lista) { const ul = el('ul'); s.lista.forEach(t => ul.appendChild(el('li', '', t))); alvo.appendChild(ul); }
+      });
+    });
+    // O texto entra depois de a página abrir: vai até a parte pedida no link
+    if (location.hash === '#termos') $('termos').scrollIntoView();
   }
 
   window.SITE = { foto, el, dataBonita };

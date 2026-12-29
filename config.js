@@ -8,6 +8,6 @@ window.CONFIG = {
   NOME_ORGANIZACAO: 'ATECO UFSC',
   NOME_COMPLETO: 'Associação Atlética de Economia da UFSC',
 
-  // Logo: suba o arquivo na pasta img com este nome. Sem arquivo, aparece a sigla.
+  // Logo: suba o arquivo na pasta fotos com este nome (até uns 200 px de altura basta). Sem arquivo, aparece a sigla.
   LOGO: 'fotos/logo.png'
 };

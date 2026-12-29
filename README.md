@@ -4,25 +4,34 @@ Mesmo modelo dos outros sistemas:
 
 | Parte | Onde fica | Quem edita |
 |---|---|---|
-| Páginas públicas (Início, Sobre nós, Esportes, Eventos, Contato) | GitHub, arquivo `conteudo.js` | Você, editando o texto |
+| Páginas públicas (Início, Sobre nós, Esportes, Eventos, Parcerias, Contato, LGPD) | GitHub, arquivo `conteudo.js` | Você, editando o texto |
 | Área do membro (login, avisos, reembolsos, vendas, eventos…) | GitHub + Apps Script + **uma planilha só** | Planilha |
 
 Custo: R$ 0.
 
 ```
 (raiz do repositório)
-├── index.html        ← Início
-├── sobre.html        ← Sobre nós
-├── esportes.html     ← Esportes
-├── eventos.html      ← Eventos
-├── parcerias.html    ← Parcerias
-├── contato.html      ← Contato (formulário que manda e-mail)
-├── membros.html      ← Área do membro
-├── config.js         ← URL da API, nome e logo
-├── conteudo.js       ← TODOS os textos e fotos das páginas públicas
-├── assets/           ← visual e código (não precisa mexer)
-├── img/              ← logo.png e fotos
-└── apps-script/      ← Code.gs (vai para o Apps Script, não precisa subir no GitHub)
+├── index.html          ← Início
+├── sobre.html          ← Sobre nós
+├── esportes.html       ← Esportes
+├── eventos.html        ← Eventos
+├── parcerias.html      ← Parcerias
+├── contato.html        ← Contato (formulário que manda e-mail)
+├── privacidade.html    ← LGPD: política de privacidade e termos de uso
+├── membros.html        ← Área do membro (só as telas)
+├── config.js           ← URL da API, nome e logo
+├── conteudo.js         ← textos e fotos das páginas públicas, da LGPD e dos termos
+├── fotos/              ← logo.png e fotos
+├── assets/
+│   ├── styles.css      ← visual
+│   ├── util.js         ← leitura de valores, data de hoje e links seguros
+│   ├── api.js          ← conversa com o Apps Script
+│   ├── site.js         ← menu, rodapé e páginas públicas
+│   └── membros/        ← Área do membro, um arquivo por função
+├── apps-script/
+│   └── Code.gs         ← servidor: cole no Apps Script a cada mudança
+├── testes/             ← testes automáticos
+└── package.json        ← só para rodar os testes
 ```
 
 ---
@@ -35,17 +44,19 @@ Custo: R$ 0.
 
    | Aba | O que é |
    |---|---|
-   | **Config** | Nome da instituição e **e-mail que recebe o formulário de contato** (preencha!) |
-   | **Membros** | `Nome · E-mail · Senha · Papel · Ativo · Último acesso · Foto`. Já vem com você na Presidência, com a senha `trocar123` |
+   | **Config** | Nome da instituição, **e-mail que recebe o formulário de contato** e **link da Área do membro** (preencha e confira!) |
+   | **Membros** | `Nome · E-mail · Senha · Papel · Ativo · Último acesso · Foto`. Já vem com você na Presidência, com uma senha sorteada, que aparece em **Registro de execução** ao rodar *configurar* |
    | **Avisos** | Mural da Área do membro. Só aparecem os avisos com *Publicado = Sim* |
    | **Contatos** | Cópia de todas as mensagens do formulário de contato |
    | **Reembolsos** | Todos os pedidos de reembolso |
    | **Categorias e projetos** | Listas do formulário de reembolso: categorias na coluna A, projetos/setores na coluna B |
    | **Itens · Vendas · Compras** | Estoque e vendas |
+   | **Caixa** | Lançamentos manuais do fluxo de caixa |
    | **Eventos · Presenças** | Eventos internos e lista de presença |
    | **Site · …** (7 abas) | Textos, notícias, Sobre nós, eventos, treinos, resultados e parcerias das páginas públicas |
 
 4. Vá em **Implantar → Nova implantação → App da Web**, com *Executar como: **Eu*** e *Quem pode acessar: **Qualquer pessoa***. Copie a URL que termina em `/exec`.
+5. Confira o fuso em **Configurações do projeto** (Apps Script) e em **Arquivo → Configurações** (planilha): os dois devem estar em *São Paulo (GMT-3)*. Se forem diferentes, as datas podem mudar de dia.
 
 ### Trazer os reembolsos da planilha antiga (opcional)
 
@@ -55,14 +66,14 @@ Custo: R$ 0.
 
 A propriedade `REEMBOLSOS_PLANILHA_ID` não é mais usada e pode ser apagada.
 
-> Depois de atualizar o `Code.gs`, rode **configurar** de novo. Ele não apaga nada, só cria o que faltar. Em seguida, vá em **Implantar → Gerenciar implantações → Editar → Nova versão**.
+> Depois de atualizar o `Code.gs`, rode **configurar** de novo. Ele não apaga nada, só cria o que faltar. Em seguida, vá em **Implantar → Gerenciar implantações → Editar → Nova versão**. Faça isso **antes** de subir os arquivos do site. Nunca escreva senhas nem IDs de planilhas no arquivo que vai para o GitHub.
 
 ### Cargos dos membros
 
 | Cargo | Pode |
 |---|---|
 | **Membro**, **Marketing**, **Comercial**, **Esportes**, **Conselho**, **Eventos** | Pedir reembolso, acompanhar e corrigir os próprios pedidos |
-| **Financeiro** | + aprovar os pedidos pendentes |
+| **Financeiro** | + aprovar os pedidos pendentes, cuidar do estoque, das compras e do fluxo de caixa |
 | **Gestão de Pessoas** | + adicionar, editar e excluir membros (menos quem é da Presidência) |
 | **Presidência** | Tudo: pagar, recusar, pedir revisão e gerenciar todos os membros |
 
@@ -97,27 +108,24 @@ No menu **Membros** da Área do membro:
 
 > As fotos são compartilhadas no Drive como "qualquer pessoa com o link pode ver", para aparecerem no site. Se a sua conta Google não permitir isso, o sistema guarda a foto, já reduzida, direto na planilha.
 
-O link que vai no e-mail de boas-vindas fica na aba **Config** (*Link da Área do membro*).
+O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba **Config** (*Link da Área do membro*).
 
 ## Passo 2 · Site no GitHub
 
 1. Em `config.js`, cole a URL em `API_URL` e ajuste o nome.
-2. Suba a logo em `img/logo.png`.
-3. No repositório `ateco-ufsc`, coloque os arquivos deste pacote **na raiz** (Add file → Upload files). Assim o site principal fica em `https://gabrislva.github.io/ateco-ufsc/`.
-4. A pasta `votacao/` continua onde está e funciona normalmente.
+2. Suba a logo em `fotos/logo.png`. Uns 200 px de altura bastam; arquivos grandes deixam o site lento.
+3. Neste repositório (`site-panel`), coloque os arquivos **na raiz** (Add file → Upload files, arrastando também as pastas).
+4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
+5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-### E o sistema de reembolso antigo?
-
-Os arquivos antigos (`index.html`, `painel.html`, `config.js` e `assets/` do reembolso) estavam na raiz e vão ser **substituídos** pelos do site. Isso é esperado: os pedidos agora são feitos pela Área do membro, e a aprovação também. Os pedidos antigos podem ser trazidos para a planilha do portal com *importarReembolsosAntigos* (veja o Passo 1).
-
-Se quiser manter o formulário público antigo funcionando por um tempo, mova os arquivos dele para uma pasta `reembolsos/` **antes** de subir o site.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=9` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
 Tudo fica em **`conteudo.js`**. Abra o arquivo no GitHub, clique no lápis (✏️), edite e clique em **Commit changes**. O site atualiza em 1 ou 2 minutos.
 
 - **Textos:** troque o que está entre aspas `'...'`. Se o texto tiver apóstrofo, escreva `\'`, por exemplo `'D\'Ávila'`.
-- **Fotos:** suba a imagem em `img/` e escreva o caminho, por exemplo `imagem: 'img/time.jpg'`. Deixe `''` para mostrar o espaço "Sua foto aqui".
+- **Fotos:** suba a imagem em `fotos/` e escreva o caminho, por exemplo `imagem: 'fotos/time.jpg'`. Deixe `''` para mostrar o espaço "Sua foto aqui".
 - **Adicionar uma notícia, artigo ou evento:** copie um bloco `{ ... },` inteiro, cole logo abaixo e troque os textos.
 - **Esportes e Eventos:** enquanto a lista estiver vazia `[]`, aparece "Em breve". O próprio arquivo tem um exemplo de item, em comentário, logo acima de cada lista.
 - **Datas:** use sempre o formato `'2026-12-05'` (ano-mês-dia).
@@ -136,7 +144,9 @@ As mensagens chegam no e-mail definido na aba **Config** e ficam registradas na 
 - **Gerenciar reembolsos:** só para Financeiro e Presidência. Tem filtros, detalhes, histórico e exportação em CSV.
 - **Eventos internos:** só para Presidência e Gestão de Pessoas. Cria eventos e registra a presença.
 - **Membros:** só para Presidência e Gestão de Pessoas. Serve para adicionar, editar, bloquear e excluir membros, com foto.
+- **Fluxo de caixa:** só para Financeiro e Presidência. Mostra o dinheiro que entrou e saiu de verdade.
 - **Minha conta:** trocar a foto e a senha.
+- **Esqueci minha senha:** na tela de login. A pessoa recebe por e-mail um link que vale 30 minutos e uma vez só, com limite de 3 pedidos a cada 6 horas. Trocar a senha encerra os outros acessos abertos.
 
 A sessão dura 6 horas sem uso. Depois disso, é preciso entrar de novo.
 
@@ -146,7 +156,7 @@ Ficam na planilha do Portal, nas abas **Itens**, **Vendas** e **Compras**, criad
 
 | Tela | Quem usa | O que faz |
 |---|---|---|
-| **Panorama financeiro** (no Início) | Todos os cargos, menos *Membro* | Lucro previsto, previsão de despesas, saldo previsto e vendas do mês |
+| **Panorama financeiro** (no Início) | Todos os cargos, menos *Membro* | Lucro previsto, previsão de despesas, saldo previsto e vendas do mês. Financeiro e Presidência veem também o dinheiro em caixa |
 | **Vendas** | Todos | Registrar venda; o estoque baixa sozinho. Cada um vê as próprias vendas |
 | **Estoque** | Financeiro e Presidência | Cadastrar e editar itens: preço, custo, quantidade e estoque mínimo |
 | **Compras** | Financeiro e Presidência | Registrar compra prevista ou recebida e marcar quando chegou |
@@ -165,6 +175,23 @@ Ficam na planilha do Portal, nas abas **Itens**, **Vendas** e **Compras**, criad
 - Financeiro e Presidência veem todas as vendas, com o lucro, e podem **cancelar** uma venda errada. O item volta para o estoque.
 - Itens não são apagados: use *Desativado* para tirá-los da lista de venda sem perder o histórico.
 - Para corrigir uma contagem de estoque, edite o item e preencha **Corrigir estoque**.
+
+### Fluxo de caixa (Financeiro e Presidência)
+
+O **saldo previsto** é uma estimativa: soma o lucro de vender o estoque inteiro. O **fluxo de caixa** mostra só o dinheiro que entrou ou saiu.
+
+| Entra na conta | Quando |
+|---|---|
+| Venda (+) | No dia do registro. Venda cancelada sai da conta sozinha |
+| Reembolso (−) | Quando a Presidência marca como **Pago** |
+| Compra (−) | Quando é **recebida**. Compra prevista fica em *Contas a pagar* |
+| Lançamento manual (+/−) | Na data informada: patrocínio, mensalidade, taxas… |
+
+1. Clique em **Saldo inicial** e informe quanto dinheiro havia no começo de um dia. O que aconteceu antes dele é ignorado.
+2. Use **+ Lançamento** só para o que não é venda, reembolso nem compra. Assim nada é contado duas vezes.
+3. Lançamento errado: clique em **Cancelar**. A linha continua na aba **Caixa**, com o nome de quem cancelou.
+
+Se vocês pagam uma compra antes de ela chegar, ou parcelado, o caixa só registra a saída no recebimento, pelo valor total. Taxas de cartão precisam de um lançamento manual.
 
 ### Rankings (gamificação)
 
@@ -204,6 +231,21 @@ Como funciona:
 - Cada lista (notícias, eventos…) continua vindo do `conteudo.js` **até a primeira vez** que alguém adicionar ou excluir algo nela pelo painel. A partir daí, vale só o que está na planilha. Os **números** do Início, o **Contato** e as **redes** continuam no `conteudo.js`.
 - O site mostra a última versão guardada no navegador e atualiza sozinho em seguida. Depois de salvar no painel, é só recarregar a página do site.
 
+## Privacidade (LGPD) e termos de uso
+
+Os textos ficam em `conteudo.js`, na parte `legal`, e aparecem em `privacidade.html`. Ao guardar um dado novo ou usar outro serviço, atualize o texto e a data. Peça para alguém da área jurídica revisar antes de tratar como versão final.
+
+## Testes
+
+Com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, rode `npm test` na pasta do projeto. Não precisa instalar mais nada, e a planilha real não é usada: `testes/planilha-falsa.js` imita o Google no computador.
+
+| Arquivo | O que confere |
+|---|---|
+| `valores-e-datas.test.js` | `1.500` vale mil e quinhentos, o dia não vira às 21h e links perigosos são bloqueados |
+| `permissoes.test.js` | O que cada um dos 9 cargos pode fazer em todas as ações do servidor |
+| `senha.test.js` | Senha inicial, *Esqueci minha senha* e encerramento dos outros acessos |
+| `caixa.test.js` | Contas do fluxo de caixa, saldo inicial, cancelamentos e datas |
+
 ## Próximas funções
 
-O portal foi montado para crescer. Cada nova função vira mais um item no menu lateral (como *Pedir reembolso*) e mais uma ação no `Code.gs`. Exemplos que encaixam bem: controle de caixa, inscrições em eventos.
+O portal foi montado para crescer. Cada nova função vira mais um item no menu lateral (como *Pedir reembolso*) e mais uma ação no `Code.gs`. Exemplos que encaixam bem: inscrições em eventos e presença por QR Code.

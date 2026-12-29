@@ -13,16 +13,21 @@
     return dados;
   }
 
+  async function chamar(url, opcoes) {
+    try { return await fetch(url, opcoes); }
+    catch (e) { throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.'); }
+  }
+
   async function get(params) {
     if (!configurado()) throw new Error('Sistema ainda não configurado: preencha API_URL em config.js.');
     const url = cfg.API_URL + '?' + new URLSearchParams(params).toString();
-    return lerResposta(await fetch(url, { method: 'GET' }));
+    return lerResposta(await chamar(url, { method: 'GET' }));
   }
 
   // text/plain evita a pré-requisição CORS, que o Apps Script não responde
   async function post(body) {
     if (!configurado()) throw new Error('Sistema ainda não configurado: preencha API_URL em config.js.');
-    return lerResposta(await fetch(cfg.API_URL, {
+    return lerResposta(await chamar(cfg.API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body)

@@ -8,14 +8,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=8">
+<link rel="stylesheet" href="assets/styles.css?v=9">
 </head>
 <body data-pagina="membros">
 <div id="topo"></div>
 
 <!-- ========== LOGIN ========== -->
 <main class="login-wrap gutter" id="tela-login">
-  <section class="cartao">
+  <section class="cartao" id="entrada-login">
     <header>
       <span class="tag">Área do membro</span>
       <h1>Oi! Entre na sua conta</h1>
@@ -25,9 +25,36 @@
       <div class="campo inteiro"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="username" required></div>
       <div class="campo inteiro"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password" required></div>
       <div id="l-erro" class="aviso erro inteiro" hidden role="alert"></div>
-      <div class="acoes inteiro"><button class="btn grande" id="l-entrar" type="submit">Entrar</button></div>
+      <div class="acoes inteiro"><button class="btn grande" id="l-entrar" type="submit">Entrar</button><button class="btn sec" id="l-tentar" type="button" hidden>Tentar de novo</button><button class="linkbtn" id="l-esqueci" type="button">Esqueci minha senha</button></div>
     </form>
-    <p class="nota">Esqueceu a senha ou ainda não tem acesso? Fale com a diretoria.</p>
+    <p class="nota">Ainda não tem acesso? Fale com a diretoria. Ao entrar, você concorda com os <a href="privacidade.html#termos">Termos de uso</a>. Veja também como cuidamos dos seus dados na <a href="privacidade.html#privacidade">Política de privacidade</a>.</p>
+  </section>
+
+  <section class="cartao" id="entrada-esqueci" hidden>
+    <header>
+      <span class="tag">Área do membro</span>
+      <h1>Esqueci minha senha</h1>
+      <p>Informe o e-mail do seu cadastro. Você recebe um link para criar uma nova senha.</p>
+    </header>
+    <form id="f-esqueci" class="grade" novalidate>
+      <div class="campo inteiro"><label for="e-email">E-mail</label><input id="e-email" type="email" autocomplete="username" required></div>
+      <div id="e-aviso" class="aviso inteiro" hidden role="status"></div>
+      <div class="acoes inteiro"><button class="btn grande" id="e-enviar" type="submit">Enviar link</button><button class="linkbtn" type="button" data-voltar-login>Voltar para o login</button></div>
+    </form>
+  </section>
+
+  <section class="cartao" id="entrada-redefinir" hidden>
+    <header>
+      <span class="tag">Área do membro</span>
+      <h1>Criar nova senha</h1>
+      <p>Escolha uma senha com pelo menos 6 caracteres.</p>
+    </header>
+    <form id="f-redefinir" class="grade" novalidate>
+      <div class="campo inteiro"><label for="r-nova">Nova senha</label><input id="r-nova" type="password" autocomplete="new-password" required></div>
+      <div class="campo inteiro"><label for="r-conf">Repita a nova senha</label><input id="r-conf" type="password" autocomplete="new-password" required></div>
+      <div id="r-aviso" class="aviso erro inteiro" hidden role="alert"></div>
+      <div class="acoes inteiro"><button class="btn grande" id="r-salvar" type="submit">Salvar nova senha</button><button class="linkbtn" type="button" data-voltar-login>Voltar para o login</button></div>
+    </form>
   </section>
 </main>
 
@@ -42,6 +69,7 @@
     <button type="button" data-aba="vendas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Vendas</button>
     <button type="button" data-aba="estoque" data-papeis="Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Estoque</button>
     <button type="button" data-aba="compras" data-papeis="Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/></svg>Compras</button>
+    <button type="button" data-aba="caixa" data-papeis="Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h3"/></svg>Fluxo de caixa</button>
     <button type="button" data-aba="aprovar" data-papeis="Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Gerenciar reembolsos</button>
     <button type="button" data-aba="eventos" data-papeis="Presidência,Gestão de Pessoas" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8.5 15l2.5 2.5 4.5-5"/></svg>Eventos internos</button>
     <button type="button" data-aba="site-inicio" data-papeis="Presidência,Marketing" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="7" cy="6.5" r=".6"/></svg>Site: Início e Sobre</button>
@@ -65,6 +93,8 @@
         <button class="linkbtn" id="avisos-mais" type="button" hidden></button>
 
         <div class="minhas-presencas" id="minhas-presencas" hidden></div>
+
+        <div class="aviso erro" id="dash-erro" hidden role="alert"></div>
 
         <!-- Panorama financeiro (todos, menos o cargo Membro) -->
         <section class="dash" id="dash" aria-label="Panorama financeiro" hidden>
@@ -244,6 +274,32 @@
       </div>
     </section>
 
+    <!-- Fluxo de caixa (Financeiro e Presidência) -->
+    <section data-painel="caixa" hidden>
+      <div class="painel">
+        <div class="painel-head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+          <div style="display:grid;gap:6px"><span class="eyebrow">Financeiro</span><h2>Fluxo de caixa</h2><p class="nota">Só o dinheiro que entrou ou saiu de verdade.</p></div>
+          <div class="acoes"><button class="btn sec peq" id="cx-atualizar" type="button">Atualizar</button><button class="btn sec peq" id="cx-inicio" type="button">Saldo inicial</button><button class="btn peq" id="cx-novo" type="button">+ Lançamento</button></div>
+        </div>
+        <div id="cx-erro" class="aviso erro" hidden role="alert"></div>
+        <div class="aviso info" id="cx-sem-inicio" hidden>Informe o <b>saldo inicial</b> para o caixa bater com o dinheiro que vocês têm. Sem ele, a conta começa do zero e soma tudo desde o primeiro registro.</div>
+        <div class="dash-kpis cx-kpis" id="cx-kpis"></div>
+        <div class="cx-mes">
+          <h3 id="cx-titulo-mes">Movimentações</h3>
+          <div class="campo"><label for="cx-mes">Mês</label><input id="cx-mes" type="month"></div>
+        </div>
+        <div class="resumo" id="cx-resumo"></div>
+        <div class="tabela-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Origem</th><th style="text-align:right">Valor</th><th><span class="sr">Ações</span></th></tr></thead>
+            <tbody id="cx-linhas"></tbody>
+          </table>
+          <div class="vazio" id="cx-vazio" hidden></div>
+        </div>
+        <p class="nota">Vendas, reembolsos pagos e compras recebidas entram sozinhos. Use <b>+ Lançamento</b> para o resto, como patrocínio, mensalidade e taxas. A venda conta no dia em que é registrada, e a compra, no dia em que chega.</p>
+      </div>
+    </section>
+
     <!-- Eventos internos e presença (Presidência e Gestão de Pessoas) -->
     <section data-painel="eventos" hidden>
       <div class="painel">
@@ -321,6 +377,36 @@
     <div id="d-erro" class="aviso erro" hidden role="alert"></div>
     <div class="acoes" id="d-acoes"></div>
   </div>
+</dialog>
+
+<dialog id="dlg-caixa" aria-labelledby="cx-titulo">
+  <form class="det" id="f-caixa" novalidate>
+    <header><h2 id="cx-titulo">Novo lançamento</h2><button class="fechar" id="cx-fechar" type="button" aria-label="Fechar">×</button></header>
+    <p class="nota">Não lance vendas, reembolsos nem compras aqui: eles já entram sozinhos.</p>
+    <div class="grade">
+      <div class="campo"><label for="cx-tipo">Tipo</label><select id="cx-tipo"><option>Entrada</option><option>Saída</option></select></div>
+      <div class="campo"><label for="cx-cat">Categoria</label><select id="cx-cat"></select></div>
+      <div class="campo"><label for="cx-valor">Valor</label><div class="prefixo"><span>R$</span><input id="cx-valor" inputmode="decimal" placeholder="0,00"></div></div>
+      <div class="campo"><label for="cx-data">Data</label><input id="cx-data" type="date"></div>
+      <div class="campo inteiro"><label for="cx-desc">Descrição</label><input id="cx-desc" maxlength="300" placeholder="Ex.: patrocínio da Gráfica Silva"></div>
+      <div class="campo inteiro"><label for="cx-forma">Forma</label><select id="cx-forma"></select></div>
+    </div>
+    <div id="cx-form-erro" class="aviso erro" hidden role="alert"></div>
+    <div class="acoes" style="justify-content:flex-end"><button class="btn" id="cx-salvar" type="submit">Salvar lançamento</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-caixa-inicio" aria-labelledby="ci-titulo">
+  <form class="det" id="f-caixa-inicio" novalidate>
+    <header><h2 id="ci-titulo">Saldo inicial</h2><button class="fechar" id="ci-fechar" type="button" aria-label="Fechar">×</button></header>
+    <p class="nota">Quanto dinheiro havia no começo do dia escolhido, somando conta e dinheiro vivo. O que aconteceu antes desse dia não entra na conta.</p>
+    <div class="grade">
+      <div class="campo"><label for="ci-saldo">Saldo</label><div class="prefixo"><span>R$</span><input id="ci-saldo" inputmode="decimal" placeholder="0,00"></div></div>
+      <div class="campo"><label for="ci-data">No começo do dia</label><input id="ci-data" type="date"></div>
+    </div>
+    <div id="ci-erro" class="aviso erro" hidden role="alert"></div>
+    <div class="acoes" style="justify-content:flex-end"><button class="btn" id="ci-salvar" type="submit">Salvar saldo inicial</button></div>
+  </form>
 </dialog>
 
 <dialog id="dlg-item" aria-labelledby="it-titulo">
@@ -418,1092 +504,24 @@
 </dialog>
 
 <footer id="rodape"></footer>
-<script src="config.js?v=8"></script>
-<script src="conteudo.js?v=8"></script>
-<script src="assets/api.js?v=8"></script>
-<script src="assets/site.js?v=8"></script>
-<script>
-(function () {
-  const $ = id => document.getElementById(id);
-  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-
-  let token = '', perfil = null, pedidos = [], filtroStatus = 'Pendente', atual = null, rbCfgCarregada = false;
-  let correcao = null, manterCorrecao = false, membros = [], membroAtual = null;
-  const PRES = 'Presidência', GP = 'Gestão de Pessoas';
-  const PAPEIS = ['Membro', 'Financeiro', GP, 'Marketing', 'Comercial', 'Esportes', 'Conselho', 'Eventos', PRES];
-  try { token = localStorage.getItem('portal-token') || ''; } catch (e) {}
-  const guardar = t => { token = t; try { t ? localStorage.setItem('portal-token', t) : localStorage.removeItem('portal-token'); } catch (e) {} };
-
-  // Toda chamada do portal leva o token; sessão expirada volta para o login
-  async function api(acao, dados) {
-    try { return await API.post(Object.assign({ action: acao, token }, dados || {})); }
-    catch (e) { if (e.sessao) { sairLocal(); mostrarErroLogin(e.message); } throw e; }
-  }
-
-  /* ---------- Login ---------- */
-  function mostrarErroLogin(m) { $('l-erro').textContent = m; $('l-erro').hidden = false; }
-  $('f-login').addEventListener('submit', async e => {
-    e.preventDefault();
-    const email = $('l-email').value.trim(), senha = $('l-senha').value;
-    $('l-erro').hidden = true;
-    if (!email || !senha) { mostrarErroLogin('Preencha o e-mail e a senha.'); return; }
-    if (!API.configurado()) { mostrarErroLogin('Sistema ainda não configurado: preencha API_URL em config.js.'); return; }
-    const b = $('l-entrar'); b.disabled = true; b.textContent = 'Entrando…';
-    try {
-      const r = await API.post({ action: 'login', email, senha });
-      guardar(r.token); $('l-senha').value = '';
-      await abrirPortal();
-    } catch (err) { mostrarErroLogin(err.message); }
-    finally { b.disabled = false; b.textContent = 'Entrar'; }
-  });
-
-  function sairLocal() {
-    guardar(''); perfil = null;
-    $('tela-portal').hidden = true; $('tela-login').hidden = false;
-  }
-  $('b-sair').addEventListener('click', async () => { try { await API.post({ action: 'sair', token }); } catch (e) {} sairLocal(); history.replaceState(null, '', location.pathname); });
-
-  async function abrirPortal() {
-    const r = await api('eu');
-    perfil = r.perfil;
-    filtroStatus = perfil.papel === PRES ? 'Aprovado' : 'Pendente';
-    $('tela-login').hidden = true; $('tela-portal').hidden = false;
-    $('p-nome').textContent = perfil.nome || perfil.email; $('p-email').textContent = perfil.email; $('p-papel').textContent = perfil.papel; mostrarMinhaFoto();
-    $('ola').textContent = 'Olá, ' + (perfil.nome || '').split(' ')[0] + '!';
-    document.querySelectorAll('[data-papeis]').forEach(x => { x.hidden = x.dataset.papeis.split(',').indexOf(perfil.papel) < 0; });
-    // Mural
-    avisos = r.avisos; avisosTodos = false; renderAvisos();
-    if (!r.reembolsoAtivo) { $('p-erro').textContent = 'O reembolso não está disponível: rode a função configurar no Apps Script.'; $('p-erro').hidden = false; }
-    if (podeAprovar()) carregarAprovacao(true);
-    rota();
-  }
-  let avisos = [], avisosTodos = false;
-  function renderAvisos() {
-    const av = $('avisos'); av.innerHTML = '';
-    if (!avisos.length) av.appendChild(el('p', 'nota', 'Nenhum aviso no momento.'));
-    (avisosTodos ? avisos : avisos.slice(0, 3)).forEach(a => { const d = el('article', 'aviso-item'); d.append(el('span', 'data-chip', SITE.dataBonita(a.data)), el('b', '', a.titulo), el('p', '', a.texto)); av.appendChild(d); });
-    const mais = $('avisos-mais'); mais.hidden = avisos.length <= 3;
-    mais.textContent = avisosTodos ? 'Mostrar só os mais recentes' : 'Ver todos os avisos (' + avisos.length + ')';
-  }
-  $('avisos-mais').addEventListener('click', () => { avisosTodos = !avisosTodos; renderAvisos(); });
-  $('lado-toggle').addEventListener('click', () => { const ab = $('lado').classList.toggle('aberto'); $('lado-toggle').setAttribute('aria-expanded', String(ab)); });
-  const podeAprovar = () => perfil && ['Financeiro', PRES].indexOf(perfil.papel) >= 0;
-  const ehPres = () => perfil && perfil.papel === PRES;
-  const podeGerir = () => perfil && [PRES, GP].indexOf(perfil.papel) >= 0;
-
-  /* ---------- Navegação (#inicio, #novo, #meus, #aprovar, #conta) ---------- */
-  function rota() {
-    if (!perfil) return;
-    let aba = location.hash.slice(1) || 'inicio';
-    if (!document.querySelector('[data-painel="' + aba + '"]') || (aba === 'aprovar' && !podeAprovar()) || (aba === 'membros' && !podeGerir()) || ((aba === 'estoque' || aba === 'compras') && !podeAprovar()) || (aba === 'eventos' && !podeGerir()) || (aba.indexOf('site-') === 0 && !podeSite(aba.slice(5)))) aba = 'inicio';
-    document.querySelectorAll('[data-painel]').forEach(s => s.hidden = s.dataset.painel !== aba);
-    document.querySelectorAll('.lado [data-aba]').forEach(b => b.setAttribute('aria-current', String(b.dataset.aba === aba)));
-    const atual = document.querySelector('.lado [data-aba="' + aba + '"]'); $('lado-atual').textContent = atual ? atual.textContent.trim() : '';
-    $('lado').classList.remove('aberto'); $('lado-toggle').setAttribute('aria-expanded', 'false');
-    if (aba === 'novo') { carregarRbConfig(); if (manterCorrecao) manterCorrecao = false; else if (correcao) sairCorrecao(); }
-    else if (correcao) sairCorrecao();
-    if (aba === 'membros') carregarMembros();
-    if (aba === 'inicio') carregarDash();
-    if (aba === 'vendas') { carregarItens(); carregarVendas(); }
-    if (aba === 'estoque') carregarItens();
-    if (aba === 'compras') { carregarItens(); carregarCompras(); }
-    if (aba === 'eventos') carregarEventos();
-    if (aba.indexOf('site-') === 0) carregarCms(aba.slice(5));
-    if (aba === 'meus') carregarMeus();
-    if (aba === 'aprovar') carregarAprovacao();
-  }
-  window.addEventListener('hashchange', rota);
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-aba],[data-ir]');
-    if (b && $('tela-portal').contains(b)) { location.hash = b.dataset.aba || b.dataset.ir; window.scrollTo({ top: 0 }); }
-  });
-
-  /* ---------- Pedir reembolso ---------- */
-  function preencher(sel, itens) {
-    sel.innerHTML = ''; const v = el('option', '', 'Selecione…'); v.value = ''; sel.appendChild(v);
-    itens.forEach(i => { const o = el('option', '', i); o.value = i; sel.appendChild(o); });
-  }
-  // Carrega projetos e categorias uma vez só (chamadas simultâneas esperam a mesma resposta)
-  function carregarRbConfig() {
-    if (!rbCfgCarregada) rbCfgCarregada = (async () => {
-      $('rb-data').max = new Date().toISOString().slice(0, 10);
-      try { const c = await api('rbConfig'); preencher($('rb-projeto'), c.projetos); preencher($('rb-categoria'), c.categorias); }
-      catch (e) { rbCfgCarregada = false; $('rb-erro').textContent = e.message; $('rb-erro').hidden = false; }
-    })();
-    return rbCfgCarregada;
-  }
-  const lerValor = s => { s = String(s).trim().replace(/\s|R\$/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); return Number(s); };
-
-  $('f-rb').addEventListener('submit', async e => {
-    e.preventDefault();
-    const box = $('rb-erro'), arq = $('rb-arq').files[0];
-    const erro = m => { box.textContent = m; box.hidden = false; };
-    box.hidden = true;
-    if (!$('rb-projeto').value || !$('rb-categoria').value || !$('rb-data').value || !$('rb-desc').value.trim()) return erro('Preencha projeto, categoria, data e descrição.');
-    if (!(lerValor($('rb-valor').value) > 0)) return erro('Informe o valor em reais, por exemplo 45,90.');
-    if (!arq && !correcao) return erro('Anexe o comprovante da despesa.');
-    if (arq && arq.size > 10 * 1048576) return erro('O arquivo tem mais de 10 MB. Envie uma foto menor ou um PDF comprimido.');
-    if (!$('rb-pix').value.trim() && !$('rb-banco').value.trim()) return erro('Informe uma chave PIX ou os dados bancários para receber.');
-    const b = $('rb-enviar'); b.disabled = true; b.textContent = 'Enviando…';
-    try {
-      const dados = {
-        projeto: $('rb-projeto').value, categoria: $('rb-categoria').value, dataDespesa: $('rb-data').value,
-        valor: lerValor($('rb-valor').value), descricao: $('rb-desc').value, pix: $('rb-pix').value, banco: $('rb-banco').value,
-        arquivo: arq ? { nome: arq.name, tipo: arq.type || 'application/octet-stream', base64: await API.arquivoParaBase64(arq) } : null
-      };
-      let protocolo;
-      if (correcao) { protocolo = correcao.protocolo; await api('rbReenviar', Object.assign({ protocolo }, dados)); }
-      else protocolo = (await api('rbCriar', dados)).protocolo;
-      $('rb-ok-txt').textContent = correcao ? 'Pedido corrigido e reenviado para aprovação!' : 'Pedido enviado! Seu protocolo:';
-      $('rb-protocolo').textContent = protocolo;
-      if (correcao) sairCorrecao();
-      $('rb-form-wrap').hidden = true; $('rb-ok').hidden = false;
-      if (podeAprovar()) carregarAprovacao(true);
-    } catch (err) { if (!err.sessao) erro('O pedido não foi enviado: ' + err.message); }
-    finally { b.disabled = false; b.textContent = correcao ? 'Reenviar pedido corrigido' : 'Enviar pedido'; }
-  });
-  // Modo correção: o mesmo formulário, preenchido com o pedido devolvido para revisão
-  function selecionar(sel, v) { if (v && ![...sel.options].some(o => o.value === v)) { const o = el('option', '', v); o.value = v; sel.appendChild(o); } sel.value = v || ''; }
-  async function abrirCorrecao(p) {
-    correcao = p; manterCorrecao = true;
-    $('rb-ok').hidden = true; $('rb-form-wrap').hidden = false; $('rb-erro').hidden = true;
-    $('rb-titulo').textContent = 'Corrigir pedido ' + p.protocolo;
-    $('rb-sub').textContent = 'Ajuste o que foi pedido e reenvie. O pedido volta para aprovação do financeiro.';
-    $('rb-revisao').textContent = 'O que corrigir: ' + (p.comentario || '—'); $('rb-revisao').hidden = false;
-    $('rb-arq-rot').textContent = 'Novo comprovante (opcional: deixe em branco para manter o atual)';
-    $('rb-enviar').textContent = 'Reenviar pedido corrigido'; $('rb-cancelar').hidden = false;
-    location.hash = 'novo';
-    await carregarRbConfig();
-    selecionar($('rb-projeto'), p.projeto); selecionar($('rb-categoria'), p.categoria);
-    $('rb-data').value = String(p.dataDespesa || '').slice(0, 10);
-    $('rb-valor').value = String(p.valor.toFixed(2)).replace('.', ',');
-    $('rb-desc').value = p.descricao || ''; $('rb-pix').value = p.pix || ''; $('rb-banco').value = p.banco || ''; $('rb-arq').value = '';
-  }
-  function sairCorrecao() {
-    correcao = null;
-    $('rb-titulo').textContent = 'Pedir reembolso';
-    $('rb-sub').textContent = 'Preencha os dados da despesa e anexe a nota ou recibo. Seu nome e e-mail já vão junto.';
-    $('rb-revisao').hidden = true; $('rb-cancelar').hidden = true;
-    $('rb-arq-rot').textContent = 'Comprovante (PDF, JPG ou PNG, até 10 MB)';
-    $('rb-enviar').textContent = 'Enviar pedido';
-    $('f-rb').reset();
-  }
-  $('rb-cancelar').addEventListener('click', () => { sairCorrecao(); location.hash = 'meus'; });
-
-  $('rb-novo').addEventListener('click', () => {
-    const pix = $('rb-pix').value, banco = $('rb-banco').value;
-    $('f-rb').reset(); $('rb-pix').value = pix; $('rb-banco').value = banco;
-    $('rb-ok').hidden = true; $('rb-form-wrap').hidden = false;
-  });
-
-  /* ---------- Meus pedidos ---------- */
-  function pilula(st) { return el('span', 'pilula st-' + String(st).normalize('NFD').replace(/[^\w]/g, ''), st); }
-  async function carregarMeus() {
-    const box = $('meus'); box.innerHTML = ''; box.appendChild(el('p', 'nota', 'Carregando…'));
-    try {
-      const r = await api('rbMeus');
-      box.innerHTML = '';
-      if (!r.pedidos.length) { box.appendChild(el('div', 'vazio', 'Você ainda não fez nenhum pedido. Use "Pedir reembolso" quando precisar.')); return; }
-      r.pedidos.forEach(p => {
-        const d = el('article', 'pedido' + (p.status === 'Em revisão' ? ' revisar' : ''));
-        const top = el('div', 'pedido-top'); top.append(el('b', '', p.protocolo), pilula(p.status));
-        const v = el('span', 'valor', API.dinheiro(p.valor));
-        const info = el('span', 'nota', p.categoria + ' · ' + p.projeto + ' · enviado em ' + API.dataBR(p.criadoEm));
-        d.append(top, v, el('p', '', p.descricao), info);
-        if (p.comentario) d.appendChild(el('div', 'coment', 'Comentário: ' + p.comentario));
-        if (p.pagoEm) d.appendChild(el('span', 'nota', 'Pago em ' + API.dataBR(p.pagoEm)));
-        if (p.status === 'Em revisão') { const c = el('button', 'btn peq', 'Corrigir e reenviar'); c.type = 'button'; c.style.justifySelf = 'start'; c.addEventListener('click', () => abrirCorrecao(p)); d.appendChild(c); }
-        box.appendChild(d);
-      });
-    } catch (e) { box.innerHTML = ''; if (!e.sessao) box.appendChild(el('div', 'aviso erro', e.message)); }
-  }
-
-  /* ---------- Aprovar ---------- */
-  async function carregarAprovacao(silencioso) {
-    if (!podeAprovar()) return;
-    if (!silencioso) { $('ap-vazio').hidden = false; $('ap-vazio').textContent = 'Carregando pedidos…'; $('ap-linhas').innerHTML = ''; }
-    try {
-      const r = await api('rbListar');
-      pedidos = r.pedidos;
-      const meuStatus = ehPres() ? 'Aprovado' : 'Pendente';
-      const pend = pedidos.filter(p => p.status === meuStatus).length;
-      $('at-pend').textContent = pend ? pend + (ehPres() ? ' pedido(s) aprovado(s) esperando pagamento.' : ' pedido(s) esperando sua aprovação.') : 'Nada esperando você agora.';
-      $('ap-dica').textContent = ehPres() ? 'Você é da Presidência: paga, recusa ou pede revisão dos pedidos aprovados pelo financeiro.' : 'Você é do Financeiro: aprove os pedidos pendentes. Depois, a Presidência faz o pagamento.';
-      const sel = $('ap-projeto'), v = sel.value;
-      const projs = [...new Set(pedidos.map(p => p.projeto).filter(Boolean))].sort();
-      sel.innerHTML = '<option value="">Todos os projetos</option>';
-      projs.forEach(p => { const o = el('option', '', p); o.value = p; sel.appendChild(o); });
-      sel.value = projs.includes(v) ? v : '';
-      renderAprovacao();
-    } catch (e) { if (!silencioso && !e.sessao) { $('ap-vazio').textContent = e.message; } }
-  }
-  $('ap-atualizar').addEventListener('click', () => carregarAprovacao());
-  function filtrados(ignorarStatus) {
-    const q = $('ap-busca').value.trim().toLowerCase(), pj = $('ap-projeto').value;
-    return pedidos.filter(p => (ignorarStatus || !filtroStatus || p.status === filtroStatus) && (!pj || p.projeto === pj) &&
-      (!q || [p.protocolo, p.nome, p.email, p.descricao].join(' ').toLowerCase().includes(q)));
-  }
-  function renderAprovacao() {
-    const res = $('ap-resumo'); res.innerHTML = '';
-    const base = filtrados(true);
-    [['Pendente', 'Esperando aprovação'], ['Aprovado', 'A pagar'], ['Em revisão', 'Em revisão'], ['Pago', 'Pagos'], ['Recusado', 'Recusados']].forEach(([st, rot]) => {
-      const it = base.filter(p => p.status === st);
-      const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(filtroStatus === st));
-      b.append(el('span', 'rot', rot), el('span', 'qtd', it.length), el('span', 'soma', API.dinheiro(it.reduce((a, p) => a + p.valor, 0))));
-      b.addEventListener('click', () => { filtroStatus = filtroStatus === st ? '' : st; renderAprovacao(); });
-      res.appendChild(b);
-    });
-    const tb = $('ap-linhas'); tb.innerHTML = '';
-    const lista = filtrados(false);
-    lista.forEach(p => {
-      const tr = el('tr'); tr.tabIndex = 0;
-      const td = (t, c) => { const d = el('td', c, t); tr.appendChild(d); return d; };
-      td(p.protocolo, 'mono'); const n = td(p.nome); n.appendChild(el('div', 'nota', p.email));
-      td(p.projeto); td(p.categoria); td(API.dataBR(p.dataDespesa)); td(API.dinheiro(p.valor), 'num');
-      const s = el('td'); s.appendChild(pilula(p.status)); tr.appendChild(s);
-      tr.addEventListener('click', () => abrirDetalhe(p));
-      tr.addEventListener('keydown', e => { if (e.key === 'Enter') abrirDetalhe(p); });
-      tb.appendChild(tr);
-    });
-    $('ap-vazio').hidden = lista.length > 0;
-    $('ap-vazio').textContent = pedidos.length ? 'Nenhum pedido com esses filtros.' : 'Nenhum pedido ainda.';
-  }
-  ['ap-busca', 'ap-projeto'].forEach(id => $(id).addEventListener('input', renderAprovacao));
-
-  function abrirDetalhe(p) {
-    atual = p;
-    $('d-titulo').textContent = p.protocolo;
-    $('d-status').innerHTML = ''; $('d-status').appendChild(pilula(p.status));
-    const dl = $('d-dados'); dl.innerHTML = '';
-    const campos = [['Solicitante', p.nome], ['E-mail', p.email], ['Projeto / setor', p.projeto], ['Categoria', p.categoria],
-      ['Data da despesa', API.dataBR(p.dataDespesa)], ['Valor', API.dinheiro(p.valor)], ['Descrição', p.descricao],
-      ['Chave PIX', p.pix || '—'], ['Dados bancários', p.banco || '—'], ['Comprovante', p.comprovante], ['Enviado em', API.dataBR(p.criadoEm)]];
-    if (p.decididoPor) campos.push(['Analisado por', p.decididoPor + ' em ' + API.dataBR(p.decididoEm)]);
-    if (p.pagoEm) campos.push(['Pago em', API.dataBR(p.pagoEm)]);
-    if (p.comentario) campos.push(['Último comentário', p.comentario]);
-    campos.forEach(([k, v]) => {
-      const dd = el('dd');
-      if (k === 'Comprovante' && /^https:\/\//.test(v)) { const a = el('a', '', 'Abrir comprovante no Drive'); a.href = v; a.target = '_blank'; a.rel = 'noopener'; dd.appendChild(a); }
-      else dd.textContent = v;
-      dl.append(el('dt', '', k), dd);
-    });
-    $('d-hist').textContent = p.historico || '—';
-    $('d-coment').value = ''; $('d-erro').hidden = true;
-    const ac = $('d-acoes'); ac.innerHTML = '';
-    const botao = (rot, st, cls) => { const b = el('button', 'btn ' + (cls || ''), rot); b.type = 'button'; b.addEventListener('click', () => mudar(st, b)); ac.appendChild(b); };
-    const adm = ehPres(), nota = t => ac.appendChild(el('span', 'nota', t));
-    if (p.status === 'Pendente') { botao('Aprovar', 'Aprovado'); if (adm) { botao('Pedir revisão', 'Em revisão', 'sec'); botao('Recusar', 'Recusado', 'sec'); } }
-    if (p.status === 'Aprovado') { if (adm) { botao('Marcar como pago', 'Pago'); botao('Pedir revisão', 'Em revisão', 'sec'); botao('Recusar', 'Recusado', 'sec'); } else nota('Aprovado. Agora a Presidência faz o pagamento.'); }
-    if (p.status === 'Em revisão') { if (adm) botao('Voltar para pendente', 'Pendente', 'sec'); nota('Aguardando o membro corrigir e reenviar.'); }
-    if (p.status === 'Recusado') { if (adm) botao('Reabrir pedido', 'Pendente', 'sec'); else nota('Pedido recusado.'); }
-    if (p.status === 'Pago') nota('Pedido concluído.');
-    $('d-bloco-coment').hidden = !ac.querySelector('button');
-    $('d-coment').placeholder = adm ? 'Obrigatório ao recusar ou pedir revisão. Ex.: comprovante ilegível, envie uma foto mais nítida.' : 'Opcional.';
-    $('detalhe').showModal();
-  }
-  $('d-fechar').addEventListener('click', () => $('detalhe').close());
-  $('detalhe').addEventListener('click', e => { if (e.target === $('detalhe')) $('detalhe').close(); });
-  async function mudar(status, btn) {
-    const coment = $('d-coment').value.trim(), box = $('d-erro');
-    if ((status === 'Recusado' || status === 'Em revisão') && !coment) {
-      box.textContent = status === 'Recusado' ? 'Escreva o motivo da recusa no comentário. O solicitante recebe essa mensagem.' : 'Escreva no comentário o que o membro precisa corrigir. Ele recebe essa mensagem.';
-      box.hidden = false; $('d-coment').focus(); return;
-    }
-    $('d-acoes').querySelectorAll('button').forEach(b => b.disabled = true);
-    const t = btn.textContent; btn.textContent = 'Salvando…'; box.hidden = true;
-    try { await api('rbAtualizar', { protocolo: atual.protocolo, status, comentario: coment }); $('detalhe').close(); await carregarAprovacao(); }
-    catch (err) { box.textContent = err.message; box.hidden = false; $('d-acoes').querySelectorAll('button').forEach(b => b.disabled = false); btn.textContent = t; }
-  }
-  $('ap-csv').addEventListener('click', () => {
-    const cols = [['protocolo', 'Protocolo'], ['criadoEm', 'Enviado em'], ['nome', 'Nome'], ['email', 'E-mail'], ['projeto', 'Projeto'], ['categoria', 'Categoria'],
-      ['dataDespesa', 'Data da despesa'], ['valor', 'Valor'], ['descricao', 'Descrição'], ['status', 'Status'], ['decididoPor', 'Analisado por'],
-      ['decididoEm', 'Analisado em'], ['pagoEm', 'Pago em'], ['comentario', 'Comentário'], ['comprovante', 'Comprovante']];
-    const esc = v => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const linhas = [cols.map(c => esc(c[1])).join(';')].concat(filtrados(false).map(p => cols.map(([k]) => k === 'valor' ? esc(p.valor.toFixed(2).replace('.', ',')) : esc(p[k])).join(';')));
-    const url = URL.createObjectURL(new Blob(['﻿' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-    const a = el('a'); a.href = url; a.download = 'reembolsos-' + new Date().toISOString().slice(0, 10) + '.csv';
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
-  });
-
-  /* ---------- Fotos (redondas) ---------- */
-  function iniciais(nome) {
-    const p = String(nome || '?').trim().split(/\s+/).filter(Boolean);
-    return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase();
-  }
-  function avatar(nome, foto, cls) {
-    const a = el('span', 'avatar ' + (cls || '')); a.setAttribute('aria-hidden', 'true');
-    a.appendChild(el('span', '', iniciais(nome)));
-    if (foto) { const i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.remove(); i.src = foto; a.appendChild(i); }
-    return a;
-  }
-  // Recorta a foto no centro e reduz para 240×240 antes de enviar (fica leve e rápida)
-  function reduzirFoto(file) {
-    return new Promise((ok, falha) => {
-      if (!/^image\//.test(file.type)) return falha(new Error('Escolha um arquivo de imagem (JPG, PNG ou WEBP).'));
-      const url = URL.createObjectURL(file), img = new Image();
-      img.onload = () => {
-        const lado = Math.min(img.width, img.height), c = document.createElement('canvas');
-        c.width = c.height = 240;
-        c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 240, 240);
-        URL.revokeObjectURL(url);
-        const dataUrl = c.toDataURL('image/jpeg', 0.82);
-        ok({ tipo: 'image/jpeg', base64: dataUrl.split(',')[1], dataUrl });
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('Não foi possível abrir esta imagem. Tente uma foto JPG ou PNG.')); };
-      img.src = url;
-    });
-  }
-  const classePapel = p => 'papel-' + String(p).normalize('NFD').replace(/[^\w]/g, '');
-
-  /* ---------- Membros (Presidência e Gestão de Pessoas) ---------- */
-  async function carregarMembros() {
-    if (!podeGerir()) return;
-    $('mb-vazio').hidden = false; $('mb-vazio').textContent = 'Carregando membros…'; $('mb-linhas').innerHTML = '';
-    try { membros = (await api('mbListar')).membros; renderMembros(); }
-    catch (e) { if (!e.sessao) $('mb-vazio').textContent = e.message; }
-  }
-  $('mb-atualizar').addEventListener('click', carregarMembros);
-  $('mb-busca').addEventListener('input', renderMembros);
-  // A Gestão de Pessoas não mexe em quem é da Presidência
-  const podeMexer = m => !m.voce && (ehPres() || m.papel !== PRES);
-
-  function renderMembros() {
-    const q = $('mb-busca').value.trim().toLowerCase(), tb = $('mb-linhas'); tb.innerHTML = '';
-    const lista = membros.filter(m => !q || (m.nome + ' ' + m.email + ' ' + m.papel).toLowerCase().includes(q));
-    lista.forEach(m => {
-      const tr = el('tr'); tr.tabIndex = 0;
-      const n = el('td'); const pessoa = el('div', 'pessoa');
-      pessoa.appendChild(avatar(m.nome, m.foto, 'sm'));
-      const nm = el('div'); nm.appendChild(el('b', '', m.nome || '—')); if (m.voce) nm.appendChild(el('span', 'nota', ' (você)'));
-      pessoa.appendChild(nm); n.appendChild(pessoa); tr.appendChild(n);
-      tr.appendChild(el('td', '', m.email));
-      const pp = el('td'); pp.appendChild(el('span', 'pilula ' + classePapel(m.papel), m.papel)); tr.appendChild(pp);
-      const at = el('td'); at.appendChild(el('span', 'pilula ' + (m.ativo ? 'st-Aprovado' : 'st-Recusado'), m.ativo ? 'Ativo' : 'Bloqueado')); tr.appendChild(at);
-      tr.appendChild(el('td', 'nota', m.ultimoAcesso ? API.dataBR(m.ultimoAcesso) : 'Nunca entrou'));
-      const ac = el('td', 'acoes-linha');
-      if (podeMexer(m)) {
-        const x = el('button', 'btn-excluir', 'Excluir'); x.type = 'button'; x.title = 'Excluir ' + m.nome;
-        x.addEventListener('click', ev => { ev.stopPropagation(); excluir(m, x); });
-        ac.appendChild(x);
-      }
-      tr.appendChild(ac);
-      tr.addEventListener('click', () => { if (podeMexer(m) || m.voce) abrirMembro(m); });
-      tr.addEventListener('keydown', e => { if (e.key === 'Enter' && (podeMexer(m) || m.voce)) abrirMembro(m); });
-      if (!podeMexer(m) && !m.voce) tr.classList.add('travada');
-      tb.appendChild(tr);
-    });
-    $('mb-vazio').hidden = lista.length > 0;
-    $('mb-vazio').textContent = membros.length ? 'Ninguém encontrado com essa busca.' : 'Nenhum membro cadastrado.';
-  }
-
-  // Excluir pede um segundo clique para confirmar (na linha e no formulário)
-  async function excluir(m, btn) {
-    if (!btn.dataset.confirmar) {
-      btn.dataset.confirmar = '1'; const orig = btn.textContent;
-      btn.textContent = 'Confirmar exclusão'; btn.classList.add('confirmar');
-      setTimeout(() => { if (btn.isConnected && btn.dataset.confirmar) { delete btn.dataset.confirmar; btn.textContent = orig; btn.classList.remove('confirmar'); } }, 5000);
-      return;
-    }
-    btn.disabled = true; btn.textContent = 'Excluindo…';
-    try { await api('mbRemover', { email: m.email }); if ($('dlg-membro').open) $('dlg-membro').close(); await carregarMembros(); }
-    catch (err) { if (!err.sessao) { const box = $('dlg-membro').open ? $('m-erro') : $('mb-erro'); box.textContent = err.message; box.hidden = false; } btn.disabled = false; }
-  }
-
-  const DICA_PAPEL = {
-    'Membro': 'Pede reembolso e acompanha os próprios pedidos.',
-    'Financeiro': 'Também aprova os pedidos de reembolso pendentes.',
-    'Gestão de Pessoas': 'Também adiciona, edita e exclui membros.',
-    'Marketing': 'Mesmo acesso de Membro.', 'Comercial': 'Mesmo acesso de Membro.', 'Esportes': 'Mesmo acesso de Membro.',
-    'Conselho': 'Mesmo acesso de Membro.', 'Eventos': 'Mesmo acesso de Membro.',
-    'Presidência': 'Acesso total: paga, recusa, pede revisão e gerencia todos os membros.'
-  };
-  function montarPapeis(atual) {
-    const sel = $('m-papel'); sel.innerHTML = '';
-    PAPEIS.filter(p => ehPres() || p !== PRES || atual === PRES).forEach(p => { const o = el('option', '', p); o.value = p; sel.appendChild(o); });
-    sel.value = atual || 'Membro';
-  }
-  $('m-papel').addEventListener('input', () => { $('m-papel-dica').textContent = DICA_PAPEL[$('m-papel').value] || ''; });
-
-  let fotoNova = null, removerFoto = false;
-  function mostrarPreviaFoto(nome, foto) {
-    const prev = $('m-foto-prev'); prev.innerHTML = ''; prev.appendChild(avatar(nome || $('m-nome').value, foto, 'lg'));
-    $('m-foto-rem').hidden = !foto;
-  }
-  function abrirMembro(m) {
-    membroAtual = m || null; fotoNova = null; removerFoto = false;
-    $('m-titulo').textContent = m ? 'Editar membro' : 'Adicionar membro';
-    $('m-nome').value = m ? m.nome : ''; $('m-email').value = m ? m.email : '';
-    montarPapeis(m ? m.papel : 'Membro');
-    $('m-ativo').value = !m || m.ativo ? 'sim' : 'nao';
-    $('m-papel-dica').textContent = DICA_PAPEL[$('m-papel').value] || '';
-    $('m-senha').value = ''; $('m-foto').value = '';
-    $('m-senha-rot').textContent = m ? 'Nova senha (opcional)' : 'Senha';
-    $('m-senha-dica').textContent = m ? 'Deixe em branco para manter a senha atual.' : 'A pessoa pode trocar depois em "Minha conta".';
-    $('m-enviar').checked = !m;
-    mostrarPreviaFoto(m ? m.nome : '', m ? m.foto : '');
-    const rm = $('m-remover'); rm.hidden = !m || !podeMexer(m); rm.textContent = 'Excluir membro'; rm.disabled = false; delete rm.dataset.confirmar; rm.classList.remove('confirmar');
-    $('m-papel').disabled = $('m-ativo').disabled = !!(m && m.voce);
-    $('m-erro').hidden = true;
-    $('dlg-membro').showModal(); $('m-nome').focus();
-  }
-  $('m-nome').addEventListener('input', () => { if (!fotoNova && !(membroAtual && membroAtual.foto && !removerFoto)) mostrarPreviaFoto($('m-nome').value, ''); });
-  $('m-foto').addEventListener('change', async () => {
-    const f = $('m-foto').files[0]; if (!f) return;
-    try { fotoNova = await reduzirFoto(f); removerFoto = false; mostrarPreviaFoto($('m-nome').value, fotoNova.dataUrl); $('m-erro').hidden = true; }
-    catch (err) { $('m-erro').textContent = err.message; $('m-erro').hidden = false; }
-  });
-  $('m-foto-rem').addEventListener('click', () => { fotoNova = null; removerFoto = !!(membroAtual && membroAtual.foto); $('m-foto').value = ''; mostrarPreviaFoto($('m-nome').value, ''); });
-  $('mb-novo').addEventListener('click', () => abrirMembro(null));
-  $('m-fechar').addEventListener('click', () => $('dlg-membro').close());
-  $('m-gerar').addEventListener('click', () => {
-    const abc = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = '';
-    for (let i = 0; i < 8; i++) s += abc[Math.floor(Math.random() * abc.length)];
-    $('m-senha').value = s; if (!membroAtual) $('m-enviar').checked = true;
-  });
-  $('f-membro').addEventListener('submit', async e => {
-    e.preventDefault();
-    const box = $('m-erro'), erro = t => { box.textContent = t; box.hidden = false; };
-    box.hidden = true;
-    const nome = $('m-nome').value.trim(), email = $('m-email').value.trim(), senha = $('m-senha').value;
-    if (!nome) return erro('Informe o nome.');
-    if (!$('m-email').checkValidity() || !email) return erro('Confira o e-mail: ele parece incompleto.');
-    if (!membroAtual && !senha) return erro('Defina uma senha (ou clique em "Gerar senha").');
-    if (senha && senha.length < 6) return erro('A senha precisa ter pelo menos 6 caracteres.');
-    if ($('m-enviar').checked && !senha) return erro('Para enviar o e-mail com o acesso, defina uma nova senha.');
-    const b = $('m-salvar'); b.disabled = true; b.textContent = 'Salvando…';
-    try {
-      await api('mbSalvar', { original: membroAtual ? membroAtual.email : '', nome, email, senha,
-        papel: $('m-papel').value, ativo: $('m-ativo').value === 'sim', enviarEmail: $('m-enviar').checked,
-        foto: fotoNova ? { tipo: fotoNova.tipo, base64: fotoNova.base64 } : null, removerFoto });
-      if (membroAtual && membroAtual.voce) await atualizarMeuPerfil();
-      $('dlg-membro').close(); await carregarMembros();
-    } catch (err) { if (!err.sessao) erro(err.message); }
-    finally { b.disabled = false; b.textContent = 'Salvar'; }
-  });
-  $('m-remover').addEventListener('click', () => excluir(membroAtual, $('m-remover')));
-
-  /* ---------- Minha foto ---------- */
-  function mostrarMinhaFoto() {
-    const pf = $('p-foto'); pf.innerHTML = ''; pf.appendChild(avatar(perfil.nome || perfil.email, perfil.foto, 'md'));
-    const cf = $('c-foto-prev'); cf.innerHTML = ''; cf.appendChild(avatar(perfil.nome || perfil.email, perfil.foto, 'lg'));
-    $('c-foto-rem').hidden = !perfil.foto;
-  }
-  async function atualizarMeuPerfil() { try { const r = await api('eu'); perfil = r.perfil; mostrarMinhaFoto(); } catch (e) {} }
-  $('c-foto').addEventListener('change', async () => {
-    const f = $('c-foto').files[0], box = $('c-foto-aviso'); if (!f) return;
-    box.hidden = true;
-    try {
-      const nova = await reduzirFoto(f);
-      box.className = 'aviso info'; box.textContent = 'Enviando foto…'; box.hidden = false;
-      const r = await api('contaFoto', { foto: { tipo: nova.tipo, base64: nova.base64 } });
-      perfil.foto = r.foto; mostrarMinhaFoto(); box.textContent = 'Foto atualizada!';
-    } catch (err) { if (!err.sessao) { box.className = 'aviso erro'; box.textContent = err.message; box.hidden = false; } }
-    finally { $('c-foto').value = ''; }
-  });
-  $('c-foto-rem').addEventListener('click', async () => {
-    const box = $('c-foto-aviso');
-    try { await api('contaFoto', { remover: true }); perfil.foto = ''; mostrarMinhaFoto(); box.className = 'aviso info'; box.textContent = 'Foto removida.'; box.hidden = false; }
-    catch (err) { if (!err.sessao) { box.className = 'aviso erro'; box.textContent = err.message; box.hidden = false; } }
-  });
-
-  /* ---------- Dashboard financeiro (todos) ---------- */
-  const R$ = v => API.dinheiro(v);
-  const MESES_C = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-  const nomeMes = m => { const [a, b] = String(m).split('-'); return MESES_C[Number(b) - 1] + (a ? '/' + a.slice(2) : ''); };
-  function kpiDash(rot, valor, linhas, cls) {
-    const d = el('div', 'dkpi ' + (cls || ''));
-    d.append(el('span', 'rot', rot), el('span', 'val', valor));
-    (linhas || []).forEach(t => d.appendChild(el('span', 'sub', t)));
-    return d;
-  }
-  async function carregarDash() {
-    try {
-      const d = await api('dash');
-      ranking = d.ranking; presenca = d.presenca; renderRanking(); renderMinhasPresencas();
-      $('dash').hidden = !d.financeiro;
-      if (!d.financeiro) return;
-      const [ano, mes] = d.mes.split('-');
-      $('dash-mes').textContent = 'Mês atual: ' + MESES_C[Number(mes) - 1] + '/' + ano;
-      const k = $('dash-kpis'); k.innerHTML = '';
-      k.append(
-        kpiDash('Lucro previsto com vendas', R$(d.lucroPrevisto), [R$(d.vendasMes.lucro) + ' já vendido este mês', '+ ' + R$(d.estoque.lucroPotencial) + ' se vender o estoque todo'], 'destaque'),
-        kpiDash('Previsão de despesas', R$(d.despesas.total), [
-          R$(d.despesas.reembolsos) + ' em reembolsos a pagar (' + d.despesas.reembolsosQtd + ')',
-          R$(d.despesas.compras) + ' em compras previstas (' + d.despesas.comprasQtd + ')'], 'despesa'),
-        kpiDash('Saldo previsto', R$(d.saldoPrevisto), ['lucro previsto − despesas previstas'], d.saldoPrevisto >= 0 ? 'positivo' : 'negativo'),
-        kpiDash('Vendas do mês', R$(d.vendasMes.faturamento), [d.vendasMes.qtd + (d.vendasMes.qtd === 1 ? ' venda registrada' : ' vendas registradas')])
-      );
-      if (!d.despesas.reembolsoLigado) k.appendChild(el('p', 'nota inteiro-dash', 'Os reembolsos não entraram na conta: rode a função configurar no Apps Script para criar a aba Reembolsos.'));
-    } catch (e) { if (!e.sessao) { $('dash-kpis').innerHTML = ''; $('dash-kpis').appendChild(el('div', 'aviso erro', 'Não foi possível carregar o panorama: ' + e.message)); } }
-  }
-
-  /* ---------- Gamificação compacta: vendas do mês e presença ---------- */
-  let ranking = null, presenca = null;
-  function renderMinhasPresencas() {
-    const box = $('minhas-presencas'); if (!presenca) return;
-    const e = presenca.eu, total = e.presencas + e.faltas + e.justificadas;
-    box.hidden = false; box.innerHTML = ''; box.className = 'minhas-presencas' + (e.faltas >= 3 ? ' alerta' : '');
-    box.appendChild(el('b', '', 'Sua presença nos eventos internos'));
-    const chips = el('div', 'mp-chips');
-    [['Presenças', e.presencas, 'ok'], ['Faltas', e.faltas, 'falta'], ['Justificadas', e.justificadas, 'just']]
-      .forEach(([r, v, c]) => { const d = el('span', 'mp ' + c); d.append(el('b', '', String(v)), document.createTextNode(' ' + (v === 1 ? r.slice(0, -1) : r).toLowerCase())); chips.appendChild(d); });
-    box.appendChild(chips);
-    box.appendChild(el('span', 'nota', !total ? 'Nenhum evento registrado para você ainda.'
-      : e.faltas === 0 ? 'Nenhuma falta. Continue assim!' : e.faltas >= 3 ? 'Atenção: você já tem ' + e.faltas + ' faltas. Se não puder ir, avise a Gestão de Pessoas para justificar.' : 'Se não puder ir a um evento, avise a Gestão de Pessoas para justificar.'));
-  }
-  function renderRanking() {
-    if (!ranking || !presenca) return;
-    // meta da equipe (vendas)
-    const meta = $('rk-meta'); meta.hidden = !(ranking.meta > 0); meta.innerHTML = '';
-    if (!meta.hidden) {
-      const pct = Math.min(100, ranking.totalMes / ranking.meta * 100);
-      const t = el('div', 'rk-meta-txt'); t.append(el('span', '', 'Meta: ' + R$(ranking.totalMes) + ' de ' + R$(ranking.meta)), el('b', '', Math.round(pct) + '%'));
-      const tr = el('div', 'rk-trilho'); const f = el('div', 'rk-fill' + (pct >= 100 ? ' batida' : '')); f.style.width = pct + '%'; tr.appendChild(f);
-      meta.append(t, tr);
-    }
-    lista_(ranking.mes || [], 'vendas', g => R$(g.faturamento), g => g.vendas + (g.vendas === 1 ? ' venda' : ' vendas'),
-      eu => eu.pos === 1 ? 'Você está em 1º lugar!' : 'Você está em ' + eu.pos + 'º lugar · faltam ' + R$((ranking.mes[eu.pos - 2].faturamento - eu.faturamento) + 0.01) + ' para subir',
-      'Você ainda não vendeu este mês.', 'Nenhuma venda este mês ainda.');
-    lista_(presenca.ranking || [], 'presenca', g => g.presencas + (g.presencas === 1 ? ' presença' : ' presenças'), g => g.taxa + '% de presença',
-      eu => eu.pos === 1 ? 'Você está em 1º lugar!' : 'Você está em ' + eu.pos + 'º lugar',
-      'Você ainda não tem presença registrada.', 'Nenhuma presença registrada ainda.');
-  }
-  function lista_(lista, qual, valor, detalhe, textoEu, semEu, vazio) {
-    const eu = lista.find(x => x.voce), voce = $('rk-voce-' + qual);
-    voce.classList.toggle('lider', !!(eu && eu.pos === 1));
-    voce.textContent = eu ? textoEu(eu) : semEu;
-    const ol = $('rk-lista-' + qual); ol.innerHTML = '';
-    const mostrar = lista.slice(0, 5); if (eu && eu.pos > 5) mostrar.push(eu);
-    if (!lista.length) ol.appendChild(el('li', 'vazio-li', vazio));
-    mostrar.forEach(g => {
-      const li = el('li', (g.voce ? 'eu ' : '') + (g.pos <= 3 ? 'top' + g.pos : ''));
-      const esq = el('div', 'pessoa'); esq.append(el('span', 'rk-pos', g.pos + 'º'), avatar(g.nome, g.foto, 'sm'));
-      const nm = el('div', 'rk-nome'); nm.append(el('b', '', g.nome.split(' ').slice(0, 2).join(' ') + (g.voce ? ' (você)' : '')), el('span', 'nota', detalhe(g)));
-      esq.appendChild(nm);
-      li.append(esq, el('b', 'rk-val', valor(g))); ol.appendChild(li);
-    });
-  }
-
-
-  /* ---------- Conteúdo do site (Início/Sobre, Eventos, Esportes, Parcerias) ---------- */
-  const CMS_PAG = {
-    inicio: { papeis: [PRES, 'Marketing'], nome: 'Páginas Início e Sobre nós', ver: [['Ver Início', 'index.html'], ['Ver Sobre nós', 'sobre.html']],
-      textos: [['inicio.imagem', 'Foto de capa do Início', 'img'], ['inicio.chamada', 'Chamada (texto pequeno acima do título)'], ['inicio.titulo', 'Título do Início'],
-        ['inicio.texto', 'Texto de abertura do Início', 'area'], ['inicio.botaoTexto', 'Texto do botão'], ['inicio.botaoLink', 'Link do botão (ex.: sobre.html)'],
-        ['sobre.titulo', 'Título do Sobre nós'], ['sobre.texto', 'Texto de abertura do Sobre nós', 'area']],
-      colecoes: ['noticias', 'sobre'] },
-    eventos: { papeis: [PRES, 'Eventos'], nome: 'Página de eventos', ver: [['Ver página', 'eventos.html']],
-      textos: [['eventos.titulo', 'Título'], ['eventos.texto', 'Texto de abertura', 'area']], colecoes: ['agenda'] },
-    esportes: { papeis: [PRES, 'Esportes'], nome: 'Página de esportes', ver: [['Ver página', 'esportes.html']],
-      textos: [['esportes.titulo', 'Título'], ['esportes.texto', 'Texto de abertura', 'area']], colecoes: ['treinos', 'resultados'] },
-    parcerias: { papeis: [PRES, 'Comercial'], nome: 'Página de parcerias', ver: [['Ver página', 'parcerias.html']],
-      textos: [['parcerias.titulo', 'Título'], ['parcerias.texto', 'Texto de abertura', 'area']], colecoes: ['parcerias'] }
-  };
-  // [chave, rótulo, tipo, obrigatório, opções]
-  const CMS_COL = {
-    noticias: { nome: 'Notícias', um: 'notícia', campos: [['titulo', 'Título', 'txt', 1], ['data', 'Data', 'data'], ['resumo', 'Resumo', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link para saber mais (opcional)', 'url']],
-      linha: i => [i.titulo, API.dataBR(i.data)] },
-    sobre: { nome: 'Sobre nós: artigos e galeria', um: 'artigo ou foto', campos: [['tipo', 'Tipo', 'sel', 1, ['Artigo', 'Foto']], ['titulo', 'Título (artigo)', 'txt'], ['texto', 'Texto (artigo). Pule uma linha para criar outro parágrafo', 'area'], ['imagem', 'Foto', 'img'], ['legenda', 'Legenda da foto', 'txt'], ['ordem', 'Ordem (1 aparece primeiro)', 'num']],
-      linha: i => [i.tipo === 'Foto' ? (i.legenda || 'Foto da galeria') : i.titulo, (i.tipo === 'Foto' ? 'Galeria' : 'Artigo') + (i.ordem ? ' · ordem ' + i.ordem : '')] },
-    agenda: { nome: 'Eventos', um: 'evento', campos: [['nome', 'Nome do evento', 'txt', 1], ['data', 'Data', 'data', 1], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link de inscrição ou ingressos (opcional)', 'url']],
-      linha: i => [i.nome, API.dataBR(i.data) + (i.local ? ' · ' + i.local : '')] },
-    treinos: { nome: 'Treinos', um: 'treino', campos: [['modalidade', 'Modalidade', 'txt', 1], ['horario', 'Dias e horários (ex.: terças e quintas, 19h)', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link (ex.: grupo do time, opcional)', 'url'], ['ordem', 'Ordem (1 aparece primeiro)', 'num']],
-      linha: i => [i.modalidade, [i.horario, i.local].filter(Boolean).join(' · ')] },
-    resultados: { nome: 'Resultados de campeonatos', um: 'resultado', campos: [['campeonato', 'Campeonato', 'txt', 1], ['data', 'Data', 'data'], ['modalidade', 'Modalidade', 'txt'], ['resultado', 'Resultado (ex.: Campeão, 2º lugar)', 'txt'], ['descricao', 'Detalhes (placar, destaques)', 'area'], ['imagem', 'Foto', 'img']],
-      linha: i => [i.campeonato, [API.dataBR(i.data), i.modalidade, i.resultado].filter(Boolean).join(' · ')] },
-    parcerias: { nome: 'Parcerias', um: 'parceria', campos: [['nome', 'Nome do parceiro', 'txt', 1], ['beneficios', 'Benefícios para os membros', 'area'], ['imagem', 'Logo ou foto', 'img'], ['link', 'Site ou Instagram (opcional)', 'url'], ['ordem', 'Ordem (1 aparece primeiro)', 'num']],
-      linha: i => [i.nome, i.beneficios] }
-  };
-  const podeSite = pg => perfil && CMS_PAG[pg] && CMS_PAG[pg].papeis.indexOf(perfil.papel) >= 0;
-  const cmsDados = {};
-
-  function reduzirImagem(file, max) {
-    return new Promise((ok, falha) => {
-      if (!/^image\//.test(file.type)) return falha(new Error('Escolha um arquivo de imagem (JPG, PNG ou WEBP).'));
-      const url = URL.createObjectURL(file), img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
-        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        let q = 0.85, dataUrl = c.toDataURL('image/jpeg', q);
-        while (dataUrl.length > 3000000 && q > 0.5) { q -= 0.1; dataUrl = c.toDataURL('image/jpeg', q); }
-        ok({ tipo: 'image/jpeg', base64: dataUrl.split(',')[1], dataUrl });
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); falha(new Error('Não foi possível abrir esta imagem. Tente uma foto JPG ou PNG.')); };
-      img.src = url;
-    });
-  }
-  // Campo de foto reutilizável: devolve {no, estado()} — estado: {foto, remover}
-  function campoFoto(rotulo, urlAtual, aoErro) {
-    let foto = null, remover = false;
-    const no = el('div', 'campo inteiro'); no.appendChild(el('label', '', rotulo));
-    const linha = el('div', 'cms-foto');
-    const prev = el('div', 'cms-prev'); const pi = el('img'); pi.alt = '';
-    const sem = el('span', '', 'Sem foto');
-    const mostrar = src => { prev.innerHTML = ''; if (src) { pi.src = src; prev.appendChild(pi); } else prev.appendChild(sem); bRem.hidden = !src; };
-    const inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true;
-    const bEsc = el('button', 'btn sec peq', 'Escolher foto'); bEsc.type = 'button'; bEsc.addEventListener('click', () => inp.click());
-    const bRem = el('button', 'btn-excluir', 'Remover foto'); bRem.type = 'button';
-    bRem.addEventListener('click', () => { foto = null; remover = true; mostrar(''); });
-    inp.addEventListener('change', async () => {
-      if (!inp.files[0]) return;
-      try { foto = await reduzirImagem(inp.files[0], 1600); remover = false; mostrar(foto.dataUrl); } catch (e) { aoErro(e.message); }
-      inp.value = '';
-    });
-    const bts = el('div', 'acoes'); bts.append(bEsc, bRem);
-    linha.append(prev, bts, inp); no.appendChild(linha);
-    mostrar(urlAtual);
-    return { no, estado: () => ({ foto, remover }) };
-  }
-
-  async function carregarCms(pg) {
-    if (!podeSite(pg)) return;
-    const box = $('cms-' + pg), P = CMS_PAG[pg];
-    if (!box.dataset.montado) {
-      box.dataset.montado = '1';
-      const head = el('div', 'painel-head cms-head');
-      const tt = el('div'); tt.style.cssText = 'display:grid;gap:6px';
-      tt.append(el('span', 'eyebrow', 'Conteúdo do site'), el('h2', '', P.nome), el('p', 'nota', 'O que você salvar aqui aparece no site para todo mundo. Recarregue a página do site para ver.'));
-      const vs = el('div', 'acoes'); P.ver.forEach(([r, h]) => { const a = el('a', 'btn sec peq', r + ' ↗'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; vs.appendChild(a); });
-      head.append(tt, vs);
-      const erro = el('div', 'aviso erro'); erro.hidden = true; erro.id = 'cms-erro-' + pg; erro.setAttribute('role', 'alert');
-      const corpo = el('div', 'cms-corpo'); corpo.id = 'cms-corpo-' + pg;
-      box.append(head, erro, corpo);
-    }
-    const corpo = $('cms-corpo-' + pg); corpo.innerHTML = ''; corpo.appendChild(el('div', 'vazio', 'Carregando…'));
-    try { cmsDados[pg] = await api('cmsPagina', { pagina: pg }); renderCms(pg); }
-    catch (e) { if (!e.sessao) { corpo.innerHTML = ''; corpo.appendChild(el('div', 'aviso erro', e.message)); } }
-  }
-
-  function renderCms(pg) {
-    const P = CMS_PAG[pg], D = cmsDados[pg], corpo = $('cms-corpo-' + pg), caixaErro = $('cms-erro-' + pg);
-    const erro = t => { caixaErro.textContent = t; caixaErro.hidden = false; };
-    corpo.innerHTML = ''; caixaErro.hidden = true;
-    // Textos da página
-    const ct = el('section', 'cartao cms-textos');
-    const hd = el('header'); hd.append(el('h3', '', 'Textos e capa'), el('p', '', 'Deixe em branco para manter o texto padrão do site.'));
-    ct.appendChild(hd);
-    const grade = el('div', 'grade'), campos = {}; let fotoCampo = null, fotoChave = '';
-    P.textos.forEach(([k, rot, tipo]) => {
-      if (tipo === 'img') { fotoCampo = campoFoto(rot, D.textos[k], erro); fotoChave = k; grade.appendChild(fotoCampo.no); return; }
-      const c = el('div', 'campo' + (tipo === 'area' ? ' inteiro' : ''));
-      const id = 'cmst-' + k.replace('.', '-'); const lab = el('label', '', rot); lab.htmlFor = id;
-      const inp = el(tipo === 'area' ? 'textarea' : 'input'); inp.id = id; inp.value = D.textos[k] || ''; if (tipo === 'area') inp.style.minHeight = '90px';
-      c.append(lab, inp); grade.appendChild(c); campos[k] = inp;
-    });
-    const ok = el('span', 'nota'); const bs = el('button', 'btn', 'Salvar textos'); bs.type = 'button';
-    bs.addEventListener('click', async () => {
-      const valores = {}; Object.keys(campos).forEach(k => { valores[k] = campos[k].value; });
-      const corpoReq = { pagina: pg, valores };
-      if (fotoCampo) { const st = fotoCampo.estado(); if (st.foto) corpoReq.foto = { campo: fotoChave, tipo: st.foto.tipo, base64: st.foto.base64 }; if (st.remover) corpoReq.remover = [fotoChave]; }
-      bs.disabled = true; bs.textContent = 'Salvando…'; caixaErro.hidden = true;
-      try { await api('cmsTextos', corpoReq); await carregarCms(pg); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      catch (e) { if (!e.sessao) erro(e.message); bs.disabled = false; bs.textContent = 'Salvar textos'; }
-    });
-    const ac = el('div', 'acoes'); ac.style.justifyContent = 'flex-end'; ac.append(ok, bs);
-    ct.append(grade, ac); corpo.appendChild(ct);
-    // Listas
-    P.colecoes.forEach(c => {
-      const C = CMS_COL[c], itens = D.colecoes[c] || [];
-      const sec = el('section', 'cms-col');
-      const h = el('div', 'cms-col-head'); h.appendChild(el('h3', '', C.nome + ' (' + itens.length + ')'));
-      const bn = el('button', 'btn peq', '+ Adicionar ' + C.um); bn.type = 'button'; bn.addEventListener('click', () => abrirCms(pg, c, null));
-      h.appendChild(bn); sec.appendChild(h);
-      const lst = el('div', 'cms-lista');
-      if (!itens.length) lst.appendChild(el('div', 'vazio', 'Nada aqui ainda. Clique em "+ Adicionar ' + C.um + '".'));
-      itens.forEach(i => {
-        const row = el('article', 'cms-item' + (i.visivel ? '' : ' oculto'));
-        const th = el('div', 'cms-thumb'); if (i.imagem) { const im = el('img'); im.src = i.imagem; im.alt = ''; im.loading = 'lazy'; th.appendChild(im); } else th.appendChild(el('span', '', 'sem foto'));
-        const [tit, sub] = C.linha(i);
-        const inf = el('div', 'cms-info'); const tb = el('b', '', tit || '(sem título)'); inf.appendChild(tb);
-        if (!i.visivel) tb.appendChild(el('span', 'pilula st-Recusado', 'Oculto'));
-        if (sub) inf.appendChild(el('span', 'nota', sub));
-        const acs = el('div', 'cms-acoes');
-        const be = el('button', 'btn sec peq', 'Editar'); be.type = 'button'; be.addEventListener('click', () => abrirCms(pg, c, i));
-        const bv = el('button', 'btn sec peq', i.visivel ? 'Ocultar' : 'Mostrar'); bv.type = 'button';
-        bv.addEventListener('click', async () => {
-          bv.disabled = true;
-          try { await api('cmsSalvar', { colecao: c, item: { id: i.id, visivel: !i.visivel } }); await carregarCms(pg); }
-          catch (e) { if (!e.sessao) erro(e.message); bv.disabled = false; }
-        });
-        const bx = el('button', 'btn-excluir', 'Excluir'); bx.type = 'button';
-        bx.addEventListener('click', () => confirmarEExecutar(bx, 'Confirmar exclusão', async () => { await api('cmsExcluir', { colecao: c, id: i.id }); await carregarCms(pg); }, caixaErro));
-        acs.append(be, bv, bx);
-        row.append(th, inf, acs); lst.appendChild(row);
-      });
-      sec.appendChild(lst); corpo.appendChild(sec);
-    });
-  }
-
-  let cmsAtual = null;
-  function abrirCms(pg, c, item) {
-    const C = CMS_COL[c], box = $('cms-campos'), err = $('cms-erro');
-    const erro = t => { err.textContent = t; err.hidden = false; };
-    box.innerHTML = ''; err.hidden = true;
-    $('cms-titulo').textContent = (item ? 'Editar ' : 'Adicionar ') + C.um;
-    const ent = {}; let foto = null;
-    C.campos.forEach(([k, rot, tipo, obr, ops]) => {
-      if (tipo === 'img') { foto = campoFoto(rot, item ? item.imagem : '', erro); box.appendChild(foto.no); return; }
-      const cp = el('div', 'campo' + (tipo === 'area' || tipo === 'url' || (tipo === 'txt' && obr) ? ' inteiro' : ''));
-      const id = 'cmsf-' + k; const lab = el('label', '', rot + (obr ? '' : '')); lab.htmlFor = id;
-      let inp;
-      if (tipo === 'sel') { inp = el('select'); ops.forEach(o => { const op = el('option', '', o === 'Foto' ? 'Foto da galeria' : o); op.value = o; inp.appendChild(op); }); }
-      else if (tipo === 'area') { inp = el('textarea'); inp.style.minHeight = '100px'; }
-      else { inp = el('input'); inp.type = tipo === 'data' ? 'date' : tipo === 'num' ? 'number' : 'text'; if (tipo === 'url') inp.placeholder = 'https://'; }
-      inp.id = id;
-      inp.value = item ? (item[k] == null || (tipo === 'num' && !item[k]) ? '' : item[k]) : (tipo === 'data' ? new Date().toISOString().slice(0, 10) : '');
-      if (tipo === 'sel' && !inp.value) inp.value = ops[0];
-      cp.append(lab, inp); box.appendChild(cp); ent[k] = { inp, obr, rot };
-    });
-    cmsAtual = { pg, c, item, ent, foto, erro };
-    $('dlg-cms').showModal();
-  }
-  $('cms-fechar').addEventListener('click', () => $('dlg-cms').close());
-  $('f-cms').addEventListener('submit', async e => {
-    e.preventDefault();
-    const { pg, c, item, ent, foto, erro } = cmsAtual;
-    const novo = item ? { id: item.id } : {};
-    for (const k of Object.keys(ent)) {
-      const v = ent[k].inp.value.trim();
-      if (ent[k].obr && !v) return erro('Preencha: ' + ent[k].rot + '.');
-      novo[k] = v;
-    }
-    const req = { colecao: c, item: novo };
-    if (foto) { const st = foto.estado(); if (st.foto) req.foto = { tipo: st.foto.tipo, base64: st.foto.base64 }; if (st.remover) req.removerImagem = true; }
-    const b = $('cms-salvar'); b.disabled = true; b.textContent = 'Salvando…';
-    try { await api('cmsSalvar', req); $('dlg-cms').close(); await carregarCms(pg); }
-    catch (err) { if (!err.sessao) erro(err.message); }
-    finally { b.disabled = false; b.textContent = 'Salvar'; }
-  });
-
-  /* ---------- Eventos internos e chamada (Presidência e Gestão de Pessoas) ---------- */
-  let eventos = [], eventoAtual = null, chamada = [], chamadaOriginal = {};
-  async function carregarEventos() {
-    if (!podeGerir()) return;
-    $('ev-vazio').hidden = false; $('ev-vazio').textContent = 'Carregando eventos…'; $('ev-lista').innerHTML = '';
-    try { eventos = (await api('evListar')).eventos; renderEventos(); }
-    catch (e) { if (!e.sessao) $('ev-vazio').textContent = e.message; }
-  }
-  $('ev-atualizar').addEventListener('click', carregarEventos);
-  function renderEventos() {
-    const box = $('ev-lista'); box.innerHTML = '';
-    eventos.forEach(ev => {
-      const c = el('article', 'evento');
-      const dt = el('div', 'ev-data'); const [a, m, d] = ev.data.split('-');
-      dt.append(el('b', '', d), el('span', '', MESES_C[Number(m) - 1]), el('small', '', a));
-      const info = el('div', 'ev-info');
-      info.append(el('h3', '', ev.nome), el('span', 'nota', [ev.local, ev.descricao].filter(Boolean).join(' · ') || 'Sem local definido'));
-      const cont = el('div', 'ev-cont');
-      [['st-Aprovado', ev.presentes, 'presente', 'presentes'], ['st-Recusado', ev.faltas, 'falta', 'faltas'], ['st-Pendente', ev.justificadas, 'justificada', 'justificadas']]
-        .forEach(([k, v, um, varios]) => cont.appendChild(el('span', 'pilula ' + k, v + ' ' + (v === 1 ? um : varios))));
-      info.appendChild(cont);
-      const ac = el('div', 'ev-acoes');
-      const bch = el('button', 'btn peq', 'Lista de presença'); bch.type = 'button'; bch.addEventListener('click', () => abrirChamada(ev));
-      const bed = el('button', 'btn sec peq', 'Editar'); bed.type = 'button'; bed.addEventListener('click', () => abrirEvento(ev));
-      const bap = el('button', 'btn-excluir', 'Apagar'); bap.type = 'button';
-      bap.addEventListener('click', () => confirmarEExecutar(bap, 'Apagar evento e presenças', async () => { await api('evApagar', { id: ev.id }); await carregarEventos(); carregarDash(); }, $('ev-erro')));
-      ac.append(bch, bed, bap);
-      c.append(dt, info, ac); box.appendChild(c);
-    });
-    $('ev-vazio').hidden = eventos.length > 0;
-    $('ev-vazio').textContent = 'Nenhum evento interno ainda. Clique em "+ Novo evento" para criar o primeiro.';
-  }
-  function abrirEvento(ev) {
-    eventoAtual = ev || null;
-    $('ev-titulo').textContent = ev ? 'Editar evento' : 'Novo evento';
-    $('ev-nome').value = ev ? ev.nome : ''; $('ev-data').value = ev ? ev.data : new Date().toISOString().slice(0, 10);
-    $('ev-local').value = ev ? ev.local : ''; $('ev-desc').value = ev ? ev.descricao : '';
-    $('ev-form-erro').hidden = true; $('dlg-evento').showModal(); $('ev-nome').focus();
-  }
-  $('ev-novo').addEventListener('click', () => abrirEvento(null));
-  $('ev-fechar').addEventListener('click', () => $('dlg-evento').close());
-  $('f-evento').addEventListener('submit', async e => {
-    e.preventDefault();
-    const box = $('ev-form-erro'), erro = t => { box.textContent = t; box.hidden = false; };
-    if (!$('ev-nome').value.trim()) return erro('Informe o nome do evento.');
-    if (!$('ev-data').value) return erro('Informe a data do evento.');
-    const b = $('ev-salvar'); b.disabled = true; b.textContent = 'Salvando…';
-    try {
-      await api('evSalvar', { id: eventoAtual ? eventoAtual.id : '', nome: $('ev-nome').value, data: $('ev-data').value, local: $('ev-local').value, descricao: $('ev-desc').value });
-      $('dlg-evento').close(); await carregarEventos();
-    } catch (err) { if (!err.sessao) erro(err.message); }
-    finally { b.disabled = false; b.textContent = 'Salvar evento'; }
-  });
-
-  // Lista de presença: um botão por situação; clicar de novo na mesma limpa a marcação
-  const SITS = [['Presente', 'presente'], ['Faltou', 'faltou'], ['Justificou', 'justificou']];
-  async function abrirChamada(ev) {
-    eventoAtual = ev; chamada = []; $('ch-lista').innerHTML = ''; $('ch-erro').hidden = true; $('ch-busca').value = '';
-    $('ch-titulo').textContent = ev.nome; $('ch-sub').textContent = API.dataBR(ev.data) + (ev.local ? ' · ' + ev.local : '');
-    $('ch-contagem').textContent = 'Carregando membros…';
-    $('dlg-chamada').showModal();
-    try {
-      const r = await api('evPresencas', { id: ev.id });
-      chamada = r.membros; chamadaOriginal = {}; chamada.forEach(m => { chamadaOriginal[m.email] = m.situacao; });
-      renderChamada();
-    } catch (e) { if (!e.sessao) { $('ch-erro').textContent = e.message; $('ch-erro').hidden = false; } }
-  }
-  function renderChamada() {
-    const q = $('ch-busca').value.trim().toLowerCase(), box = $('ch-lista'); box.innerHTML = '';
-    chamada.filter(m => !q || (m.nome + ' ' + m.papel).toLowerCase().includes(q)).forEach(m => {
-      const row = el('div', 'ch-linha');
-      const p = el('div', 'pessoa'); p.appendChild(avatar(m.nome, m.foto, 'sm'));
-      const nm = el('div'); nm.append(el('b', '', m.nome), el('span', 'nota', ' ' + m.papel)); p.appendChild(nm);
-      const grupo = el('div', 'ch-sits'); grupo.setAttribute('role', 'group'); grupo.setAttribute('aria-label', 'Situação de ' + m.nome);
-      SITS.forEach(([s, c]) => {
-        const b = el('button', 'sit ' + c, s); b.type = 'button'; b.setAttribute('aria-pressed', String(m.situacao === s));
-        b.addEventListener('click', () => { m.situacao = m.situacao === s ? '' : s; renderChamada(); });
-        grupo.appendChild(b);
-      });
-      row.append(p, grupo); box.appendChild(row);
-    });
-    const n = s => chamada.filter(m => m.situacao === s).length, sem = chamada.filter(m => !m.situacao).length;
-    const pl = (v, um, varios) => v + ' ' + (v === 1 ? um : varios);
-    $('ch-contagem').textContent = pl(n('Presente'), 'presente', 'presentes') + ' · ' + pl(n('Faltou'), 'falta', 'faltas') + ' · ' + pl(n('Justificou'), 'justificada', 'justificadas') + ' · ' + sem + ' sem registro';
-    const mudou = chamada.filter(m => (chamadaOriginal[m.email] || '') !== (m.situacao || '')).length;
-    $('ch-pendente').textContent = mudou ? (mudou === 1 ? '1 alteração não salva' : mudou + ' alterações não salvas') : 'Tudo salvo';
-  }
-  $('ch-busca').addEventListener('input', renderChamada);
-  $('ch-todos').addEventListener('click', () => { chamada.forEach(m => { if (!m.situacao) m.situacao = 'Presente'; }); renderChamada(); });
-  $('ch-fechar').addEventListener('click', () => $('dlg-chamada').close());
-  $('ch-salvar').addEventListener('click', async () => {
-    const marcacoes = chamada.filter(m => (chamadaOriginal[m.email] || '') !== (m.situacao || '')).map(m => ({ email: m.email, situacao: m.situacao || '' }));
-    if (!marcacoes.length) { $('dlg-chamada').close(); return; }
-    const b = $('ch-salvar'); b.disabled = true; b.textContent = 'Salvando…'; $('ch-erro').hidden = true;
-    try {
-      await api('evMarcar', { id: eventoAtual.id, marcacoes });
-      $('dlg-chamada').close(); await carregarEventos(); carregarDash();
-    } catch (err) { if (!err.sessao) { $('ch-erro').textContent = err.message; $('ch-erro').hidden = false; } }
-    finally { b.disabled = false; b.textContent = 'Salvar presenças'; }
-  });
-
-  /* ---------- Itens (lista usada por vendas, compras e estoque) ---------- */
-  let itens = [], formasPag = ['Pix', 'Dinheiro', 'Cartão', 'Outro'], itemAtual = null, carregandoItens = null;
-  function carregarItens() {
-    if (carregandoItens) return carregandoItens;
-    carregandoItens = (async () => {
-      try {
-        const r = await api('itListar'); itens = r.itens; formasPag = r.formas || formasPag;
-        preencherSelectsItens(); renderEstoque();
-      } catch (e) { if (!e.sessao) { $('it-vazio').hidden = false; $('it-vazio').textContent = e.message; } }
-      finally { carregandoItens = null; }
-    })();
-    return carregandoItens;
-  }
-  function preencherSelectsItens() {
-    const sv = $('vd-item'), vVal = sv.value; sv.innerHTML = '';
-    const ativos = itens.filter(i => i.ativo);
-    const op0 = el('option', '', ativos.length ? 'Escolha o item…' : 'Nenhum item cadastrado ainda'); op0.value = ''; sv.appendChild(op0);
-    ativos.forEach(i => { const o = el('option', '', i.nome + ' · ' + R$(i.preco) + (i.estoque > 0 ? ' · ' + i.estoque + ' em estoque' : ' · sem estoque')); o.value = i.id; o.disabled = i.estoque <= 0; sv.appendChild(o); });
-    sv.value = ativos.some(i => i.id === vVal) ? vVal : '';
-    const pg = $('vd-pag'); if (!pg.options.length) formasPag.forEach(f => { const o = el('option', '', f); o.value = f; pg.appendChild(o); });
-    const sc = $('cp-item'), cVal = sc.value; sc.innerHTML = '';
-    const oc = el('option', '', itens.length ? 'Escolha o item…' : 'Cadastre o item no Estoque primeiro'); oc.value = ''; sc.appendChild(oc);
-    itens.forEach(i => { const o = el('option', '', i.nome + (i.ativo ? '' : ' (desativado)') + ' · ' + i.estoque + ' em estoque'); o.value = i.id; sc.appendChild(o); });
-    sc.value = itens.some(i => i.id === cVal) ? cVal : '';
-    atualizarVenda();
-  }
-
-  /* ---------- Vendas ---------- */
-  function atualizarVenda() {
-    const it = itens.find(i => i.id === $('vd-item').value), q = Math.max(0, Math.floor(Number($('vd-qtd').value) || 0));
-    $('vd-item-dica').textContent = it ? (it.estoque + ' em estoque · preço sugerido ' + R$(it.preco)) : '';
-    const preco = $('vd-preco').value.trim() ? lerValor($('vd-preco').value) : (it ? it.preco : 0);
-    $('vd-total').textContent = R$((preco || 0) * q);
-  }
-  $('vd-item').addEventListener('change', () => { const it = itens.find(i => i.id === $('vd-item').value); $('vd-preco').value = it ? it.preco.toFixed(2).replace('.', ',') : ''; atualizarVenda(); });
-  ['vd-qtd', 'vd-preco'].forEach(id => $(id).addEventListener('input', atualizarVenda));
-  $('f-venda').addEventListener('submit', async e => {
-    e.preventDefault();
-    const box = $('vd-aviso'), msg = (c, t) => { box.className = 'aviso inteiro ' + c; box.textContent = t; box.hidden = false; };
-    const it = itens.find(i => i.id === $('vd-item').value), q = Math.floor(Number($('vd-qtd').value) || 0);
-    box.hidden = true;
-    if (!it) return msg('erro', 'Escolha o item vendido.');
-    if (!(q > 0)) return msg('erro', 'Informe a quantidade.');
-    if (q > it.estoque) return msg('erro', 'Só há ' + it.estoque + ' unidade(s) de ' + it.nome + ' em estoque.');
-    const preco = $('vd-preco').value.trim() ? lerValor($('vd-preco').value) : it.preco;
-    if (!(preco >= 0)) return msg('erro', 'Confira o preço: use números, por exemplo 25,00.');
-    const b = $('vd-enviar'); b.disabled = true; b.textContent = 'Registrando…';
-    try {
-      const r = await api('vdRegistrar', { itemId: it.id, qtd: q, preco, pagamento: $('vd-pag').value, obs: $('vd-obs').value });
-      msg('info', 'Venda ' + r.id + ' registrada: ' + R$(r.total) + '.');
-      $('vd-qtd').value = 1; $('vd-obs').value = '';
-      await carregarItens(); carregarVendas(); carregarDash();
-    } catch (err) { if (!err.sessao) msg('erro', err.message); }
-    finally { b.disabled = false; b.textContent = 'Registrar venda'; }
-  });
-  async function carregarVendas() {
-    const tb = $('vd-linhas'); $('vd-vazio').hidden = false; $('vd-vazio').textContent = 'Carregando…'; tb.innerHTML = '';
-    try {
-      const r = await api('vdListar');
-      document.querySelectorAll('#painel-vendas-th, [data-painel="vendas"] .so-gestor').forEach(x => x.hidden = !r.podeGerir);
-      $('vd-lista-titulo').textContent = r.podeGerir ? 'Todas as vendas' : 'Minhas vendas';
-      r.vendas.forEach(v => {
-        const tr = el('tr', v.status === 'Cancelada' ? 'cancelada' : '');
-        const td = (t, c) => { const d = el('td', c, t); tr.appendChild(d); return d; };
-        td(v.id, 'mono'); td(API.dataBR(v.data)); td(v.item); td(String(v.qtd), 'num'); td(R$(v.total), 'num');
-        if (r.podeGerir) td(R$(v.lucro), 'num');
-        td(v.pagamento); if (r.podeGerir) td(v.por);
-        const ac = el('td', 'acoes-linha');
-        if (v.status === 'Cancelada') ac.appendChild(el('span', 'pilula st-Recusado', 'Cancelada'));
-        else if (r.podeGerir) {
-          const x = el('button', 'btn-excluir', 'Cancelar'); x.type = 'button'; x.title = 'Cancelar a venda e devolver ao estoque';
-          x.addEventListener('click', () => confirmarEExecutar(x, 'Confirmar cancelamento', async () => { await api('vdCancelar', { id: v.id }); await carregarItens(); carregarVendas(); }, $('vd-erro')));
-          ac.appendChild(x);
-        }
-        tr.appendChild(ac); tb.appendChild(tr);
-      });
-      $('vd-vazio').hidden = r.vendas.length > 0; $('vd-vazio').textContent = 'Nenhuma venda registrada ainda.';
-    } catch (e) { if (!e.sessao) $('vd-vazio').textContent = e.message; }
-  }
-  $('vd-atualizar').addEventListener('click', () => { carregarItens(); carregarVendas(); });
-
-  // Botões que pedem um segundo clique para confirmar
-  async function confirmarEExecutar(btn, textoConfirmar, acao, caixaErro) {
-    if (!btn.dataset.confirmar) {
-      const orig = btn.textContent; btn.dataset.confirmar = '1'; btn.textContent = textoConfirmar; btn.classList.add('confirmar');
-      setTimeout(() => { if (btn.isConnected && btn.dataset.confirmar) { delete btn.dataset.confirmar; btn.textContent = orig; btn.classList.remove('confirmar'); } }, 5000);
-      return;
-    }
-    btn.disabled = true; btn.textContent = 'Salvando…'; caixaErro.hidden = true;
-    try { await acao(); } catch (err) { if (!err.sessao) { caixaErro.textContent = err.message; caixaErro.hidden = false; } btn.disabled = false; }
-  }
-
-  /* ---------- Estoque ---------- */
-  function renderEstoque() {
-    if (!podeAprovar()) return;
-    const res = $('it-resumo'); res.innerHTML = '';
-    const ativos = itens.filter(i => i.ativo), baixos = ativos.filter(i => i.estoque <= i.minimo);
-    [['Itens à venda', ativos.length, ''], ['Unidades em estoque', ativos.reduce((a, i) => a + i.estoque, 0), ''],
-     ['Valor de venda do estoque', R$(ativos.reduce((a, i) => a + i.estoque * i.preco, 0)), ''], ['Precisam repor', baixos.length, baixos.length ? 'alerta' : '']]
-      .forEach(([r, v, c]) => { const d = el('div', 'mini ' + c); d.append(el('span', 'rot', r), el('span', 'qtd', String(v))); res.appendChild(d); });
-    const q = $('it-busca').value.trim().toLowerCase(), tb = $('it-linhas'); tb.innerHTML = '';
-    const lista = itens.filter(i => !q || (i.nome + ' ' + i.categoria).toLowerCase().includes(q));
-    lista.forEach(i => {
-      const tr = el('tr', i.ativo ? '' : 'cancelada'); tr.tabIndex = 0;
-      const td = (t, c) => { const d = el('td', c, t); tr.appendChild(d); return d; };
-      const n = td(''); n.appendChild(el('b', '', i.nome)); n.appendChild(el('div', 'nota mono', i.id));
-      td(i.categoria || '—'); td(R$(i.preco), 'num'); td(R$(i.custo), 'num');
-      const m = td(R$(i.preco - i.custo), 'num'); if (i.preco - i.custo < 0) m.classList.add('neg');
-      td(String(i.estoque), 'num');
-      const st = el('td');
-      st.appendChild(!i.ativo ? el('span', 'pilula papel-Membro', 'Desativado') : i.estoque <= i.minimo ? el('span', 'pilula st-Recusado', 'Repor') : el('span', 'pilula st-Aprovado', 'OK'));
-      tr.appendChild(st);
-      tr.addEventListener('click', () => abrirItem(i)); tr.addEventListener('keydown', e => { if (e.key === 'Enter') abrirItem(i); });
-      tb.appendChild(tr);
-    });
-    $('it-vazio').hidden = lista.length > 0;
-    $('it-vazio').textContent = itens.length ? 'Nenhum item com essa busca.' : 'Nenhum item cadastrado. Clique em "+ Novo item" para começar.';
-    const dl = $('it-cats'); dl.innerHTML = '';
-    [...new Set(itens.map(i => i.categoria).filter(Boolean))].forEach(c => { const o = el('option'); o.value = c; dl.appendChild(o); });
-  }
-  $('it-busca').addEventListener('input', renderEstoque);
-  $('it-atualizar').addEventListener('click', carregarItens);
-  const moeda = v => (Number(v) || 0).toFixed(2).replace('.', ',');
-  function margemItem() { $('it-margem').textContent = R$((lerValor($('it-preco').value) || 0) - (lerValor($('it-custo').value) || 0)); }
-  ['it-preco', 'it-custo'].forEach(id => $(id).addEventListener('input', margemItem));
-  function abrirItem(i) {
-    itemAtual = i || null;
-    $('it-titulo').textContent = i ? 'Editar item' : 'Novo item';
-    $('it-nome').value = i ? i.nome : ''; $('it-cat').value = i ? i.categoria : '';
-    $('it-preco').value = i ? moeda(i.preco) : ''; $('it-custo').value = i ? moeda(i.custo) : '';
-    $('it-estoque').value = i ? '' : '0'; $('it-estoque').placeholder = i ? String(i.estoque) : '0';
-    $('it-estoque-rot').textContent = i ? 'Corrigir estoque' : 'Estoque inicial';
-    $('it-estoque-dica').textContent = i ? 'Hoje: ' + i.estoque + '. Só preencha para corrigir uma contagem. Entradas normais vêm de Compras.' : 'Quantas unidades vocês já têm.';
-    $('it-min').value = i ? i.minimo : 0; $('it-ativo').value = !i || i.ativo ? 'sim' : 'nao';
-    $('it-erro').hidden = true; margemItem();
-    $('dlg-item').showModal(); $('it-nome').focus();
-  }
-  $('it-novo').addEventListener('click', () => abrirItem(null));
-  $('it-fechar').addEventListener('click', () => $('dlg-item').close());
-  $('f-item').addEventListener('submit', async e => {
-    e.preventDefault();
-    const box = $('it-erro'), erro = t => { box.textContent = t; box.hidden = false; };
-    box.hidden = true;
-    const nome = $('it-nome').value.trim(), preco = lerValor($('it-preco').value), custo = lerValor($('it-custo').value || '0');
-    if (!nome) return erro('Informe o nome do item.');
-    if (!(preco >= 0) || $('it-preco').value.trim() === '') return erro('Informe o preço de venda, por exemplo 50,00.');
-    if (!(custo >= 0)) return erro('Confira o custo: use números, por exemplo 20,00.');
-    const est = $('it-estoque').value.trim();
-    if (est !== '' && !(Number(est) >= 0)) return erro('O estoque precisa ser um número inteiro, 0 ou mais.');
-    const b = $('it-salvar'); b.disabled = true; b.textContent = 'Salvando…';
-    try {
-      await api('itSalvar', { id: itemAtual ? itemAtual.id : '', nome, categoria: $('it-cat').value.trim(), preco, custo,
-        estoque: est === '' ? null : Number(est), minimo: Number($('it-min').value) || 0, ativo: $('it-ativo').value === 'sim' });
-      $('dlg-item').close(); await carregarItens();
-    } catch (err) { if (!err.sessao) erro(err.message); }
-    finally { b.disabled = false; b.textContent = 'Salvar item'; }
-  });
-
-  /* ---------- Compras ---------- */
-  function atualizarCompra() {
-    const q = Math.max(0, Math.floor(Number($('cp-qtd').value) || 0));
-    $('cp-total').textContent = R$((lerValor($('cp-custo').value) || 0) * q);
-  }
-  $('cp-item').addEventListener('change', () => { const it = itens.find(i => i.id === $('cp-item').value); if (it && it.custo != null) $('cp-custo').value = moeda(it.custo); atualizarCompra(); });
-  ['cp-qtd', 'cp-custo'].forEach(id => $(id).addEventListener('input', atualizarCompra));
-  $('f-compra').addEventListener('submit', async e => {
-    e.preventDefault();
-    const box = $('cp-aviso'), msg = (c, t) => { box.className = 'aviso inteiro ' + c; box.textContent = t; box.hidden = false; };
-    box.hidden = true;
-    const itemId = $('cp-item').value, q = Math.floor(Number($('cp-qtd').value) || 0), custo = lerValor($('cp-custo').value);
-    const status = (document.querySelector('input[name="cp-status"]:checked') || {}).value || 'Prevista';
-    if (!itemId) return msg('erro', 'Escolha o item comprado.');
-    if (!(q > 0)) return msg('erro', 'Informe a quantidade.');
-    if (!(custo >= 0) || !$('cp-custo').value.trim()) return msg('erro', 'Informe o custo unitário, por exemplo 18,50.');
-    const b = $('cp-enviar'); b.disabled = true; b.textContent = 'Registrando…';
-    try {
-      const r = await api('cpRegistrar', { itemId, qtd: q, custo, fornecedor: $('cp-forn').value, data: $('cp-data').value, status, obs: $('cp-obs').value });
-      msg('info', 'Compra ' + r.id + (status === 'Recebida' ? ' registrada e somada ao estoque.' : ' registrada como prevista. Marque como recebida quando chegar.'));
-      $('cp-qtd').value = 1; $('cp-obs').value = ''; $('cp-forn').value = '';
-      await carregarItens(); carregarCompras();
-    } catch (err) { if (!err.sessao) msg('erro', err.message); }
-    finally { b.disabled = false; b.textContent = 'Registrar compra'; }
-  });
-  async function carregarCompras() {
-    if (!podeAprovar()) return;
-    $('cp-data').value = $('cp-data').value || new Date().toISOString().slice(0, 10);
-    const tb = $('cp-linhas'); $('cp-vazio').hidden = false; $('cp-vazio').textContent = 'Carregando…'; tb.innerHTML = '';
-    try {
-      const r = await api('cpListar');
-      r.compras.forEach(c => {
-        const tr = el('tr', c.status === 'Cancelada' ? 'cancelada' : '');
-        const td = (t, k) => { const d = el('td', k, t); tr.appendChild(d); return d; };
-        td(c.id, 'mono'); td(API.dataBR(c.data)); td(c.item); td(String(c.qtd), 'num'); td(R$(c.total), 'num'); td(c.fornecedor || '—');
-        const st = el('td'); st.appendChild(el('span', 'pilula ' + (c.status === 'Recebida' ? 'st-Aprovado' : c.status === 'Prevista' ? 'st-Pendente' : 'st-Recusado'), c.status)); tr.appendChild(st);
-        const ac = el('td', 'acoes-linha');
-        if (c.status === 'Prevista') {
-          const ok = el('button', 'btn-acao', 'Chegou'); ok.type = 'button'; ok.title = 'Marcar como recebida e somar ao estoque';
-          ok.addEventListener('click', () => confirmarEExecutar(ok, 'Confirmar entrada', async () => { await api('cpAtualizar', { id: c.id, status: 'Recebida' }); await carregarItens(); carregarCompras(); }, $('cp-erro')));
-          const x = el('button', 'btn-excluir', 'Cancelar'); x.type = 'button';
-          x.addEventListener('click', () => confirmarEExecutar(x, 'Confirmar', async () => { await api('cpAtualizar', { id: c.id, status: 'Cancelada' }); carregarCompras(); }, $('cp-erro')));
-          ac.append(ok, x);
-        }
-        tr.appendChild(ac); tb.appendChild(tr);
-      });
-      $('cp-vazio').hidden = r.compras.length > 0; $('cp-vazio').textContent = 'Nenhuma compra registrada ainda.';
-    } catch (e) { if (!e.sessao) $('cp-vazio').textContent = e.message; }
-  }
-  $('cp-atualizar').addEventListener('click', () => { carregarItens(); carregarCompras(); });
-
-  /* ---------- Conta ---------- */
-  $('f-senha').addEventListener('submit', async e => {
-    e.preventDefault();
-    const box = $('s-aviso'), msg = (c, t) => { box.className = 'aviso inteiro ' + c; box.textContent = t; box.hidden = false; };
-    const at = $('s-atual').value, nv = $('s-nova').value, cf = $('s-conf').value;
-    if (!at || !nv) return msg('erro', 'Preencha a senha atual e a nova.');
-    if (nv.length < 6) return msg('erro', 'A nova senha precisa ter pelo menos 6 caracteres.');
-    if (nv !== cf) return msg('erro', 'As duas senhas novas não são iguais.');
-    const b = $('s-salvar'); b.disabled = true;
-    try { await api('trocarSenha', { atual: at, nova: nv }); e.target.reset(); msg('info', 'Senha alterada! Use a nova senha no próximo acesso.'); }
-    catch (err) { if (!err.sessao) msg('erro', err.message); }
-    finally { b.disabled = false; }
-  });
-
-  /* ---------- Início ---------- */
-  if (token && API.configurado()) abrirPortal().catch(() => sairLocal());
-})();
-</script>
+<script src="config.js?v=9"></script>
+<script src="conteudo.js?v=9"></script>
+<script src="assets/util.js?v=9"></script>
+<script src="assets/api.js?v=9"></script>
+<script src="assets/site.js?v=9"></script>
+<script src="assets/membros/nucleo.js?v=9"></script>
+<script src="assets/membros/fotos.js?v=9"></script>
+<script src="assets/membros/reembolsos.js?v=9"></script>
+<script src="assets/membros/membros.js?v=9"></script>
+<script src="assets/membros/conta.js?v=9"></script>
+<script src="assets/membros/inicio.js?v=9"></script>
+<script src="assets/membros/conteudo-site.js?v=9"></script>
+<script src="assets/membros/eventos.js?v=9"></script>
+<script src="assets/membros/estoque.js?v=9"></script>
+<script src="assets/membros/vendas.js?v=9"></script>
+<script src="assets/membros/compras.js?v=9"></script>
+<script src="assets/membros/caixa.js?v=9"></script>
+<script src="assets/membros/senha.js?v=9"></script>
+<script src="assets/membros/iniciar.js?v=9"></script>
 </body>
 </html>
