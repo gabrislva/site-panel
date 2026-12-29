@@ -2,6 +2,15 @@
 (function () {
   const CFG = window.CONFIG || {};
   const C0 = window.CONTEUDO || {};
+  // Contato e redes editados pelo painel valem em todas as páginas (rodapé incluído)
+  const contatoPainel = ((window.CONTEUDO_PAINEL || {}).textos) || {};
+  try { const g = JSON.parse(localStorage.getItem('site-publico-v1') || 'null'); if (g && String(g.em || '') > String((window.CONTEUDO_PAINEL || {}).em || '')) Object.assign(contatoPainel, g.textos); } catch (e) { }
+  C0.contato = C0.contato || {};
+  ['titulo', 'texto', 'email', 'instagram', 'endereco'].forEach(k => { if (contatoPainel['contato.' + k]) C0.contato[k] = contatoPainel['contato.' + k]; });
+  (C0.redes || []).forEach(x => {
+    if (/instagram/i.test(x.nome) && contatoPainel['contato.instagram']) x.link = 'https://instagram.com/' + contatoPainel['contato.instagram'].trim().replace(/^(https?:\/\/)?(www\.)?(instagram\.com\/)?@?/i, '');
+    if (/mail/i.test(x.nome) && contatoPainel['contato.email']) x.link = 'mailto:' + contatoPainel['contato.email'].trim();
+  });
   const pagina = document.body.dataset.pagina || '';
   const { linkSeguro, fotoNoTamanho } = UTIL;
 
@@ -71,7 +80,7 @@
   /* ---------- Utilidades ---------- */
   function foto(src, alt, cls) {
     const f = el('div', 'foto' + (cls ? ' ' + cls : ''));
-    f.appendChild(el('span', 'vazio-foto', 'Sua foto aqui'));
+    f.appendChild(el('span', 'vazio-foto', CFG.NOME_ORGANIZACAO || ''));
     if (src) {
       const img = el('img'); img.alt = alt || '';
       const capa = cls === 'capa'; // a capa aparece primeiro: não espera a rolagem
@@ -123,19 +132,138 @@
     const ativo = n => L[n] && L[n].ativo, itens = n => (L[n] && L[n].itens) || [];
     const pg = n => (C[n] = C[n] || {});
     const txt = (n, campo, chave) => { if (T[chave]) pg(n)[campo] = T[chave]; };
-    ['chamada', 'titulo', 'texto', 'imagem'].forEach(k => txt('inicio', k, 'inicio.' + k));
+    Object.keys(T).forEach(k => { const m = k.match(/^(inicio|sobre)\.(\w+)$/); if (m) pg(m[1])[m[2]] = T[k]; });
     if (T['inicio.botaoTexto']) pg('inicio').botao = { texto: T['inicio.botaoTexto'], link: T['inicio.botaoLink'] || (C.inicio.botao && C.inicio.botao.link) || 'sobre.html' };
-    ['sobre', 'eventos', 'esportes', 'modalidades', 'campeonatos', 'parcerias'].forEach(n => { txt(n, 'titulo', n + '.titulo'); txt(n, 'texto', n + '.texto'); });
+    ['eventos', 'esportes', 'modalidades', 'campeonatos', 'parcerias'].forEach(n => { txt(n, 'titulo', n + '.titulo'); txt(n, 'texto', n + '.texto'); });
     if (ativo('noticias')) pg('inicio').noticias = itens('noticias');
     if (ativo('sobre')) {
       pg('sobre').artigos = itens('sobre').filter(i => i.tipo !== 'Foto').map(i => ({ titulo: i.titulo, paragrafos: String(i.texto || '').split(/\n\s*\n|\n/).filter(x => x.trim()), imagem: i.imagem, legenda: i.legenda }));
       C.sobre.galeria = itens('sobre').filter(i => i.tipo === 'Foto').map(i => ({ imagem: i.imagem, legenda: i.legenda }));
     }
+    if (ativo('numeros')) pg('inicio').numeros = itens('numeros');
+    if (ativo('marcos')) pg('sobre').marcos = itens('marcos');
+    if (ativo('equipe')) pg('sobre').equipe = itens('equipe');
+    if (ativo('blocos')) { pg('inicio').blocos = itens('blocos').filter(b => b.pagina !== 'Sobre nós'); pg('sobre').blocos = itens('blocos').filter(b => b.pagina === 'Sobre nós'); }
     if (ativo('agenda')) pg('eventos').lista = itens('agenda');
     if (ativo('modalidades')) pg('modalidades').lista = itens('modalidades');
     if (ativo('campeonatos')) pg('campeonatos').lista = itens('campeonatos');
     if (ativo('parcerias')) pg('parcerias').lista = itens('parcerias');
     return C;
+  }
+
+  /* ---------- Início e Sobre nós ---------- */
+  const limpo = v => { const s = String(v || '').trim(); return s === '-' ? '' : s; }; // "-" no painel esconde o texto
+  function ligar(id, texto, link) {
+    const b = $(id), t = limpo(texto), h = linkSeguro(link); b.hidden = !t || !h; if (b.hidden) return;
+    b.textContent = t; b.href = h; if (/^https?:/.test(h)) { b.target = '_blank'; b.rel = 'noopener'; }
+  }
+  function imagem(src, alt, tamanhos) {
+    const i = el('img'); i.alt = alt || ''; i.loading = 'lazy';
+    if (fotoNoTamanho(src, 480) !== src) { i.sizes = tamanhos || '(max-width: 860px) 100vw, 600px'; i.srcset = [480, 800, 1200, 1600].map(l => fotoNoTamanho(src, l) + ' ' + l + 'w').join(', '); }
+    i.src = fotoNoTamanho(src, 1200); return i;
+  }
+  /** "grito,-numeros,eventos": sequência das seções; "-" esconde. Seção sem conteúdo também some. */
+  function arrumarSecoes(ordem, cheias) {
+    const main = $('secoes'), todas = [...main.querySelectorAll('[data-sec]')], pos = {};
+    String(ordem || '').split(',').map(x => x.trim()).filter(Boolean).forEach((x, i) => { pos[x.replace('-', '')] = { i, oculta: x[0] === '-' }; });
+    todas.map((n, i) => ({ n, i: (pos[n.dataset.sec] || { i: 90 + i }).i })).sort((a, b) => a.i - b.i).forEach(x => main.appendChild(x.n));
+    todas.forEach(n => { n.hidden = !cheias[n.dataset.sec] || !!(pos[n.dataset.sec] || {}).oculta; });
+    todas.filter(n => n.hidden).forEach(n => main.appendChild(n)); // escondidas por último, para não abrir buraco entre as visíveis
+  }
+  function heroi(X, caixa, titulo) {
+    const h = $('v-hero'), f = $(caixa), inteiro = !!X.imagem && X.fotoModo === 'Fundo inteiro';
+    h.dataset.fundo = String(X.fundo || 'Vermelho').toLowerCase(); h.classList.toggle('com-foto', !!X.imagem); h.classList.toggle('inteira', inteiro);
+    f.innerHTML = ''; if (X.imagem) { const i = imagem(X.imagem, '', inteiro ? '100vw' : '(max-width: 860px) 100vw, 46vw'); i.loading = 'eager'; i.fetchPriority = 'high'; f.appendChild(i); }
+    $(titulo).textContent = X.titulo || ''; $(titulo).classList.toggle('curto', String(X.titulo || '').length <= 10);
+  }
+  /** O grito ocupa a largura toda da tela, qualquer que seja o tamanho do texto. */
+  function ajustarGrito() {
+    const p = $('v-grito'); if (!p || !p.textContent) return;
+    p.style.fontSize = '100px'; const livre = p.parentElement.clientWidth * .94;
+    p.style.fontSize = Math.max(30, Math.min(330, 100 * livre / p.scrollWidth)) + 'px';
+  }
+  window.addEventListener('resize', ajustarGrito);
+  if (document.fonts) document.fonts.ready.then(ajustarGrito);
+
+  function blocos(lista) {
+    const box = $('v-blocos'); box.innerHTML = '';
+    lista.forEach(b => {
+      const faixa = /^Faixa (\w+)/.exec(b.estilo || ''), s = el('section', faixa ? 'v-faixa ' + faixa[1].toLowerCase() : 'v-in v-bloco' + (b.estilo === 'Foto à esquerda' ? ' esquerda' : '') + (b.imagem ? '' : ' sem-foto'));
+      const t = el('div', faixa ? 'v-in' : 'v-bloco-txt'); t.appendChild(el('h2', '', b.titulo)); if (b.texto) t.appendChild(el('p', '', b.texto));
+      const h = linkSeguro(b.link); if (h && b.botaoTexto) { const a = el('a', 'v-botao', b.botaoTexto); a.href = h; if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; } t.appendChild(a); }
+      s.appendChild(t); if (b.imagem && !faixa) { const f = el('div', 'v-bloco-foto'); f.appendChild(imagem(b.imagem, b.titulo)); s.appendChild(f); }
+      box.appendChild(s);
+    });
+    return lista.length > 0;
+  }
+  function convite(X) {
+    set('v-convite-titulo', limpo(X.conviteTitulo)); set('v-convite-texto', limpo(X.conviteTexto)); ligar('v-convite-botao', X.conviteBotaoTexto, X.conviteBotaoLink);
+    return !!limpo(X.conviteTitulo);
+  }
+
+  function renderInicio(I, agenda) {
+    heroi(I, 'h-foto', 'h-titulo');
+    const ch = $('h-chamada'); ch.textContent = limpo(I.chamada); ch.hidden = !ch.textContent;
+    // Texto longo: a primeira frase fica no topo e o resto vira a apresentação, logo abaixo
+    const texto = limpo(I.texto), corte = texto.length > 220 ? texto.search(/[.!?]\s/) + 1 : 0;
+    set('h-texto', corte ? texto.slice(0, corte) : texto); 
+    // Se a apresentação termina com o mesmo grito da faixa gigante, não repete
+    const grito = limpo(I.grito), resto = corte ? texto.slice(corte).trim() : '', fim = grito ? resto.toLowerCase().lastIndexOf(grito.toLowerCase()) : -1;
+    set('v-apresentacao', fim > 0 && !/[\p{L}\p{N}]/u.test(resto.slice(fim + grito.length)) && !/-grito\b/.test(I.ordem || '') ? resto.slice(0, fim).trim() : resto);
+    ligar('h-botao', I.botao && I.botao.texto, I.botao && I.botao.link); ligar('h-botao2', I.botao2Texto, I.botao2Link);
+    set('v-grito', limpo(I.grito));
+
+    const nums = $('numeros'); nums.innerHTML = '';
+    (I.numeros || []).forEach(n => { const d = el('div'); d.append(el('b', '', n.valor), el('span', '', n.rotulo)); nums.appendChild(d); });
+
+    const hoje = UTIL.hojeLocal(), por = (a, b) => String(a.data).localeCompare(String(b.data)), prox = agenda.filter(e => String(e.data) >= hoje).sort(por), pass = agenda.filter(e => e.data && String(e.data) < hoje).sort((a, b) => por(b, a));
+    const ev = $('v-eventos'); ev.innerHTML = ''; ev.className = prox.length ? 'v-destaque' : 'v-tira';
+    set('v-eventos-titulo', limpo(I.eventosTitulo) || (prox.length ? 'Próximo evento' : 'Nossos eventos'));
+    if (prox.length) {
+      const e = prox[0], h = linkSeguro(e.link), t = el('div', 'v-destaque-txt');
+      if (e.imagem) { const f = el('div', 'v-destaque-foto'); f.appendChild(imagem(e.imagem, e.nome)); ev.appendChild(f); }
+      t.append(el('p', 'v-data', dataBonita(e.data)), el('h3', '', e.nome)); if (e.local) t.appendChild(el('p', 'v-local', e.local)); if (e.descricao) t.appendChild(el('p', 'v-texto', e.descricao));
+      if (h) { const a = el('a', 'v-botao', 'Garantir lugar'); a.href = h; a.target = '_blank'; a.rel = 'noopener'; t.appendChild(a); }
+      if (prox.length > 1) { const ul = el('ul', 'v-depois'); prox.slice(1, 4).forEach(x => { const li = el('li'); li.append(el('b', '', dataBonita(x.data)), el('span', '', x.nome)); ul.appendChild(li); }); t.appendChild(ul); }
+      ev.appendChild(t);
+    } else pass.filter(e => e.imagem).slice(0, 3).forEach(e => { const f = el('figure'), q = el('div'), fundo = el('img', 'fundo'); fundo.src = fotoNoTamanho(e.imagem, 480); fundo.alt = ''; fundo.loading = 'lazy'; q.append(fundo, imagem(e.imagem, '', '(max-width: 860px) 80vw, 360px')); const c = el('figcaption'); c.append(el('b', '', e.nome), el('span', '', dataBonita(e.data))); f.append(q, c); ev.appendChild(f); });
+
+    const nt = $('noticias'), ns = (I.noticias || []).slice().sort((a, b) => por(b, a)); nt.innerHTML = '';
+    set('v-noticias-titulo', limpo(I.noticiasTitulo) || 'Novidades');
+    const linkar = (n, cls) => { const h = linkSeguro(n.link), c = el(h ? 'a' : 'article', cls); if (h) { c.href = h; if (/^https?:/.test(h)) { c.target = '_blank'; c.rel = 'noopener'; } } return c; };
+    ns.slice(0, 7).forEach((n, i) => {
+      const c = linkar(n, i ? 'v-nota' : 'v-manchete'), t = el('div');
+      if (n.imagem) { const f = el('div', 'v-nota-foto'); f.appendChild(imagem(n.imagem, '', i ? '200px' : '(max-width: 860px) 100vw, 640px')); c.appendChild(f); }
+      t.append(el('p', 'v-data', dataBonita(n.data)), el('h3', '', n.titulo)); if (n.resumo) t.appendChild(el('p', 'v-texto', n.resumo)); if (c.href) t.appendChild(el('span', 'v-mais', 'Ler mais'));
+      c.appendChild(t); nt.appendChild(c);
+    });
+    arrumarSecoes(I.ordem, { grito: !!limpo(I.grito), apresentacao: !!corte, numeros: (I.numeros || []).length > 0, eventos: ev.children.length > 0, noticias: ns.length > 0, blocos: blocos(I.blocos || []), convite: convite(I) });
+    ajustarGrito();
+  }
+
+  function renderSobre(S, agenda) {
+    heroi(S, 's-foto', 's-titulo'); set('s-texto', limpo(S.texto));
+    const ar = $('artigos'); ar.innerHTML = '';
+    (S.artigos || []).forEach(a => {
+      const c = el('article', 'v-artigo' + (a.imagem ? '' : ' sem-foto')), t = el('div'); t.appendChild(el('h2', '', a.titulo || ''));
+      const tx = el('div', 'v-paragrafos'); (a.paragrafos || []).forEach(p => tx.appendChild(el('p', '', p)));
+      if (a.imagem) { t.appendChild(tx); const f = el('figure'); f.appendChild(imagem(a.imagem, a.legenda || a.titulo)); if (a.legenda) f.appendChild(el('figcaption', '', a.legenda)); c.append(t, f); } else c.append(t, tx);
+      ar.appendChild(c);
+    });
+    const mr = $('v-marcos'); mr.innerHTML = ''; set('v-marcos-titulo', limpo(S.marcosTitulo) || 'Nossa história');
+    (S.marcos || []).forEach(m => { const li = el('li'), t = el('div'); if (m.titulo) t.appendChild(el('h3', '', m.titulo)); if (m.texto) t.appendChild(el('p', '', m.texto)); li.append(el('b', '', m.ano), t); if (m.imagem) { const f = el('div', 'v-marco-foto'); f.appendChild(imagem(m.imagem, m.titulo, '(max-width: 860px) 90vw, 320px')); li.appendChild(f); } mr.appendChild(li); });
+    const eq = $('v-equipe'); eq.innerHTML = ''; set('v-equipe-titulo', limpo(S.equipeTitulo) || 'Quem faz a ATECO');
+    (S.equipe || []).forEach(p => {
+      const h = linkSeguro(p.link), c = el(h ? 'a' : 'div', 'v-pessoa'), f = el('div', 'v-pessoa-foto'); if (h) { c.href = h; c.target = '_blank'; c.rel = 'noopener'; }
+      if (p.imagem) f.appendChild(imagem(p.imagem, '', '(max-width: 860px) 45vw, 260px')); else f.appendChild(el('span', '', String(p.nome).trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()));
+      c.append(f, el('b', '', p.nome)); if (p.cargo) c.appendChild(el('span', '', p.cargo)); eq.appendChild(c);
+    });
+    const gl = $('galeria'), proprias = (S.galeria || []).filter(g => g.imagem);
+    // Sem fotos na galeria, usa as dos eventos
+    const fotos = proprias.length ? proprias : agenda.filter(e => e.imagem).sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 6).map(e => ({ imagem: e.imagem, legenda: e.nome }));
+    gl.innerHTML = ''; set('v-galeria-titulo', limpo(S.galeriaTitulo) || 'Nossos momentos');
+    fotos.forEach(g => { const f = el('figure'), a = el('a'); a.href = linkSeguro(g.imagem) || '#'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Abrir foto' + (g.legenda ? ': ' + g.legenda : '')); a.appendChild(imagem(g.imagem, g.legenda, '(max-width: 860px) 90vw, 360px')); f.appendChild(a); if (g.legenda) f.appendChild(el('figcaption', '', g.legenda)); gl.appendChild(f); });
+    arrumarSecoes(S.ordem, { artigos: ar.children.length > 0, marcos: (S.marcos || []).length > 0, blocos: blocos(S.blocos || []), equipe: (S.equipe || []).length > 0, galeria: fotos.length > 0, convite: convite(S) });
   }
 
   /* ---------- Modalidades: escolha e inscrição ---------- */
@@ -208,42 +336,8 @@
   }
 
   function render(C) {
-    if (pagina === 'inicio' && C.inicio) {
-      const I = C.inicio;
-      set('h-chamada', I.chamada); set('h-titulo', I.titulo); set('h-texto', I.texto);
-      const b = $('h-botao'); if (I.botao && I.botao.texto) { b.hidden = false; b.textContent = I.botao.texto; b.href = linkSeguro(I.botao.link) || '#'; } else b.hidden = true;
-      const hf = $('h-foto'); hf.innerHTML = ''; hf.appendChild(foto(I.imagem, 'Foto de capa', 'capa'));
-      const nums = $('numeros'); nums.innerHTML = '';
-      if (I.numeros && I.numeros.length) { nums.hidden = false; I.numeros.forEach(n => { const d = el('div', 'numero'); d.append(el('b', '', n.valor), el('span', '', n.rotulo)); nums.appendChild(d); }); }
-      else nums.hidden = true;
-      const lista = $('noticias'); lista.innerHTML = '';
-      const ns = (I.noticias || []).slice().sort((a, c) => String(c.data).localeCompare(String(a.data)));
-      if (ns.length) ns.forEach(n => lista.appendChild(card(n, { chip: dataBonita(n.data) })));
-      else emBreve(lista, 'Nenhuma novidade por enquanto', 'Volte em breve para ver as notícias.');
-    }
-
-    if (pagina === 'sobre' && C.sobre) {
-      const S = C.sobre;
-      set('s-titulo', S.titulo); set('s-texto', S.texto);
-      const arts = $('artigos'); arts.innerHTML = '';
-      (S.artigos || []).forEach(a => {
-        const art = el('article', 'artigo');
-        const fig = el('figure', 'artigo-foto'); fig.appendChild(foto(a.imagem, a.legenda || a.titulo));
-        if (a.legenda) fig.appendChild(el('figcaption', '', a.legenda));
-        const t = el('div', 'artigo-txt'); t.appendChild(el('h2', '', a.titulo || ''));
-        (a.paragrafos || []).forEach(p => t.appendChild(el('p', '', p)));
-        art.append(fig, t); arts.appendChild(art);
-      });
-      const gal = $('galeria'); gal.innerHTML = '';
-      $('sec-galeria').hidden = !(S.galeria || []).length;
-      (S.galeria || []).forEach(g => {
-        const f = el('figure');
-        const ft = foto(g.imagem, g.legenda);
-        if (linkSeguro(g.imagem)) { const a = el('a'); a.href = linkSeguro(g.imagem); a.target = '_blank'; a.rel = 'noopener'; a.appendChild(ft); f.appendChild(a); } else f.appendChild(ft);
-        if (g.legenda) f.appendChild(el('figcaption', '', g.legenda));
-        gal.appendChild(f);
-      });
-    }
+    if (pagina === 'inicio' && C.inicio) renderInicio(C.inicio, (C.eventos || {}).lista || []);
+    if (pagina === 'sobre' && C.sobre) renderSobre(C.sobre, (C.eventos || {}).lista || []);
 
     if (pagina === 'esportes' && C.esportes) {
       set('p-titulo', C.esportes.titulo); set('p-texto', C.esportes.texto);
@@ -298,7 +392,15 @@
     const publicado = window.CONTEUDO_PAINEL;
     if (publicado && publicado.textos && !(guardado && String(guardado.em || '') > publicado.em)) guardado = publicado;
     const usaApi = window.API && API.configurado();
-    if (!usaApi) render(C0);
+    // Pré-visualização aberta pelo painel: mostra o rascunho guardado neste navegador, sem publicar nada
+    let previa = null;
+    if (/[?&]previa\b/.test(location.search)) { try { previa = JSON.parse(localStorage.getItem('site-previa') || 'null'); } catch (e) { } }
+    if (previa) {
+      const G = guardado || { textos: {}, colecoes: {} };
+      render(mesclar(C0, { textos: Object.fromEntries(Object.entries(Object.assign({}, G.textos, previa.textos)).filter(x => x[1])), colecoes: Object.assign({}, G.colecoes, previa.colecoes) }));
+      const b = el('div', 'v-previa'); b.append(el('span', '', 'Pré-visualização: só você está vendo. Inclui itens ocultos.')); const x = el('button', '', 'Fechar'); x.type = 'button'; x.addEventListener('click', () => window.close()); b.appendChild(x); document.body.appendChild(b);
+    }
+    else if (!usaApi) render(C0);
     else {
       if (guardado) render(mesclar(C0, guardado));
       else document.body.classList.add('carregando');

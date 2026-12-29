@@ -109,9 +109,10 @@ function rota() {
   if (!perfil) return;
   let aba = location.hash.slice(1) || 'inicio';
   if (!document.querySelector('[data-painel="' + aba + '"]') || (aba === 'aprovar' && !podeAprovar()) || (aba === 'membros' && !podeGerir()) || (['estoque', 'compras', 'caixa'].indexOf(aba) >= 0 && !podeAprovar()) || (aba === 'eventos' && !podeGerir()) || (aba.indexOf('site-') === 0 && !podeSite(aba.slice(5)))) aba = 'inicio';
+  const noMenu = ['site-sobre', 'site-contato'].indexOf(aba) >= 0 ? 'site-inicio' : aba; // subabas do mesmo item do menu
   document.querySelectorAll('[data-painel]').forEach(s => s.hidden = s.dataset.painel !== aba);
-  document.querySelectorAll('.lado [data-aba]').forEach(b => b.setAttribute('aria-current', String(b.dataset.aba === aba)));
-  const atual = document.querySelector('.lado [data-aba="' + aba + '"]'); $('lado-atual').textContent = atual ? atual.textContent.trim() : '';
+  document.querySelectorAll('.lado [data-aba]').forEach(b => b.setAttribute('aria-current', String(b.dataset.aba === noMenu)));
+  const atual = document.querySelector('.lado [data-aba="' + noMenu + '"]'); $('lado-atual').textContent = atual ? atual.textContent.trim() : '';
   $('lado').classList.remove('aberto'); $('lado-toggle').setAttribute('aria-expanded', 'false');
   if (aba === 'novo') { carregarRbConfig(); if (manterCorrecao) manterCorrecao = false; else if (correcao) sairCorrecao(); }
   else if (correcao) sairCorrecao();

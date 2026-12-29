@@ -130,7 +130,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=17` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=18` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
@@ -270,7 +270,7 @@ As páginas públicas agora podem ser editadas pela Área do membro, sem mexer n
 
 | Aba do painel | Quem usa | O que edita |
 |---|---|---|
-| **Site: Início e Sobre** | Presidência e Marketing | Foto de capa e textos do Início, **notícias** (postar, editar, ocultar, excluir), artigos e galeria de fotos do Sobre nós |
+| **Site: páginas e contato** | Presidência e Marketing | Foto de capa e textos do Início, **notícias** (postar, editar, ocultar, excluir), artigos e galeria de fotos do Sobre nós |
 | **Site: Eventos** | Presidência e Eventos | Eventos da página Eventos, com foto. Os que já passaram vão sozinhos para "Eventos anteriores" |
 | **Site: Esportes** | Presidência e Esportes | **Modalidades** (dias, local, foto, inscrições abertas ou fechadas) e **campeonatos** (categoria, datas, foto, resultado) |
 | **Site: Parcerias** | Presidência e Comercial | Parceiros com logo ou foto, texto dos benefícios e link. **Ocultar** tira do site sem apagar |

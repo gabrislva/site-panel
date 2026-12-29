@@ -6,7 +6,7 @@
  * TUDO em uma planilha só:
  *   Config | Membros | Avisos | Contatos | Reembolsos | Categorias e projetos |
  *   Itens | Vendas | Compras | Caixa | Eventos | Presenças | Atividades | Inscrições | E-mails |
- *   Site · Textos | Site · Notícias | Site · Sobre | Site · Eventos | Site · Modalidades | Site · Campeonatos | Site · Parcerias
+ *   Site · Textos | Site · Notícias | Site · Sobre | Site · Eventos | Site · Números | Site · Seções livres | Site · História | Site · Equipe | Site · Modalidades | Site · Campeonatos | Site · Parcerias
  *
  * 1) Crie uma planilha nova, abra Extensões > Apps Script e cole este arquivo.
  * 2) Rode `configurar` (autorize). Pode rodar de novo sempre que atualizar o
@@ -180,7 +180,7 @@ function configurar() {
 
 /* ------------------------------------------------------------- roteador */
 
-function doGet() { return json_({ ok: true, servico: 'portal', versao: 'associados-1' }); }
+function doGet() { return json_({ ok: true, servico: 'portal', versao: 'vitrine-1' }); }
 
 function doPost(e) {
   LIDAS = {}; PLANILHA = null;
@@ -198,7 +198,7 @@ function doPost(e) {
       emailTeste: emailTeste_,
       inscrever: inscrever_, insListar: insListar_, insStatus: insStatus_, insExcluir: insExcluir_,
       evListar: evListar_, evSalvar: evSalvar_, evApagar: evApagar_, evPresencas: evPresencas_, evMarcar: evMarcar_,
-      publico: publico_, cmsPagina: cmsPagina_, cmsSalvar: cmsSalvar_, cmsExcluir: cmsExcluir_, cmsTextos: cmsTextos_
+      publico: publico_, cmsPagina: cmsPagina_, cmsSalvar: cmsSalvar_, cmsExcluir: cmsExcluir_, cmsOrdenar: cmsOrdenar_, cmsTextos: cmsTextos_
     };
     if (!acoes[b.action]) throw new Error('Ação desconhecida.');
     return json_(acoes[b.action](b));
@@ -1987,7 +1987,10 @@ const SITE_FOTO_MAX_KB = 2500;
 
 // Grupos do painel: quem edita cada página
 const SITE_PAGINAS = {
-  inicio:    { papeis: [PRES, MKT], textos: ['inicio.imagem', 'inicio.chamada', 'inicio.titulo', 'inicio.texto', 'inicio.botaoTexto', 'inicio.botaoLink', 'sobre.titulo', 'sobre.texto'], colecoes: ['noticias', 'sobre'] },
+  inicio:    { papeis: [PRES, MKT], textos: ['inicio.imagem', 'inicio.chamada', 'inicio.titulo', 'inicio.texto', 'inicio.botaoTexto', 'inicio.botaoLink', 'inicio.botao2Texto', 'inicio.botao2Link', 'inicio.fundo', 'inicio.fotoModo', 'inicio.grito',
+    'inicio.eventosTitulo', 'inicio.noticiasTitulo', 'inicio.conviteTitulo', 'inicio.conviteTexto', 'inicio.conviteBotaoTexto', 'inicio.conviteBotaoLink', 'inicio.ordem'], colecoes: ['noticias', 'numeros', 'blocos'] },
+  sobre:     { papeis: [PRES, MKT], textos: ['sobre.imagem', 'sobre.titulo', 'sobre.texto', 'sobre.fundo', 'sobre.marcosTitulo', 'sobre.equipeTitulo', 'sobre.galeriaTitulo', 'sobre.conviteTitulo', 'sobre.conviteTexto', 'sobre.conviteBotaoTexto', 'sobre.conviteBotaoLink', 'sobre.ordem'], colecoes: ['marcos', 'sobre', 'blocos', 'equipe'] },
+  contato:   { papeis: [PRES, MKT], textos: ['contato.titulo', 'contato.texto', 'contato.email', 'contato.instagram', 'contato.endereco'], colecoes: [] },
   eventos:   { papeis: [PRES, EVT], textos: ['eventos.titulo', 'eventos.texto'], colecoes: ['agenda'] },
   esportes:  { papeis: [PRES, ESP], textos: ['esportes.titulo', 'esportes.texto', 'modalidades.titulo', 'modalidades.texto', 'campeonatos.titulo', 'campeonatos.texto'], colecoes: ['modalidades', 'campeonatos'] },
   parcerias: { papeis: [PRES, COM], textos: ['parcerias.titulo', 'parcerias.texto'], colecoes: ['parcerias'] }
@@ -1996,6 +1999,12 @@ const SITE_TEXTOS = {
   'inicio.imagem': 'Início · foto de capa', 'inicio.chamada': 'Início · chamada (texto pequeno acima do título)',
   'inicio.titulo': 'Início · título', 'inicio.texto': 'Início · texto de abertura',
   'inicio.botaoTexto': 'Início · texto do botão', 'inicio.botaoLink': 'Início · link do botão',
+  'inicio.botao2Texto': 'Início · texto do segundo botão', 'inicio.botao2Link': 'Início · link do segundo botão', 'inicio.fundo': 'Início · cor do topo', 'inicio.fotoModo': 'Início · posição da foto',
+  'inicio.grito': 'Início · grito da torcida', 'inicio.eventosTitulo': 'Início · título dos eventos', 'inicio.noticiasTitulo': 'Início · título das notícias',
+  'inicio.conviteTitulo': 'Início · convite: título', 'inicio.conviteTexto': 'Início · convite: texto', 'inicio.conviteBotaoTexto': 'Início · convite: botão', 'inicio.conviteBotaoLink': 'Início · convite: link', 'inicio.ordem': 'Início · ordem das seções',
+  'sobre.imagem': 'Sobre nós · foto de capa', 'sobre.fundo': 'Sobre nós · cor do topo', 'sobre.marcosTitulo': 'Sobre nós · título da história', 'sobre.equipeTitulo': 'Sobre nós · título da equipe', 'sobre.galeriaTitulo': 'Sobre nós · título da galeria',
+  'sobre.conviteTitulo': 'Sobre nós · convite: título', 'sobre.conviteTexto': 'Sobre nós · convite: texto', 'sobre.conviteBotaoTexto': 'Sobre nós · convite: botão', 'sobre.conviteBotaoLink': 'Sobre nós · convite: link', 'sobre.ordem': 'Sobre nós · ordem das seções',
+  'contato.titulo': 'Contato · título', 'contato.texto': 'Contato · texto de abertura', 'contato.email': 'Contato · e-mail público', 'contato.instagram': 'Contato · Instagram', 'contato.endereco': 'Contato · endereço',
   'sobre.titulo': 'Sobre nós · título', 'sobre.texto': 'Sobre nós · texto de abertura',
   'eventos.titulo': 'Eventos · título', 'eventos.texto': 'Eventos · texto de abertura',
   'esportes.titulo': 'Esportes · título', 'esportes.texto': 'Esportes · texto de abertura',
@@ -2007,12 +2016,16 @@ const SITE_TEXTOS = {
 const SITE_COL = {
   noticias:   { aba: 'Site · Notícias', pref: 'NT', campos: [['data', 'Data', 'data'], ['titulo', 'Título', 'txt'], ['resumo', 'Resumo', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link', 'url']] },
   sobre:      { aba: 'Site · Sobre', pref: 'SB', campos: [['tipo', 'Tipo', 'txt'], ['ordem', 'Ordem', 'num'], ['titulo', 'Título', 'txt'], ['texto', 'Texto', 'area'], ['imagem', 'Foto', 'img'], ['legenda', 'Legenda', 'txt']] },
+  numeros:    { aba: 'Site · Números', pref: 'NM', campos: [['ordem', 'Ordem', 'num'], ['valor', 'Número', 'txt'], ['rotulo', 'O que é', 'txt']] },
+  blocos:     { aba: 'Site · Seções livres', pref: 'BL', campos: [['ordem', 'Ordem', 'num'], ['pagina', 'Página', 'txt'], ['estilo', 'Estilo', 'txt'], ['titulo', 'Título', 'txt'], ['texto', 'Texto', 'area'], ['imagem', 'Foto', 'img'], ['botaoTexto', 'Botão', 'txt'], ['link', 'Link', 'url']] },
+  marcos:     { aba: 'Site · História', pref: 'MR', campos: [['ano', 'Ano', 'txt'], ['titulo', 'Título', 'txt'], ['texto', 'Texto', 'area'], ['imagem', 'Foto', 'img']] },
+  equipe:     { aba: 'Site · Equipe', pref: 'EQ', campos: [['ordem', 'Ordem', 'num'], ['nome', 'Nome', 'txt'], ['cargo', 'Cargo', 'txt'], ['imagem', 'Foto', 'img'], ['link', 'Link', 'url']] },
   agenda:     { aba: 'Site · Eventos', pref: 'AG', campos: [['data', 'Data', 'data'], ['nome', 'Nome', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link', 'url']] },
   modalidades: { aba: 'Site · Modalidades', pref: 'MD', campos: [['ordem', 'Ordem', 'num'], ['nome', 'Nome', 'txt'], ['horario', 'Dias e horários', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['inscricoes', 'Inscrições', 'txt']] },
   campeonatos: { aba: 'Site · Campeonatos', pref: 'CP', campos: [['data', 'Começa em', 'data'], ['fim', 'Termina em', 'data'], ['nome', 'Campeonato', 'txt'], ['categoria', 'Categoria', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Detalhes', 'area'], ['resultado', 'Resultado', 'txt'], ['imagem', 'Foto', 'img'], ['link', 'Link', 'url']] },
   parcerias:  { aba: 'Site · Parcerias', pref: 'PC', campos: [['ordem', 'Ordem', 'num'], ['nome', 'Nome', 'txt'], ['beneficios', 'Benefícios', 'area'], ['imagem', 'Logo ou foto', 'img'], ['link', 'Link', 'url']] }
 };
-const SITE_OBRIG = { noticias: 'titulo', sobre: 'tipo', agenda: 'nome', modalidades: 'nome', campeonatos: 'nome', parcerias: 'nome' };
+const SITE_OBRIG = { noticias: 'titulo', sobre: 'tipo', numeros: 'valor', blocos: 'titulo', marcos: 'ano', equipe: 'nome', agenda: 'nome', modalidades: 'nome', campeonatos: 'nome', parcerias: 'nome' };
 const siteCols_ = c => ['ID'].concat(SITE_COL[c].campos.map(x => x[1]), ['Visível', 'Atualizado por', 'Atualizado em']);
 const paginaDaColecao_ = c => Object.keys(SITE_PAGINAS).find(p => SITE_PAGINAS[p].colecoes.indexOf(c) >= 0);
 
@@ -2024,9 +2037,7 @@ function configurarSite_(ss, cab, lista) {
   Object.keys(SITE_TEXTOS).forEach(k => { if (ja.indexOf(k) < 0) tx.appendRow([k, '', SITE_TEXTOS[k]]); });
   tx.getRange('E1').setValue('Valor vazio = o site usa o texto do conteudo.js. Edite pelo painel (Área do membro).').setFontColor('#666');
   Object.keys(SITE_COL).forEach(c => {
-    let a = ss.getSheetByName(SITE_COL[c].aba);
-    if (!a) a = ss.insertSheet(SITE_COL[c].aba);
-    const cols = siteCols_(c);
+    const a = siteAba_(c), cols = siteCols_(c);
     cab(a, cols); a.setFrozenRows(1);
     SITE_COL[c].campos.forEach((f, i) => { if (f[2] === 'data') a.getRange(2, i + 2, 999, 1).setNumberFormat('@'); });
     lista(a.getRange(2, cols.indexOf('Visível') + 1, 999, 1), ['Sim', 'Não']);
@@ -2035,14 +2046,19 @@ function configurarSite_(ss, cab, lista) {
   if (!props.getProperty('PASTA_SITE_ID')) props.setProperty('PASTA_SITE_ID', DriveApp.createFolder('Portal — Fotos do site').getId());
 }
 
+/** Aba de uma lista do site. Cria se ainda não existir, para o painel funcionar antes de rodar configurar. */
 function siteAba_(c) {
   if (!SITE_COL[c]) throw new Error('Lista desconhecida.');
-  const a = aba_(SITE_COL[c].aba);
-  if (!a) throw new Error('Faltam as abas do site: rode a função configurar no Apps Script.');
+  const ss = ss_(); let a = ss.getSheetByName(SITE_COL[c].aba);
+  if (!a) {
+    const cols = siteCols_(c);
+    a = ss.insertSheet(SITE_COL[c].aba);
+    a.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold').setBackground('#ffe3e6'); a.setFrozenRows(1);
+  }
   return a;
 }
 function siteItens_(c) {
-  const a = siteAba_(c), cols = siteCols_(c);
+  const a = ss_().getSheetByName(SITE_COL[c].aba), cols = siteCols_(c); if (!a) return [];
   return a.getDataRange().getValues().slice(1).map((r, i) => ({ r, linha: i + 2 })).filter(x => x.r[0]).map(x => {
     const o = { id: String(x.r[0]), linha: x.linha, visivel: String(x.r[cols.indexOf('Visível')] || 'Sim').trim().toLowerCase() !== 'não' };
     SITE_COL[c].campos.forEach(([k, , tipo], i) => {
@@ -2054,6 +2070,7 @@ function siteItens_(c) {
 }
 function siteOrdenar_(c, itens) {
   if (['noticias', 'campeonatos'].indexOf(c) >= 0) return itens.sort((a, b) => String(b.data).localeCompare(String(a.data)));
+  if (c === 'marcos') return itens.sort((a, b) => String(a.ano).localeCompare(String(b.ano), undefined, { numeric: true }) || String(a.id).localeCompare(String(b.id)));
   if (c === 'agenda') return itens.sort((a, b) => String(a.data).localeCompare(String(b.data)));
   return itens.sort((a, b) => (a.ordem || 999) - (b.ordem || 999) || String(a.id).localeCompare(String(b.id)));
 }
@@ -2151,11 +2168,26 @@ function cmsSalvar_(b) {
         .filter(x => x.indexOf(pref) === 0).map(x => Number(x.slice(pref.length)) || 0).reduce((m, v) => Math.max(m, v), 0) : 0;
       novo.id = pref + String(n + 1).padStart(3, '0');
     }
-    const linha = [novo.id].concat(cfg.campos.map(([k, , tipo]) => tipo === 'num' ? (novo[k] || '') : (novo[k] == null ? '' : novo[k])), [novo.visivel ? 'Sim' : 'Não', p.nome, agora_()]);
+    const linha = [novo.id].concat(cfg.campos.map(([k, , tipo]) => tipo === 'num' ? (novo[k] || '') : k === 'valor' || k === 'ano' ? "'" + String(novo[k] || '').replace(/^'/, '') : (novo[k] == null ? '' : novo[k])), [novo.visivel ? 'Sim' : 'Não', p.nome, agora_()]);
     if (atual) a.getRange(atual.linha, 1, 1, cols.length).setValues([linha]);
     else a.appendRow(linha);
     siteMarcarAtivo_(c); siteLimparCache_();
     return { ok: true, id: novo.id };
+  } finally { lock.releaseLock(); }
+}
+
+/** Nova ordem dos itens de uma lista: ids na sequência desejada. */
+function cmsOrdenar_(b) {
+  const c = b.colecao, cfg = SITE_COL[c]; if (!cfg) throw new Error('Lista desconhecida.');
+  sessao_(b.token, SITE_PAGINAS[paginaDaColecao_(c)].papeis);
+  const col = cfg.campos.findIndex(f => f[0] === 'ordem') + 2;
+  if (col < 2) throw new Error('Esta lista é ordenada pela data.');
+  const lock = travar_();
+  try {
+    const a = siteAba_(c), pos = {}; (Array.isArray(b.ids) ? b.ids : []).forEach((id, i) => { pos[String(id)] = i + 1; });
+    siteItens_(c).forEach(x => { if (pos[x.id] && pos[x.id] !== x.ordem) a.getRange(x.linha, col).setValue(pos[x.id]); });
+    siteMarcarAtivo_(c); siteLimparCache_();
+    return { ok: true };
   } finally { lock.releaseLock(); }
 }
 

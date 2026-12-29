@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    • Troque os textos entre aspas. Mantenha as vírgulas no fim das linhas.
    • Fotos: suba os arquivos na pasta fotos/ e escreva o caminho, ex.: 'fotos/time.jpg'.
-     Deixe '' (vazio) para mostrar um espaço reservado "Sua foto aqui".
+     Deixe '' (vazio) quando não houver foto.
    • Para adicionar uma notícia, evento etc., copie um bloco { ... },
      cole logo abaixo (separado por vírgula) e troque o texto.
    • Listas vazias [] mostram o aviso "Em breve" automaticamente.
@@ -11,66 +11,52 @@
 
 window.CONTEUDO = {
 
-  /* ---------------- INÍCIO ---------------- */
+  /* ---------------- INÍCIO ----------------
+     Texto padrão. O Marketing muda tudo isto pelo painel (Site: Início). */
   inicio: {
-    chamada: 'Bem-vindo à nossa casa',
+    chamada: '',
     titulo: 'Mais que uma atlética, uma família.',
-    texto: 'Exemplo de texto de abertura. Conte em duas frases quem vocês são, o que fazem e por que vale a pena participar. Troque este texto em conteudo.js.',
-    botao: { texto: 'Conheça a gente', link: 'sobre.html' },
-    imagem: '',   // foto grande do topo, ex.: 'fotos/capa.jpg'
-
-    // Novidades e notícias (a mais recente primeiro)
-    noticias: [
-      {
-        data: '2026-11-10',
-        titulo: 'Exemplo: novo site no ar!',
-        resumo: 'Exemplo de notícia. Escreva um resumo curto, de duas ou três linhas, sobre a novidade.',
-        imagem: '',
-        link: ''        // opcional: link para saber mais (Instagram, formulário etc.)
-      },
-      {
-        data: '2026-11-01',
-        titulo: 'Exemplo: inscrições abertas',
-        resumo: 'Outra notícia de exemplo. Para adicionar mais, copie este bloco inteiro e cole embaixo.',
-        imagem: '',
-        link: ''
-      }
-    ]
+    texto: 'A ATECO é a Associação Atlética de Economia da UFSC, um espaço onde esporte, integração e espírito universitário se encontram.',
+    botao: { texto: 'Conheça a ATECO', link: 'sobre.html' },
+    botao2Texto: 'Fale com a gente', botao2Link: 'contato.html',
+    fundo: 'Vermelho',          // Vermelho, Vinho ou Preto
+    fotoModo: 'Ao lado',        // Ao lado ou Fundo inteiro
+    imagem: '',
+    grito: '#CoiceNeles',
+    eventosTitulo: '',          // vazio: "Próximo evento" ou "Nossos eventos", conforme a agenda
+    noticiasTitulo: 'Novidades',
+    conviteTitulo: 'Vem jogar com a gente',
+    conviteTexto: 'Escolha uma modalidade e faça sua inscrição. Dá para participar de mais de uma.',
+    conviteBotaoTexto: 'Ver modalidades', conviteBotaoLink: 'modalidades.html',
+    ordem: 'grito,apresentacao,numeros,eventos,noticias,blocos,convite',
+    numeros: [], noticias: [], blocos: []
   },
 
   /* ---------------- SOBRE NÓS ---------------- */
   sobre: {
     titulo: 'Sobre nós',
-    texto: 'Exemplo: um parágrafo curto apresentando a instituição. Os artigos abaixo contam a história com mais detalhes.',
-
-    // Artigos: cada um com título, parágrafos, foto e legenda
+    texto: 'Unindo pessoas, construindo histórias e escrevendo legados.',
+    imagem: '',
+    fundo: 'Vermelho',
+    marcosTitulo: 'Nossa história',
+    equipeTitulo: 'Quem faz a ATECO',
+    galeriaTitulo: 'Nossos momentos',
+    conviteTitulo: 'Faça parte da próxima página',
+    conviteTexto: 'Treine com a gente, venha aos eventos ou mande uma mensagem.',
+    conviteBotaoTexto: 'Fale com a gente', conviteBotaoLink: 'contato.html',
+    ordem: 'artigos,marcos,blocos,equipe,galeria,convite',
+    // Texto usado enquanto nenhum artigo for cadastrado pelo painel
     artigos: [
       {
-        titulo: 'Exemplo: nossa história',
+        titulo: 'Esporte, integração e espírito universitário',
         paragrafos: [
-          'Primeiro parágrafo de exemplo. Conte como tudo começou.',
-          'Segundo parágrafo de exemplo. Para mais parágrafos, adicione mais linhas entre aspas, separadas por vírgula.'
+          'A ATECO é a Associação Atlética de Economia da UFSC. Trabalhamos para tornar a experiência na universidade ainda mais especial.',
+          'Promovemos competições esportivas, eventos, festas e ações que aproximam estudantes e fortalecem a nossa comunidade.'
         ],
-        imagem: '',
-        legenda: 'Exemplo de legenda da foto'
-      },
-      {
-        titulo: 'Exemplo: missão e valores',
-        paragrafos: [
-          'Parágrafo de exemplo sobre o que move a instituição.'
-        ],
-        imagem: '',
-        legenda: ''
+        imagem: '', legenda: ''
       }
     ],
-
-    // Galeria de fotos
-    galeria: [
-      { imagem: '', legenda: 'Exemplo: evento de integração' },
-      { imagem: '', legenda: 'Exemplo: time reunido' },
-      { imagem: '', legenda: 'Exemplo: bastidores' },
-      { imagem: '', legenda: 'Exemplo: confraternização' }
-    ]
+    galeria: [], marcos: [], equipe: [], blocos: []
   },
 
   /* ---------------- ESPORTES ---------------- */

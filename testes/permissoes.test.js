@@ -13,20 +13,20 @@ const REGRAS = {
   eu: TODOS, rbConfig: TODOS, rbCriar: TODOS, rbMeus: TODOS, rbReenviar: TODOS, dash: TODOS, itListar: TODOS, vdListar: TODOS, vdRegistrar: TODOS, vdAnexar: TODOS, vdComprovante: TODOS, trocarSenha: TODOS, contaFoto: TODOS,
   atvListar: TODOS, atvSalvar: TODOS, atvStatus: TODOS, atvExcluir: TODOS // o que cada um pode em cada atividade está em atividades.test.js
 };
-const CMS = { inicio: ['noticias', ['Diretoria de Marketing', 'Presidência']], eventos: ['agenda', ['Diretoria de Eventos', 'Presidência']], esportes: ['modalidades', ['Diretoria de Esportes', 'Presidência']], parcerias: ['parcerias', ['Diretoria de Comercial', 'Presidência']] };
+const CMS = { inicio: ['noticias', ['Diretoria de Marketing', 'Presidência']], sobre: ['equipe', ['Diretoria de Marketing', 'Presidência']], eventos: ['agenda', ['Diretoria de Eventos', 'Presidência']], esportes: ['modalidades', ['Diretoria de Esportes', 'Presidência']], parcerias: ['parcerias', ['Diretoria de Comercial', 'Presidência']] };
 const PUBLICAS = ['contato', 'login', 'sair', 'esqueci', 'redefinir', 'publico', 'inscrever'];
 const negado = r => !r.ok && /não tem acesso/.test(r.erro);
 
 test('toda ação do servidor tem uma regra testada aqui', () => {
   const fonte = require('node:fs').readFileSync(require('node:path').join(__dirname, '../apps-script/Code.gs'), 'utf8');
   const acoes = [...fonte.match(/const acoes = \{([\s\S]*?)\};/)[1].matchAll(/(\w+): \w+_/g)].map(m => m[1]);
-  assert.deepEqual(acoes.sort(), [...Object.keys(REGRAS), ...PUBLICAS, 'cmsPagina', 'cmsSalvar', 'cmsExcluir', 'cmsTextos'].sort());
+  assert.deepEqual(acoes.sort(), [...Object.keys(REGRAS), ...PUBLICAS, 'cmsPagina', 'cmsSalvar', 'cmsExcluir', 'cmsOrdenar', 'cmsTextos'].sort());
 });
 test('sem login, só as ações públicas funcionam', () => {
   const p = criarPortal();
   for (const a of Object.keys(REGRAS)) assert.equal(p.chamar(a, { token: 'inventado' }).sessao, 'expirada', a);
   for (const a of ['cmsPagina', 'cmsTextos']) assert.equal(p.chamar(a, { pagina: 'inicio' }).sessao, 'expirada', a);
-  for (const a of ['cmsSalvar', 'cmsExcluir']) assert.equal(p.chamar(a, { colecao: 'noticias' }).sessao, 'expirada', a);
+  for (const a of ['cmsSalvar', 'cmsExcluir', 'cmsOrdenar']) assert.equal(p.chamar(a, { colecao: 'noticias' }).sessao, 'expirada', a);
 });
 test('cada cargo só acessa o que é dele', () => {
   const p = criarPortal();
@@ -34,7 +34,7 @@ test('cada cargo só acessa o que é dele', () => {
     const token = p.entrar(papel);
     for (const [a, quem] of Object.entries(REGRAS)) assert.equal(negado(p.chamar(a, { token })), !quem.includes(papel), papel + ' → ' + a);
     for (const [pagina, [colecao, quem]] of Object.entries(CMS)) {
-      for (const [a, d] of [['cmsPagina', { pagina }], ['cmsTextos', { pagina }], ['cmsSalvar', { colecao }], ['cmsExcluir', { colecao }]]) assert.equal(negado(p.chamar(a, { token, ...d })), !quem.includes(papel), papel + ' → ' + a + ' ' + pagina);
+      for (const [a, d] of [['cmsPagina', { pagina }], ['cmsTextos', { pagina }], ['cmsSalvar', { colecao }], ['cmsExcluir', { colecao }], ['cmsOrdenar', { colecao }]]) assert.equal(negado(p.chamar(a, { token, ...d })), !quem.includes(papel), papel + ' → ' + a + ' ' + pagina);
     }
   }
 });
