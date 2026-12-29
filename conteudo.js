@@ -74,11 +74,20 @@ window.CONTEUDO = {
   },
 
   /* ---------------- ESPORTES ---------------- */
+  /* Modalidades e campeonatos são cadastrados pelo painel (Site: Esportes) */
   esportes: {
     titulo: 'Esportes',
-    texto: 'Em breve você vai encontrar aqui as modalidades, treinos e como participar.',
-    // Exemplo de item: { nome: 'Futsal', descricao: 'Treinos às terças, 19h', imagem: '', link: '' }
-    modalidades: []
+    texto: 'Treine, represente a ATECO e acompanhe nossos campeonatos.'
+  },
+  modalidades: {
+    titulo: 'Escolha sua modalidade',
+    texto: 'Marque uma ou mais modalidades e preencha seus dados. A Diretoria de Esportes entra em contato.',
+    lista: []
+  },
+  campeonatos: {
+    titulo: 'Campeonatos',
+    texto: 'O que vem pela frente e o que a gente já jogou.',
+    lista: []
   },
 
   /* ---------------- EVENTOS ---------------- */
@@ -109,7 +118,7 @@ window.CONTEUDO = {
      Página privacidade.html. Se o sistema passar a guardar outro dado ou
      usar outro serviço, atualize o texto e a data. */
   legal: {
-    atualizado: '2026-12-28',
+    atualizado: '2026-12-29',
 
     privacidade: {
       titulo: 'Política de privacidade',
@@ -117,20 +126,21 @@ window.CONTEUDO = {
       secoes: [
         { titulo: 'Quais dados usamos e para quê', lista: [
           'De quem fala com a gente pelo site: nome, e-mail e mensagem, para responder.',
+          'De quem se inscreve em modalidades esportivas: nome, celular, e-mail, matrícula e modalidades escolhidas, para organizar os times e entrar em contato.',
           'De quem faz parte da equipe: dados de identificação, contato e acesso, foto (opcional), dados de pagamento e comprovantes, quando necessários, e registros da participação, para organizar as atividades, fazer pagamentos e prestar contas.'
         ] },
         { titulo: 'Por que podemos usar esses dados', texto: [
           'Usamos os dados para atender aos pedidos de quem nos procura, manter a relação com quem faz parte da equipe, fazer pagamentos, cumprir obrigações legais e atender ao interesse legítimo de organizar as atividades e prestar contas. A foto é opcional e pode ser removida quando a pessoa quiser.'
         ] },
         { titulo: 'Quem pode ver', texto: [
-          'O acesso é limitado conforme a função de cada pessoa na atlética. Dados de pagamento ficam restritos à própria pessoa e a quem cuida das finanças e da administração. Nome, foto e resultados de participação podem ser vistos pela equipe. A foto de perfil também pode ser aberta por quem tiver o endereço dela.',
+          'O acesso é limitado conforme a função de cada pessoa na atlética. As inscrições esportivas são vistas por quem cuida dos esportes e da administração. Dados de pagamento ficam restritos à própria pessoa e a quem cuida das finanças e da administração. Nome, foto e resultados de participação podem ser vistos pela equipe. A foto de perfil também pode ser aberta por quem tiver o endereço dela.',
           'Usamos fornecedores de tecnologia para hospedar o site, guardar informações e enviar e-mails. Eles podem receber dados técnicos, como o endereço IP, e guardar informações em servidores fora do Brasil. Não vendemos dados pessoais.'
         ] },
         { titulo: 'O que fica no seu navegador', texto: [
           'Guardamos no navegador uma cópia do conteúdo público, para o site abrir mais rápido, e, para quem faz parte da equipe, a informação que mantém o acesso aberto. Não usamos cookies de publicidade.'
         ] },
         { titulo: 'Por quanto tempo guardamos', texto: [
-          'Guardamos os dados enquanto forem necessários para as finalidades acima. Quando uma pessoa deixa a equipe, o cadastro pode ser excluído. Registros financeiros podem ser mantidos pelo tempo necessário para prestar contas e cumprir obrigações legais.'
+          'Guardamos os dados enquanto forem necessários para as finalidades acima. Quando uma pessoa deixa a equipe ou uma modalidade, o cadastro pode ser excluído. Registros financeiros podem ser mantidos pelo tempo necessário para prestar contas e cumprir obrigações legais.'
         ] },
         { titulo: 'Seus direitos', texto: ['Você pode pedir, a qualquer momento e sem custo:'], lista: [
           'a confirmação de que usamos seus dados e uma cópia deles;',

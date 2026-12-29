@@ -9,8 +9,9 @@ const CMS_PAG = {
     colecoes: ['noticias', 'sobre'] },
   eventos: { papeis: [PRES, diretoria('Eventos')], nome: 'Página de eventos', ver: [['Ver página', 'eventos.html']],
     textos: [['eventos.titulo', 'Título'], ['eventos.texto', 'Texto de abertura', 'area']], colecoes: ['agenda'] },
-  esportes: { papeis: [PRES, diretoria('Esportes')], nome: 'Página de esportes', ver: [['Ver página', 'esportes.html']],
-    textos: [['esportes.titulo', 'Título'], ['esportes.texto', 'Texto de abertura', 'area']], colecoes: ['treinos', 'resultados'] },
+  esportes: { papeis: [PRES, diretoria('Esportes')], nome: 'Páginas de esportes', ver: [['Ver Esportes', 'esportes.html'], ['Ver Modalidades', 'modalidades.html'], ['Ver Campeonatos', 'campeonatos.html']],
+    textos: [['esportes.titulo', 'Título de Esportes'], ['esportes.texto', 'Texto de Esportes', 'area'], ['modalidades.titulo', 'Título de Modalidades'], ['modalidades.texto', 'Texto de Modalidades', 'area'],
+      ['campeonatos.titulo', 'Título de Campeonatos'], ['campeonatos.texto', 'Texto de Campeonatos', 'area']], colecoes: ['modalidades', 'campeonatos'] },
   parcerias: { papeis: [PRES, diretoria('Comercial')], nome: 'Página de parcerias', ver: [['Ver página', 'parcerias.html']],
     textos: [['parcerias.titulo', 'Título'], ['parcerias.texto', 'Texto de abertura', 'area']], colecoes: ['parcerias'] }
 };
@@ -22,10 +23,10 @@ const CMS_COL = {
     linha: i => [i.tipo === 'Foto' ? (i.legenda || 'Foto da galeria') : i.titulo, (i.tipo === 'Foto' ? 'Galeria' : 'Artigo') + (i.ordem ? ' · ordem ' + i.ordem : '')] },
   agenda: { nome: 'Eventos', um: 'evento', campos: [['nome', 'Nome do evento', 'txt', 1], ['data', 'Data', 'data', 1], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link de inscrição ou ingressos (opcional)', 'url']],
     linha: i => [i.nome, API.dataBR(i.data) + (i.local ? ' · ' + i.local : '')] },
-  treinos: { nome: 'Treinos', um: 'treino', campos: [['modalidade', 'Modalidade', 'txt', 1], ['horario', 'Dias e horários (ex.: terças e quintas, 19h)', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link (ex.: grupo do time, opcional)', 'url'], ['ordem', 'Ordem (1 aparece primeiro)', 'num']],
-    linha: i => [i.modalidade, [i.horario, i.local].filter(Boolean).join(' · ')] },
-  resultados: { nome: 'Resultados de campeonatos', um: 'resultado', campos: [['campeonato', 'Campeonato', 'txt', 1], ['data', 'Data', 'data'], ['modalidade', 'Modalidade', 'txt'], ['resultado', 'Resultado (ex.: Campeão, 2º lugar)', 'txt'], ['descricao', 'Detalhes (placar, destaques)', 'area'], ['imagem', 'Foto', 'img']],
-    linha: i => [i.campeonato, [API.dataBR(i.data), i.modalidade, i.resultado].filter(Boolean).join(' · ')] },
+  modalidades: { nome: 'Modalidades', um: 'modalidade', campos: [['nome', 'Nome da modalidade', 'txt', 1], ['horario', 'Dias e horários (ex.: terças e quintas, 19h)', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['inscricoes', 'Inscrições pelo site', 'sel', 1, ['Abertas', 'Fechadas']], ['ordem', 'Ordem (1 aparece primeiro)', 'num']],
+    linha: i => [i.nome, ['Inscrições ' + (i.inscricoes === 'Fechadas' ? 'fechadas' : 'abertas'), i.horario, i.local].filter(Boolean).join(' · ')] },
+  campeonatos: { nome: 'Campeonatos', um: 'campeonato', campos: [['nome', 'Campeonato', 'txt', 1], ['categoria', 'Categoria (ex.: Futsal masculino)', 'txt'], ['local', 'Local', 'txt'], ['data', 'Começa em', 'data', 1], ['fim', 'Termina em (opcional)', 'data'], ['descricao', 'Detalhes (adversários, placar, destaques)', 'area'], ['resultado', 'Resultado, depois de jogado (ex.: Campeão, 2º lugar)', 'txt'], ['imagem', 'Foto', 'img'], ['link', 'Link (opcional)', 'url']],
+    linha: i => [i.nome, [API.dataBR(i.data), i.categoria, i.resultado || ((i.fim || i.data) < hojeLocal() ? 'sem resultado' : 'a jogar')].filter(Boolean).join(' · ')] },
   parcerias: { nome: 'Parcerias', um: 'parceria', campos: [['nome', 'Nome do parceiro', 'txt', 1], ['beneficios', 'Benefícios para os membros', 'area'], ['imagem', 'Logo ou foto', 'img'], ['link', 'Site ou Instagram (opcional)', 'url'], ['ordem', 'Ordem (1 aparece primeiro)', 'num']],
     linha: i => [i.nome, i.beneficios] }
 };
@@ -175,7 +176,7 @@ function abrirCms(pg, c, item) {
     else if (tipo === 'area') { inp = el('textarea'); inp.style.minHeight = '100px'; }
     else { inp = el('input'); inp.type = tipo === 'data' ? 'date' : tipo === 'num' ? 'number' : 'text'; if (tipo === 'url') inp.placeholder = 'https://'; }
     inp.id = id;
-    inp.value = item ? (item[k] == null || (tipo === 'num' && !item[k]) ? '' : item[k]) : (tipo === 'data' ? hojeLocal() : '');
+    inp.value = item ? (item[k] == null || (tipo === 'num' && !item[k]) ? '' : item[k]) : (k === 'data' ? hojeLocal() : '');
     if (tipo === 'sel' && !inp.value) inp.value = ops[0];
     cp.append(lab, inp); box.appendChild(cp); ent[k] = { inp, obr, rot };
   });

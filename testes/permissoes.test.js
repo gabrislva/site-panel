@@ -8,12 +8,13 @@ const REGRAS = {
   rbListar: FIN, rbAtualizar: FIN, itSalvar: FIN, vdCancelar: FIN, cpRegistrar: FIN, cpListar: FIN, cpAtualizar: FIN,
   cxListar: FIN, cxSalvar: FIN, cxCancelar: FIN, cxInicio: FIN,
   emailTeste: ['Presidência'],
+  insListar: ['Diretoria de Esportes', 'Presidência'], insStatus: ['Diretoria de Esportes', 'Presidência'], insExcluir: ['Diretoria de Esportes', 'Presidência'],
   mbListar: GP, mbSalvar: GP, mbRemover: GP, evListar: GP, evSalvar: GP, evApagar: GP, evPresencas: GP, evMarcar: GP,
   eu: TODOS, rbConfig: TODOS, rbCriar: TODOS, rbMeus: TODOS, rbReenviar: TODOS, dash: TODOS, itListar: TODOS, vdListar: TODOS, vdRegistrar: TODOS, trocarSenha: TODOS, contaFoto: TODOS,
   atvListar: TODOS, atvSalvar: TODOS, atvStatus: TODOS, atvExcluir: TODOS // o que cada um pode em cada atividade está em atividades.test.js
 };
-const CMS = { inicio: ['noticias', ['Diretoria de Marketing', 'Presidência']], eventos: ['agenda', ['Diretoria de Eventos', 'Presidência']], esportes: ['treinos', ['Diretoria de Esportes', 'Presidência']], parcerias: ['parcerias', ['Diretoria de Comercial', 'Presidência']] };
-const PUBLICAS = ['contato', 'login', 'sair', 'esqueci', 'redefinir', 'publico'];
+const CMS = { inicio: ['noticias', ['Diretoria de Marketing', 'Presidência']], eventos: ['agenda', ['Diretoria de Eventos', 'Presidência']], esportes: ['modalidades', ['Diretoria de Esportes', 'Presidência']], parcerias: ['parcerias', ['Diretoria de Comercial', 'Presidência']] };
+const PUBLICAS = ['contato', 'login', 'sair', 'esqueci', 'redefinir', 'publico', 'inscrever'];
 const negado = r => !r.ok && /não tem acesso/.test(r.erro);
 
 test('toda ação do servidor tem uma regra testada aqui', () => {

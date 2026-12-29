@@ -5,8 +5,8 @@
  * ------------------------------------------------------
  * TUDO em uma planilha só:
  *   Config | Membros | Avisos | Contatos | Reembolsos | Categorias e projetos |
- *   Itens | Vendas | Compras | Caixa | Eventos | Presenças | Atividades | E-mails |
- *   Site · Textos | Site · Notícias | Site · Sobre | Site · Eventos | Site · Treinos | Site · Resultados | Site · Parcerias
+ *   Itens | Vendas | Compras | Caixa | Eventos | Presenças | Atividades | Inscrições | E-mails |
+ *   Site · Textos | Site · Notícias | Site · Sobre | Site · Eventos | Site · Modalidades | Site · Campeonatos | Site · Parcerias
  *
  * 1) Crie uma planilha nova, abra Extensões > Apps Script e cole este arquivo.
  * 2) Rode `configurar` (autorize). Pode rodar de novo sempre que atualizar o
@@ -47,7 +47,7 @@ const P = { nome: 'Nome da instituição', emailContato: 'E-mail que recebe o fo
   caixaSaldo: 'Saldo inicial do caixa (R$)', caixaData: 'Data do saldo inicial do caixa' };
 const PARAMETROS = [
   [P.nome, 'Nome da Instituição', 'Aparece nos e-mails enviados pelo sistema'],
-  [P.emailContato, '', 'As mensagens do formulário "Contato" do site chegam neste e-mail'],
+  [P.emailContato, '', 'As mensagens do formulário "Contato" chegam aqui. Para mais de um, separe por vírgula. Vazio = vão para a Presidência'],
   [P.link, 'https://gabrislva.github.io/site-panel/membros.html', 'Vai no e-mail de boas-vindas e no de "Esqueci minha senha". Precisa ser o endereço real da página'],
   [P.meta, 0, 'Meta de vendas da equipe no mês. Se for maior que 0, aparece uma barra de progresso no ranking'],
   [P.caixaSaldo, 0, 'Dinheiro que existia no começo do dia abaixo. Dá para mudar no painel, em Fluxo de caixa'],
@@ -165,6 +165,7 @@ function configurar() {
   configurarEventos_(ss, cab);
   configurarAtividades_(ss, cab, lista);
   configurarSite_(ss, cab, lista);
+  insAba_();
 
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('PASTA_COMPROVANTES_ID')) {
@@ -179,7 +180,7 @@ function configurar() {
 
 /* ------------------------------------------------------------- roteador */
 
-function doGet() { return json_({ ok: true, servico: 'portal', versao: 'senhas-1' }); }
+function doGet() { return json_({ ok: true, servico: 'portal', versao: 'esportes-1' }); }
 
 function doPost(e) {
   LIDAS = {}; PLANILHA = null;
@@ -195,6 +196,7 @@ function doPost(e) {
       cxListar: cxListar_, cxSalvar: cxSalvar_, cxCancelar: cxCancelar_, cxInicio: cxInicio_,
       atvListar: atvListar_, atvSalvar: atvSalvar_, atvStatus: atvStatus_, atvExcluir: atvExcluir_,
       emailTeste: emailTeste_,
+      inscrever: inscrever_, insListar: insListar_, insStatus: insStatus_, insExcluir: insExcluir_,
       evListar: evListar_, evSalvar: evSalvar_, evApagar: evApagar_, evPresencas: evPresencas_, evMarcar: evMarcar_,
       publico: publico_, cmsPagina: cmsPagina_, cmsSalvar: cmsSalvar_, cmsExcluir: cmsExcluir_, cmsTextos: cmsTextos_
     };
@@ -391,21 +393,23 @@ function testarEmail() {
   const eu = Session.getEffectiveUser().getEmail(), r = enviarExemplos_(eu, 'Teste');
   Logger.log('Conta que envia: ' + eu);
   Logger.log('Link da Área do membro: ' + (lerConfig_().link || 'VAZIO: preencha na aba Config'));
-  Logger.log(r.erro ? 'NÃO ENVIADO: ' + r.erro : 'Enviados ' + r.enviados + ' exemplos para ' + eu + '. Restam ' + cotaEmail_().n + ' envios hoje. Confira também o spam.');
+  Logger.log('Formulário de contato chega em: ' + destinoContato_(lerConfig_()).join(', '));
+  Logger.log(r.erro ? 'NÃO ENVIADO: ' + r.erro : 'Enviados ' + r.enviados + ' exemplos. Restam ' + cotaEmail_().n + ' envios hoje. Confira também o spam.');
 }
 function enviarExemplos_(email, nome) {
   const cfg = lerConfig_(), base = { email, nome };
+  const contato = destinoContato_(cfg).map(para => ({ para, assunto: 'Nova mensagem pelo site', titulo: 'Nova mensagem pelo site', textos: ['Este é um teste. As mensagens do formulário de contato chegam neste endereço.'] }));
   return enviarEmails_([
     modeloCadastro_(Object.assign({ novo: true, senha: '(exemplo)', papel: 'Membro', area: 'Marketing' }, base), cfg),
     modeloSenha_(Object.assign({ token: 'exemplo' }, base), cfg),
     modeloAtividade_(Object.assign({ area: '', autor: cfg.nome, atividade: 'Exemplo de atividade', prazo: hoje_(), descricao: 'Este é um teste do sistema.' }, base))
-  ].map(m => Object.assign(m, { tipo: 'Teste', assunto: '[Teste] ' + m.assunto })));
+  ].concat(contato).map(m => Object.assign(m, { tipo: 'Teste', assunto: '[Teste] ' + m.assunto })));
 }
 /** Botão "Testar e-mails" do painel (Presidência). */
 function emailTeste_(b) {
   const p = sessao_(b.token, [PRES]), r = enviarExemplos_(p.email, p.nome);
   if (r.erro) throw new Error(r.erro);
-  return { ok: true, para: p.email, enviados: r.enviados, restam: cotaEmail_().n };
+  return { ok: true, para: p.email, enviados: r.enviados, contato: destinoContato_(lerConfig_()).join(', '), restam: cotaEmail_().n };
 }
 function perfil_(r) { return { nome: String(r[M.nome] || ''), email: String(r[M.email]).trim().toLowerCase(), papel: papel_(r), area: area_(r), foto: String(r[M.foto] || '') }; }
 
@@ -447,6 +451,12 @@ function sessao_(token, papeisPermitidos) {
 
 /* ------------------------------------------------------------- contato (público) */
 
+/** Quem recebe o formulário de contato: os e-mails da aba Config ou, sem nenhum válido, a Presidência. */
+function destinoContato_(cfg) {
+  const lista = cfg.emailContato.split(/[,;\s]+/).filter(emailOk_);
+  return lista.length ? lista : emailsPorPapel_([PRES]);
+}
+
 function contato_(b) {
   if (b.site) return { ok: true }; // campo-isca contra robôs
   const nome = txt_(b.nome, 120), email = txt_(b.email, 200), assunto = txt_(b.assunto, 160), msg = txt_(b.mensagem, 4000);
@@ -459,11 +469,9 @@ function contato_(b) {
 
   aba_(ABAS.contatos).appendRow([new Date(), nome, email, assunto, msg]);
   const cfg = lerConfig_();
-  if (cfg.emailContato) {
-    // Se falhar, a mensagem continua registrada na aba Contatos
-    enviarEmails_([{ tipo: 'Contato', para: cfg.emailContato, responderPara: email, assunto: '[Site] ' + (assunto || 'Nova mensagem de contato') + ' — ' + nome, titulo: 'Nova mensagem pelo site',
-      textos: [msg], dados: [['Nome', nome], ['E-mail', email], ['Assunto', assunto || '—']], rodape: 'Responda este e-mail para falar direto com a pessoa.' }]);
-  }
+  // Se falhar, a mensagem continua registrada na aba Contatos, e o motivo aparece na aba E-mails
+  enviarEmails_(destinoContato_(cfg).map(para => ({ tipo: 'Contato', para, responderPara: email, assunto: '[Site] ' + (assunto || 'Nova mensagem de contato') + ' — ' + nome, titulo: 'Nova mensagem pelo site',
+      textos: [msg], dados: [['Nome', nome], ['E-mail', email], ['Assunto', assunto || '—']], rodape: 'Responda este e-mail para falar direto com a pessoa.' })));
   return { ok: true };
 }
 
@@ -1740,6 +1748,85 @@ function atvTrocarEmail_(de, para) {
   });
 }
 
+/* =====================================================================
+   INSCRIÇÕES NAS MODALIDADES
+   Formulário público da página Modalidades. A Diretoria de Esportes e a
+   Presidência acompanham pelo painel. Uma linha por modalidade escolhida.
+   ===================================================================== */
+
+const ABA_INS = 'Inscrições';
+const COL_INS = ['ID', 'Data', 'Nome', 'Celular', 'E-mail', 'Matrícula', 'Modalidade ID', 'Modalidade', 'Status', 'Atualizado por'];
+const N = { id: 0, data: 1, nome: 2, fone: 3, email: 4, matricula: 5, modId: 6, modalidade: 7, status: 8, por: 9 };
+const INS_STATUS = ['Nova', 'Confirmada', 'Desistiu'];
+const GERE_ESPORTES = [diretoria_('Esportes'), PRES];
+const INS_POR_HORA = 300;   // limite geral, contra envio automático em massa
+
+function insAba_() {
+  const ss = ss_(); let a = ss.getSheetByName(ABA_INS);
+  if (!a) {
+    a = ss.insertSheet(ABA_INS);
+    a.getRange(1, 1, 1, COL_INS.length).setValues([COL_INS]).setFontWeight('bold').setBackground('#ffe3e6'); a.setFrozenRows(1);
+    a.getRange('D2:F').setNumberFormat('@');
+  }
+  return a;
+}
+function insLinhas_() { return insAba_().getDataRange().getValues().slice(1).map((r, i) => ({ linha: i + 2, r })).filter(x => x.r[N.id]); }
+
+function inscrever_(b) {
+  if (b.site) return { ok: true, modalidades: [] }; // campo-isca contra robôs
+  const nome = txt_(b.nome, 120), email = String(b.email || '').trim().toLowerCase().slice(0, 200);
+  const fone = String(b.telefone || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''), matricula = String(b.matricula || '').replace(/[\s.-]/g, '').toUpperCase();
+  if (nome.length < 3) throw new Error('Informe seu nome completo.');
+  if (!/^[1-9]\d{9,10}$/.test(fone)) throw new Error('Confira o celular: use o DDD, por exemplo (48) 99999-9999.');
+  if (!emailOk_(email) || /^[=+\-@]/.test(email)) throw new Error('Confira o e-mail: ele parece incompleto.');
+  if (!/^[A-Z0-9]{4,20}$/.test(matricula)) throw new Error('Confira a matrícula: use só letras e números.');
+  const ids = Array.isArray(b.modalidades) ? b.modalidades.map(String) : [];
+  if (!ids.length) throw new Error('Escolha pelo menos uma modalidade.');
+
+  const cache = CacheService.getScriptCache(), kPessoa = 'in_' + email, nPessoa = Number(cache.get(kPessoa)) || 0, nTotal = Number(cache.get('in_total')) || 0;
+  if (nPessoa >= 5 || nTotal >= INS_POR_HORA) throw new Error('Recebemos muitas inscrições agora. Tente de novo mais tarde.');
+
+  const lock = travar_();
+  try {
+    const escolhidas = siteItens_('modalidades').filter(m => m.visivel && ids.indexOf(m.id) >= 0);
+    if (escolhidas.length !== ids.filter((x, i) => ids.indexOf(x) === i).length) throw new Error('Uma das modalidades não está mais disponível. Recarregue a página.');
+    const fechada = escolhidas.find(m => m.inscricoes === 'Fechadas');
+    if (fechada) throw new Error('As inscrições de ' + fechada.nome + ' estão fechadas.');
+    cache.put(kPessoa, String(nPessoa + 1), 3600); cache.put('in_total', String(nTotal + 1), 3600);
+
+    const a = insAba_(), atuais = insLinhas_(), pref = 'IN-' + hoje_().slice(0, 4) + '-';
+    let n = Number(proximoId_(a, pref, 4).slice(pref.length));
+    // Quem já está inscrito não entra duas vezes. A resposta é a mesma, para não revelar quem se inscreveu
+    const novas = escolhidas.filter(m => !atuais.some(x => String(x.r[N.modId]) === m.id && x.r[N.status] !== 'Desistiu' && String(x.r[N.email]) === email && String(x.r[N.matricula]) === matricula))
+      .map(m => [pref + String(n++).padStart(4, '0'), new Date(), nome, "'" + fone, email, "'" + matricula, m.id, txt_(m.nome), 'Nova', '']);
+    if (novas.length) a.getRange(a.getLastRow() + 1, 1, novas.length, COL_INS.length).setValues(novas);
+    return { ok: true, modalidades: escolhidas.map(m => m.nome) };
+  } finally { lock.releaseLock(); }
+}
+
+function insListar_(b) {
+  sessao_(b.token, GERE_ESPORTES);
+  return {
+    ok: true, status: INS_STATUS, modalidades: siteOrdenar_('modalidades', siteItens_('modalidades')).map(m => ({ id: m.id, nome: m.nome })),
+    inscricoes: insLinhas_().map(x => ({ id: String(x.r[N.id]), data: fmt_(x.r[N.data]), nome: String(x.r[N.nome]), telefone: String(x.r[N.fone]), email: String(x.r[N.email]),
+      matricula: String(x.r[N.matricula]), modId: String(x.r[N.modId]), modalidade: String(x.r[N.modalidade]), status: INS_STATUS.indexOf(x.r[N.status]) >= 0 ? x.r[N.status] : 'Nova' })).reverse()
+  };
+}
+function insAchar_(id) { const x = insLinhas_().find(y => String(y.r[N.id]) === String(id)); if (!x) throw new Error('Inscrição não encontrada. Atualize a lista.'); return x; }
+function insStatus_(b) {
+  const p = sessao_(b.token, GERE_ESPORTES);
+  if (INS_STATUS.indexOf(b.status) < 0) throw new Error('Status inválido.');
+  const lock = travar_();
+  try { insAba_().getRange(insAchar_(b.id).linha, N.status + 1, 1, 2).setValues([[b.status, p.nome + ' em ' + agora_()]]); return { ok: true }; }
+  finally { lock.releaseLock(); }
+}
+function insExcluir_(b) {
+  sessao_(b.token, GERE_ESPORTES);
+  const lock = travar_();
+  try { insAba_().deleteRow(insAchar_(b.id).linha); return { ok: true }; }
+  finally { lock.releaseLock(); }
+}
+
 /* ------------------------------------------------- importação (opcional) */
 
 /**
@@ -1785,7 +1872,7 @@ const SITE_FOTO_MAX_KB = 2500;
 const SITE_PAGINAS = {
   inicio:    { papeis: [PRES, MKT], textos: ['inicio.imagem', 'inicio.chamada', 'inicio.titulo', 'inicio.texto', 'inicio.botaoTexto', 'inicio.botaoLink', 'sobre.titulo', 'sobre.texto'], colecoes: ['noticias', 'sobre'] },
   eventos:   { papeis: [PRES, EVT], textos: ['eventos.titulo', 'eventos.texto'], colecoes: ['agenda'] },
-  esportes:  { papeis: [PRES, ESP], textos: ['esportes.titulo', 'esportes.texto'], colecoes: ['treinos', 'resultados'] },
+  esportes:  { papeis: [PRES, ESP], textos: ['esportes.titulo', 'esportes.texto', 'modalidades.titulo', 'modalidades.texto', 'campeonatos.titulo', 'campeonatos.texto'], colecoes: ['modalidades', 'campeonatos'] },
   parcerias: { papeis: [PRES, COM], textos: ['parcerias.titulo', 'parcerias.texto'], colecoes: ['parcerias'] }
 };
 const SITE_TEXTOS = {
@@ -1795,6 +1882,8 @@ const SITE_TEXTOS = {
   'sobre.titulo': 'Sobre nós · título', 'sobre.texto': 'Sobre nós · texto de abertura',
   'eventos.titulo': 'Eventos · título', 'eventos.texto': 'Eventos · texto de abertura',
   'esportes.titulo': 'Esportes · título', 'esportes.texto': 'Esportes · texto de abertura',
+  'modalidades.titulo': 'Modalidades · título', 'modalidades.texto': 'Modalidades · texto de abertura',
+  'campeonatos.titulo': 'Campeonatos · título', 'campeonatos.texto': 'Campeonatos · texto de abertura',
   'parcerias.titulo': 'Parcerias · título', 'parcerias.texto': 'Parcerias · texto de abertura'
 };
 // Listas: [chave, coluna, tipo]   tipos: txt | area | data | url | img | num | sim
@@ -1802,11 +1891,11 @@ const SITE_COL = {
   noticias:   { aba: 'Site · Notícias', pref: 'NT', campos: [['data', 'Data', 'data'], ['titulo', 'Título', 'txt'], ['resumo', 'Resumo', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link', 'url']] },
   sobre:      { aba: 'Site · Sobre', pref: 'SB', campos: [['tipo', 'Tipo', 'txt'], ['ordem', 'Ordem', 'num'], ['titulo', 'Título', 'txt'], ['texto', 'Texto', 'area'], ['imagem', 'Foto', 'img'], ['legenda', 'Legenda', 'txt']] },
   agenda:     { aba: 'Site · Eventos', pref: 'AG', campos: [['data', 'Data', 'data'], ['nome', 'Nome', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link', 'url']] },
-  treinos:    { aba: 'Site · Treinos', pref: 'TR', campos: [['ordem', 'Ordem', 'num'], ['modalidade', 'Modalidade', 'txt'], ['horario', 'Dias e horários', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['link', 'Link', 'url']] },
-  resultados: { aba: 'Site · Resultados', pref: 'RS', campos: [['data', 'Data', 'data'], ['campeonato', 'Campeonato', 'txt'], ['modalidade', 'Modalidade', 'txt'], ['resultado', 'Resultado', 'txt'], ['descricao', 'Detalhes', 'area'], ['imagem', 'Foto', 'img']] },
+  modalidades: { aba: 'Site · Modalidades', pref: 'MD', campos: [['ordem', 'Ordem', 'num'], ['nome', 'Nome', 'txt'], ['horario', 'Dias e horários', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Descrição', 'area'], ['imagem', 'Foto', 'img'], ['inscricoes', 'Inscrições', 'txt']] },
+  campeonatos: { aba: 'Site · Campeonatos', pref: 'CP', campos: [['data', 'Começa em', 'data'], ['fim', 'Termina em', 'data'], ['nome', 'Campeonato', 'txt'], ['categoria', 'Categoria', 'txt'], ['local', 'Local', 'txt'], ['descricao', 'Detalhes', 'area'], ['resultado', 'Resultado', 'txt'], ['imagem', 'Foto', 'img'], ['link', 'Link', 'url']] },
   parcerias:  { aba: 'Site · Parcerias', pref: 'PC', campos: [['ordem', 'Ordem', 'num'], ['nome', 'Nome', 'txt'], ['beneficios', 'Benefícios', 'area'], ['imagem', 'Logo ou foto', 'img'], ['link', 'Link', 'url']] }
 };
-const SITE_OBRIG = { noticias: 'titulo', sobre: 'tipo', agenda: 'nome', treinos: 'modalidade', resultados: 'campeonato', parcerias: 'nome' };
+const SITE_OBRIG = { noticias: 'titulo', sobre: 'tipo', agenda: 'nome', modalidades: 'nome', campeonatos: 'nome', parcerias: 'nome' };
 const siteCols_ = c => ['ID'].concat(SITE_COL[c].campos.map(x => x[1]), ['Visível', 'Atualizado por', 'Atualizado em']);
 const paginaDaColecao_ = c => Object.keys(SITE_PAGINAS).find(p => SITE_PAGINAS[p].colecoes.indexOf(c) >= 0);
 
@@ -1847,7 +1936,7 @@ function siteItens_(c) {
   });
 }
 function siteOrdenar_(c, itens) {
-  if (['noticias', 'resultados'].indexOf(c) >= 0) return itens.sort((a, b) => String(b.data).localeCompare(String(a.data)));
+  if (['noticias', 'campeonatos'].indexOf(c) >= 0) return itens.sort((a, b) => String(b.data).localeCompare(String(a.data)));
   if (c === 'agenda') return itens.sort((a, b) => String(a.data).localeCompare(String(b.data)));
   return itens.sort((a, b) => (a.ordem || 999) - (b.ordem || 999) || String(a.id).localeCompare(String(b.id)));
 }
@@ -1933,6 +2022,8 @@ function cmsSalvar_(b) {
     if (!atual && !('visivel' in it)) novo.visivel = true;
     if (!String(novo[SITE_OBRIG[c]] || '').trim()) throw new Error('Preencha o campo obrigatório.');
     if (c === 'sobre' && ['Artigo', 'Foto'].indexOf(novo.tipo) < 0) novo.tipo = 'Artigo';
+    if (c === 'modalidades' && novo.inscricoes !== 'Fechadas') novo.inscricoes = 'Abertas';
+    if (c === 'campeonatos' && novo.fim && novo.data && novo.fim < novo.data) throw new Error('A data final não pode ser antes do começo.');
     if (cfg.campos.some(f => f[0] === 'data') && !novo.data) novo.data = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
     if (b.removerImagem) { apagarFoto_(novo.imagem); novo.imagem = ''; }
     if (b.foto && b.foto.base64) { const ant = novo.imagem; novo.imagem = salvarImagemSite_(b.foto, c); apagarFoto_(ant); }

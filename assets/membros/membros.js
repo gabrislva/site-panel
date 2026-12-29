@@ -11,7 +11,7 @@ function avisoMembros(tipo, t) { const a = $('mb-aviso'); a.className = 'aviso '
 $('mb-atualizar').addEventListener('click', carregarMembros);
 $('mb-email').addEventListener('click', async () => {
   const b = $('mb-email'); b.disabled = true; b.textContent = 'Enviando…'; avisoMembros('', '');
-  try { const r = await api('emailTeste'); avisoMembros('info', 'Enviamos ' + r.enviados + ' exemplos para ' + r.para + '. Se não chegarem em alguns minutos, confira o spam. Restam ' + r.restam + ' envios hoje.'); }
+  try { const r = await api('emailTeste'); avisoMembros('info', 'Enviamos ' + r.enviados + ' exemplos: ' + (r.enviados > 3 ? 'os modelos para ' + r.para + ' e o do formulário de contato para ' + r.contato : 'para ' + r.para) + '. Se não chegarem em alguns minutos, confira o spam. Restam ' + r.restam + ' envios hoje.'); }
   catch (e) { if (!e.sessao) avisoMembros('erro', e.message); }
   finally { b.disabled = false; b.textContent = 'Testar e-mails'; }
 });
@@ -65,7 +65,7 @@ const DICA_PAPEL = {
 };
 const DICA_AREA = {
   'Financeiro': 'aprova reembolsos e cuida de estoque, compras e caixa', 'Gestão de Pessoas': 'gerencia membros e eventos internos',
-  'Marketing': 'edita as páginas Início e Sobre nós', 'Comercial': 'edita a página de parcerias', 'Esportes': 'edita a página de esportes', 'Eventos': 'edita a página de eventos'
+  'Marketing': 'edita as páginas Início e Sobre nós', 'Comercial': 'edita a página de parcerias', 'Esportes': 'edita as páginas de esportes e cuida das inscrições', 'Eventos': 'edita a página de eventos'
 };
 // A área acompanha o cargo: fixa na diretoria, escolhida para Membro e vazia na Presidência
 function ajustarArea() {

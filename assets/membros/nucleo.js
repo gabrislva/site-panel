@@ -122,6 +122,7 @@ function rota() {
   if (aba === 'compras') { carregarItens(); carregarCompras(); }
   if (aba === 'caixa') carregarCaixa();
   if (aba === 'atividades') carregarAtividades();
+  if (aba === 'inscricoes') carregarInscricoes();
   if (aba === 'eventos') carregarEventos();
   if (aba.indexOf('site-') === 0) carregarCms(aba.slice(5), true);
   if (aba === 'meus') carregarMeus();

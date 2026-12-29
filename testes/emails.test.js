@@ -32,6 +32,16 @@ test('uma falha de envio não gasta o limite de pedidos de senha', () => {
 });
 test('testar e-mails envia um exemplo de cada modelo para quem pediu', () => {
   const p = criarPortal(), r = p.ok('emailTeste', { token: p.entrar('Presidência', 'Ana') });
-  assert.equal(r.enviados, 3); assert.ok(p.emails.every(e => e.to === 'ana@x.br' && e.subject.startsWith('[Teste]')));
-  p.mundo.testarEmail(); assert.ok(p.logs.some(l => /Enviados 3 exemplos/.test(l)));
+  assert.equal(r.enviados, 5); assert.equal(p.emails.filter(e => e.to === 'ana@x.br').length, 4); // 3 modelos e o do contato, que vai para as 2 pessoas da Presidência
+  assert.ok(p.emails.every(e => e.subject.startsWith('[Teste]')));
+  p.mundo.testarEmail(); assert.ok(p.logs.some(l => /Enviados 5 exemplos/.test(l)));
+});
+test('contato: vai para os e-mails da Config; sem nenhum válido, para a Presidência', () => {
+  const p = criarPortal(), linha = p.abas.Config.d.find(l => /formulário de contato/.test(l[0])), enviar = email => { p.emails.length = 0; p.ok('contato', { nome: 'Zé', email, assunto: 'Oi', mensagem: 'Olá' }); return p.emails; };
+  p.entrar('Presidência', 'Ana'); p.entrar('Membro', 'Bia');
+  assert.deepEqual(enviar('v1@x.br').map(e => e.to), ['pres@ateco.br', 'ana@x.br']); // era aqui que a mensagem sumia
+  linha[1] = 'contato@ateco.br; outro@ateco.br'; const e = enviar('v2@x.br');
+  assert.deepEqual(e.map(x => x.to), ['contato@ateco.br', 'outro@ateco.br']); assert.equal(e[0].replyTo, 'v2@x.br'); assert.match(e[0].body, /Olá/);
+  linha[1] = 'sem arroba'; assert.equal(enviar('v3@x.br').length, 2);
+  assert.equal(p.abas.Contatos.getLastRow(), 4); assert.deepEqual(ultimo(p).slice(1), ['Contato', 'ana@x.br', 'Enviado']);
 });

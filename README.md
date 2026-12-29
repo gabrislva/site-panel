@@ -13,7 +13,9 @@ Custo: R$ 0.
 (raiz do repositório)
 ├── index.html          ← Início
 ├── sobre.html          ← Sobre nós
-├── esportes.html       ← Esportes
+├── esportes.html       ← Esportes (entrada para as duas páginas abaixo)
+├── modalidades.html    ← Modalidades e formulário de inscrição
+├── campeonatos.html    ← Campeonatos a jogar e já jogados
 ├── eventos.html        ← Eventos
 ├── parcerias.html      ← Parcerias
 ├── contato.html        ← Contato (formulário que manda e-mail)
@@ -46,7 +48,7 @@ Custo: R$ 0.
 
    | Aba | O que é |
    |---|---|
-   | **Config** | Nome da instituição, **e-mail que recebe o formulário de contato** e **link da Área do membro** (preencha e confira!) |
+   | **Config** | Nome da instituição, **e-mail que recebe o formulário de contato** (vários: separe por vírgula; vazio: vai para a Presidência) e **link da Área do membro** (preencha e confira!) |
    | **Membros** | `Nome · E-mail · Senha · Papel · Ativo · Último acesso · Foto · Área`. Já vem com você na Presidência, com uma senha sorteada, que aparece em **Registro de execução** ao rodar *configurar* |
    | **Avisos** | Mural da Área do membro. Só aparecem os avisos com *Publicado = Sim* |
    | **Contatos** | Cópia de todas as mensagens do formulário de contato |
@@ -57,7 +59,8 @@ Custo: R$ 0.
    | **Atividades** | Quadro de atividades, com responsáveis, status e histórico |
    | **Caixa** | Lançamentos manuais do fluxo de caixa |
    | **Eventos · Presenças** | Eventos internos e lista de presença |
-   | **Site · …** (7 abas) | Textos, notícias, Sobre nós, eventos, treinos, resultados e parcerias das páginas públicas |
+   | **Inscrições** | Quem se inscreveu nas modalidades |
+   | **Site · …** (7 abas) | Textos, notícias, Sobre nós, eventos, modalidades, campeonatos e parcerias das páginas públicas |
 
 4. Vá em **Implantar → Nova implantação → App da Web**, com *Executar como: **Eu*** e *Quem pode acessar: **Qualquer pessoa***. Copie a URL que termina em `/exec`.
 5. Confira o fuso em **Configurações do projeto** (Apps Script) e em **Arquivo → Configurações** (planilha): os dois devem estar em *São Paulo (GMT-3)*. Se forem diferentes, as datas podem mudar de dia.
@@ -127,7 +130,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=13` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=14` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
@@ -136,7 +139,7 @@ Tudo fica em **`conteudo.js`**. Abra o arquivo no GitHub, clique no lápis (✏�
 - **Textos:** troque o que está entre aspas `'...'`. Se o texto tiver apóstrofo, escreva `\'`, por exemplo `'D\'Ávila'`.
 - **Fotos:** suba a imagem em `fotos/` e escreva o caminho, por exemplo `imagem: 'fotos/time.jpg'`. Deixe `''` para mostrar o espaço "Sua foto aqui".
 - **Adicionar uma notícia, artigo ou evento:** copie um bloco `{ ... },` inteiro, cole logo abaixo e troque os textos.
-- **Esportes e Eventos:** enquanto a lista estiver vazia `[]`, aparece "Em breve". O próprio arquivo tem um exemplo de item, em comentário, logo acima de cada lista.
+- **Eventos:** enquanto a lista estiver vazia `[]`, aparece "Em breve". O próprio arquivo tem um exemplo de item, em comentário, logo acima de cada lista.
 - **Datas:** use sempre o formato `'2026-12-05'` (ano-mês-dia).
 
 > Se a página ficar em branco depois de uma edição, quase sempre é uma vírgula ou aspas faltando. Compare com o bloco de exemplo.
@@ -177,6 +180,14 @@ A Presidência e as diretorias criam atividades para **qualquer** área ou pesso
 **E-mails:** quando a atividade é criada para uma área, todos os membros ativos dela são avisados. Quem é designado pelo nome recebe um aviso pessoal, também quando é incluído depois. Quem criou não recebe aviso de si mesmo, e pessoas sem área só são avisadas quando designadas pelo nome.
 
 > O Google limita quantos e-mails o script envia por dia, e cada pessoa avisada conta como um. Se a cota acabar, a atividade é criada do mesmo jeito e o quadro informa quantos avisos faltaram. Veja o limite atual em [Cotas do Apps Script](https://developers.google.com/apps-script/guides/services/quotas).
+
+## Esportes
+
+- **Modalidades:** a Diretoria de Esportes cadastra em **Site: Esportes**. O visitante marca uma ou mais, informa nome, celular, e-mail e matrícula e se inscreve sem precisar de login.
+- **Inscrições esportivas:** aba do painel para a Diretoria de Esportes e a Presidência, com filtro por modalidade, status (*Nova*, *Confirmada*, *Desistiu*), link para o WhatsApp e lista em CSV. Não sai e-mail a cada inscrição, para não gastar a cota diária.
+- **Campeonatos:** as **categorias** cadastradas viram botões no topo da página. O campeonato passa sozinho de *A serem jogados* para *Já jogamos* quando a data termina ou quando recebe um resultado.
+
+As abas antigas **Site · Treinos** e **Site · Resultados** não são mais usadas.
 
 ## Vendas, estoque, compras e panorama financeiro
 
@@ -249,7 +260,7 @@ As páginas públicas agora podem ser editadas pela Área do membro, sem mexer n
 |---|---|---|
 | **Site: Início e Sobre** | Presidência e Marketing | Foto de capa e textos do Início, **notícias** (postar, editar, ocultar, excluir), artigos e galeria de fotos do Sobre nós |
 | **Site: Eventos** | Presidência e Eventos | Eventos da página Eventos, com foto. Os que já passaram vão sozinhos para "Eventos anteriores" |
-| **Site: Esportes** | Presidência e Esportes | **Treinos** (modalidade, dias e horários, local, foto) e **resultados de campeonatos** |
+| **Site: Esportes** | Presidência e Esportes | **Modalidades** (dias, local, foto, inscrições abertas ou fechadas) e **campeonatos** (categoria, datas, foto, resultado) |
 | **Site: Parcerias** | Presidência e Comercial | Parceiros com logo ou foto, texto dos benefícios e link. **Ocultar** tira do site sem apagar |
 
 Como funciona:
@@ -296,6 +307,7 @@ Com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, rode `npm test` n
 | `permissoes.test.js` | O que cada um dos 9 cargos pode fazer em todas as ações do servidor |
 | `senha.test.js` | Senha inicial, proteção das senhas, bloqueio por tentativas, *Esqueci minha senha* e encerramento dos outros acessos |
 | `atividades.test.js` | Quem vê, cria e move cada atividade, os e-mails enviados e a conversão de cargos e áreas |
+| `esportes.test.js` | Inscrições, limites, privacidade dos inscritos e campeonatos |
 | `emails.test.js` | Modelos, registro de envios e mensagens de erro |
 | `velocidade.test.js` | Login em uma chamada, cache de quem está conectado e cópia do conteúdo |
 | `caixa.test.js` | Contas do fluxo de caixa, saldo inicial, cancelamentos e datas |
