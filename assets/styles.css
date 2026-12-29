@@ -131,10 +131,10 @@ select:focus, textarea:focus { background: #fff; outline: none; box-shadow: 0 0 
 input[type="file"] { background: #fff; }
 
 /* ---------- Topo / menu ---------- */
-.topo nav.menu { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.topo nav.menu { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
 .menu a {
   color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
-  padding: 8px 12px; border-radius: 999px; border: 2px solid transparent;
+  padding: 8px 9px; border-radius: 999px; border: 2px solid transparent;
 }
 .menu a:hover { border-color: #fff; }
 .menu a[aria-current="page"] { background: #fff; color: var(--ink); border-color: var(--ink); }
