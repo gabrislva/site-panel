@@ -133,11 +133,12 @@
     const pg = n => (C[n] = C[n] || {});
     const txt = (n, campo, chave) => { if (T[chave]) pg(n)[campo] = T[chave]; };
     Object.keys(T).forEach(k => { const m = k.match(/^(inicio|sobre)\.(\w+)$/); if (m) pg(m[1])[m[2]] = T[k]; });
-    if (T['inicio.botaoTexto']) pg('inicio').botao = { texto: T['inicio.botaoTexto'], link: T['inicio.botaoLink'] || (C.inicio.botao && C.inicio.botao.link) || 'sobre.html' };
+    if (T['inicio.botaoTexto'] || T['inicio.botaoLink']) pg('inicio').botao = { texto: T['inicio.botaoTexto'] || ((C.inicio || {}).botao || {}).texto, link: T['inicio.botaoLink'] || (C.inicio.botao && C.inicio.botao.link) || 'sobre.html' };
     ['eventos', 'esportes', 'modalidades', 'campeonatos', 'parcerias'].forEach(n => { txt(n, 'titulo', n + '.titulo'); txt(n, 'texto', n + '.texto'); });
     if (ativo('noticias')) pg('inicio').noticias = itens('noticias');
     if (ativo('sobre')) {
-      pg('sobre').artigos = itens('sobre').filter(i => i.tipo !== 'Foto').map(i => ({ titulo: i.titulo, paragrafos: String(i.texto || '').split(/\n\s*\n|\n/).filter(x => x.trim()), imagem: i.imagem, legenda: i.legenda }));
+      const artigos = itens('sobre').filter(i => i.tipo !== 'Foto'); // sem nenhum, fica o texto padrão
+      if (artigos.length) pg('sobre').artigos = artigos.map(i => ({ titulo: i.titulo, paragrafos: String(i.texto || '').split(/\n\s*\n|\n/).filter(x => x.trim()), imagem: i.imagem, legenda: i.legenda }));
       C.sobre.galeria = itens('sobre').filter(i => i.tipo === 'Foto').map(i => ({ imagem: i.imagem, legenda: i.legenda }));
     }
     if (ativo('numeros')) pg('inicio').numeros = itens('numeros');
@@ -205,7 +206,7 @@
     if (limpo(I.grito)) $('h-foto').appendChild(el('p', 'v-adesivo', limpo(I.grito)));
 
     const nums = $('numeros'); nums.innerHTML = '';
-    (I.numeros || []).forEach(n => { const d = el('div'); d.append(el('b', '', n.valor), el('span', '', n.rotulo)); nums.appendChild(d); });
+    (I.numeros || []).forEach(n => {  const d = el('div'); d.append(el('b', '', n.valor), el('span', '', n.rotulo)); nums.appendChild(d); });
 
     const hoje = UTIL.hojeLocal(), por = (a, b) => String(a.data).localeCompare(String(b.data)), prox = agenda.filter(e => String(e.data) >= hoje).sort(por), pass = agenda.filter(e => e.data && String(e.data) < hoje).sort((a, b) => por(b, a));
     const ev = $('v-eventos'); ev.innerHTML = ''; ev.className = prox.length ? 'v-destaque' : 'v-tira';
@@ -385,10 +386,21 @@
     // Pré-visualização aberta pelo painel: mostra o rascunho guardado neste navegador, sem publicar nada
     let previa = null;
     if (/[?&]previa\b/.test(location.search)) { try { previa = JSON.parse(localStorage.getItem('site-previa') || 'null'); } catch (e) { } }
-    if (previa) {
-      const G = guardado || { textos: {}, colecoes: {} };
-      render(mesclar(C0, { textos: Object.fromEntries(Object.entries(Object.assign({}, G.textos, previa.textos)).filter(x => x[1])), colecoes: Object.assign({}, G.colecoes, previa.colecoes) }));
-      const b = el('div', 'v-previa'); b.append(el('span', '', 'Pré-visualização: só você está vendo. Inclui itens ocultos.')); const x = el('button', '', 'Fechar'); x.type = 'button'; x.addEventListener('click', () => window.close()); b.appendChild(x); document.body.appendChild(b);
+    const comRascunho = R => { const G = guardado || { textos: {}, colecoes: {} }; return mesclar(C0, { textos: Object.fromEntries(Object.entries(Object.assign({}, G.textos, R.textos)).filter(x => x[1])), colecoes: Object.assign({}, G.colecoes, R.colecoes) }); };
+    if ((/[?&]previa=viva\b/.test(location.search) || window.name === 'previa-viva') && window.parent !== window) { // dentro do painel: recebe o rascunho a cada mudança
+      const falar = m => window.parent.postMessage(m, location.origin === 'null' ? '*' : location.origin);
+      document.body.classList.add('na-previa');
+      window.addEventListener('message', e => {
+        if (e.source !== window.parent || (e.origin !== location.origin && location.origin !== 'null') || !e.data) return;
+        if (e.data.rascunho) { const y = window.scrollY; render(comRascunho(e.data.rascunho)); window.scrollTo(0, y); }
+        if (e.data.ir) { const n = e.data.ir === 'topo' ? $('v-hero') : document.querySelector('[data-sec="' + CSS.escape(e.data.ir) + '"]'); if (n && !n.hidden) window.scrollTo({ top: Math.max(0, n.getBoundingClientRect().top + window.scrollY - 24), behavior: 'smooth' }); }
+      });
+      document.addEventListener('click', e => { e.preventDefault(); const n = e.target.closest('[data-sec], #v-hero'); if (n) falar({ editar: n.dataset.sec || 'topo' }); }, true);
+      falar({ previa: 'pronta' });
+    }
+    else if (previa) {
+      render(comRascunho(previa));
+      const b = el('div', 'v-previa'); b.append(el('span', '', 'Pré-visualização: só você está vendo.')); const x = el('button', '', 'Fechar'); x.type = 'button'; x.addEventListener('click', () => window.close()); b.appendChild(x); document.body.appendChild(b);
     }
     else if (!usaApi) render(C0);
     else {
