@@ -72,7 +72,8 @@ function criarPortal(agora = '2026-12-28T21:30:00-03:00') {
     }
   };
   vm.createContext(mundo);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'), mundo);
+  // Menos voltas na senha, só para os testes não demorarem
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8').replace(/SENHA_VOLTAS = \d+/, 'SENHA_VOLTAS = 50'), mundo);
   mundo.configurar();
   const chamar = (action, dados) => JSON.parse(mundo.doPost({ postData: { contents: JSON.stringify({ action, ...dados }) } }));
   const ok = (action, dados) => { const r = chamar(action, dados); if (!r.ok) throw new Error(action + ': ' + r.erro); return r; };

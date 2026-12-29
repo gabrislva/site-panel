@@ -1,6 +1,7 @@
 {
   "name": "site-panel",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Site e Área do membro da ATECO UFSC. O site não precisa de instalação; este arquivo serve só para rodar os testes.",
   "scripts": { "test": "node --test testes/*.test.js" },
   "engines": { "node": ">=20" }

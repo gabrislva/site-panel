@@ -1,4 +1,6 @@
 /**
+ * © ATECO UFSC e gabrislva. Todos os direitos reservados. Veja o arquivo LICENSE.
+ *
  * Portal da Instituição — backend em Google Apps Script
  * ------------------------------------------------------
  * TUDO em uma planilha só:
@@ -111,17 +113,24 @@ function configurar() {
     mem = ss.insertSheet(ABAS.membros);
     const eu = Session.getEffectiveUser().getEmail();
     senhaInicial = Utilities.getUuid().replace(/-/g, '').slice(0, 12); // sorteada: nenhuma senha fica escrita no código
-    mem.getRange(2, 1, 1, 5).setValues([['Presidência', eu, senhaInicial, PRES, 'Sim']]);
+    mem.getRange(2, 1, 1, 5).setValues([['Presidência', eu, cifrarSenha_(senhaInicial), PRES, 'Sim']]);
   }
   cab(mem, COL_MEMBROS); mem.setFrozenRows(1);
   lista(mem.getRange('D2:D'), PAPEIS);
   lista(mem.getRange('E2:E'), ['Sim', 'Não']);
   mem.getRange('C2:C').setNumberFormat('@');
   lista(mem.getRange('H2:H'), AREAS);
-  mem.getRange('I1').setValue('Papel: Membro participa de uma área; Diretoria cuida da área dela; Presidência faz tudo. Área: escolha para quem é Membro; para as diretorias, o portal preenche. Ativo = Não bloqueia o acesso. Foto: preenchida pelo portal.').setFontColor('#666').setFontWeight('normal').setBackground(null);
+  mem.getRange('I1').setValue('Papel: Membro participa de uma área; Diretoria cuida da área dela; Presidência faz tudo. Área: escolha para quem é Membro; para as diretorias, o portal preenche. Ativo = Não bloqueia o acesso. Foto: preenchida pelo portal. Senha: guardada em código, não dá para ler; para trocar, use o painel.').setFontColor('#666').setFontWeight('normal').setBackground(null);
   // Nomes antigos de papel: Admin → Presidência, Aprovador e Financeiro → Diretoria de Financeiro, Marketing → Diretoria de Marketing…
   const papeis = mem.getRange(2, M.papel + 1, Math.max(mem.getLastRow() - 1, 1), 1);
   papeis.setValues(papeis.getValues().map(r => [r[0] ? papelNome_(r[0]) : r[0]]));
+  // Senhas escritas em texto puro (antigas ou digitadas na planilha) viram código irreversível
+  let cifradas = 0;
+  LIDAS = {}; membros_().forEach(x => {
+    if (x.r[M.senha] === '' || senhaCifrada_(x.r[M.senha])) return;
+    mem.getRange(x.linha, M.senha + 1).setValue(cifrarSenha_(x.r[M.senha])); esquecerMembro_(perfil_(x.r).email); cifradas++;
+  });
+  if (cifradas) Logger.log(cifradas + ' senha(s) protegida(s). As pessoas continuam entrando com a mesma senha.');
   LIDAS = {}; // os papéis acabaram de mudar
   membros_().forEach(x => { const a = area_(x.r); if (String(x.r[M.area] || '') !== a) mem.getRange(x.linha, M.area + 1).setValue(a); });
 
@@ -170,7 +179,7 @@ function configurar() {
 
 /* ------------------------------------------------------------- roteador */
 
-function doGet() { return json_({ ok: true, servico: 'portal', versao: 'emails-1' }); }
+function doGet() { return json_({ ok: true, servico: 'portal', versao: 'senhas-1' }); }
 
 function doPost(e) {
   LIDAS = {}; PLANILHA = null;
@@ -460,18 +469,99 @@ function contato_(b) {
 
 /* ------------------------------------------------------------- login / conta */
 
+/* ---------- Senhas ----------
+ * A planilha guarda "pbkdf2$voltas$sal$código" (PBKDF2 com HMAC-SHA-256), de onde não dá para voltar à senha.
+ * O Apps Script não tem PBKDF2 pronto, então ele está aqui; os testes comparam com o do Node. */
+const SENHA_VOLTAS = 50000;       // mais voltas = mais difícil adivinhar e login mais lento
+const LOGIN_TENTATIVAS = 10;      // erros por e-mail...
+const LOGIN_ESPERA_MIN = 15;      // ...antes de bloquear por estes minutos
+
+const SHA_K = (() => { // raízes cúbicas dos 64 primeiros primos, como manda o padrão SHA-256
+  const k = []; for (let n = 2; k.length < 64; n++) { let primo = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { primo = false; break; } if (primo) k.push((Math.cbrt(n) % 1) * 4294967296 | 0); }
+  return k;
+})();
+const SHA_INICIO = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+/** Mistura um bloco de 16 palavras no estado e devolve o novo estado. */
+function shaBloco_(estado, bloco, w) {
+  for (let i = 0; i < 16; i++) w[i] = bloco[i];
+  for (let i = 16; i < 64; i++) {
+    const x = w[i - 15], y = w[i - 2];
+    w[i] = (w[i - 16] + w[i - 7] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ x >>> 3) + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10)) | 0;
+  }
+  let a = estado[0], b = estado[1], c = estado[2], d = estado[3], e = estado[4], f = estado[5], g = estado[6], h = estado[7];
+  for (let i = 0; i < 64; i++) {
+    const t1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + (e & f ^ ~e & g) + SHA_K[i] + w[i]) | 0;
+    const t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & b ^ a & c ^ b & c)) | 0;
+    h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+  }
+  return [estado[0] + a | 0, estado[1] + b | 0, estado[2] + c | 0, estado[3] + d | 0, estado[4] + e | 0, estado[5] + f | 0, estado[6] + g | 0, estado[7] + h | 0];
+}
+/** SHA-256 de uma lista de bytes, a partir de um estado que já consumiu "antes" bytes. */
+function shaBytes_(estado, bytes, antes, w) {
+  const b = bytes.concat([128]); while (b.length % 64 !== 56) b.push(0);
+  const bits = (antes + bytes.length) * 8; b.push(0, 0, 0, 0, bits >>> 24 & 255, bits >>> 16 & 255, bits >>> 8 & 255, bits & 255);
+  for (let i = 0; i < b.length; i += 64) estado = shaBloco_(estado, shaPalavras_(b.slice(i, i + 64)), w);
+  return estado;
+}
+function shaPalavras_(b) { const p = []; for (let i = 0; i < b.length; i += 4) p.push(b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]); return p; }
+function shaDesfazer_(p) { const b = []; p.forEach(x => b.push(x >>> 24 & 255, x >>> 16 & 255, x >>> 8 & 255, x & 255)); return b; }
+function utf8_(t) { return unescape(encodeURIComponent(t)).split('').map(c => c.charCodeAt(0)); }
+function pbkdf2_(senha, sal, voltas) {
+  const w = new Int32Array(64); let chave = utf8_(senha);
+  if (chave.length > 64) chave = shaDesfazer_(shaBytes_(SHA_INICIO, chave, 0, w));
+  while (chave.length < 64) chave.push(0);
+  const dentro = shaBloco_(SHA_INICIO, shaPalavras_(chave.map(x => x ^ 0x36)), w), fora = shaBloco_(SHA_INICIO, shaPalavras_(chave.map(x => x ^ 0x5c)), w);
+  // Um código de 32 bytes depois da chave cabe em um bloco só: 8 palavras, o fim e o tamanho (96 bytes = 768 bits)
+  const fim = h => [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 0x80000000 | 0, 0, 0, 0, 0, 0, 0, 768];
+  let u = shaBloco_(fora, fim(shaBytes_(dentro, utf8_(sal).concat([0, 0, 0, 1]), 64, w)), w); const res = u.slice();
+  for (let i = 1; i < voltas; i++) { u = shaBloco_(fora, fim(shaBloco_(dentro, fim(u), w)), w); for (let j = 0; j < 8; j++) res[j] ^= u[j]; }
+  return shaDesfazer_(res).map(x => ('0' + x.toString(16)).slice(-2)).join('');
+}
+function senhaCifrada_(v) { return /^pbkdf2\$\d+\$\w+\$[a-f0-9]{64}$/.test(String(v)); }
+function cifrarSenha_(senha) {
+  const sal = Utilities.getUuid().replace(/-/g, '');
+  return ['pbkdf2', SENHA_VOLTAS, sal, pbkdf2_(String(senha), sal, SENHA_VOLTAS)].join('$');
+}
+function senhaConfere_(senha, guardada) {
+  const g = String(guardada == null ? '' : guardada);
+  if (!g) return false;
+  if (!senhaCifrada_(g)) return g === String(senha); // digitada direto na planilha
+  const p = g.split('$'), c = pbkdf2_(String(senha), p[2], Number(p[1]));
+  let dif = 0; for (let i = 0; i < 64; i++) dif |= c.charCodeAt(i) ^ p[3].charCodeAt(i);
+  return dif === 0;
+}
+
 function login_(b) {
-  const m = acharMembro_(b.email);
-  if (!m || !ativo_(m.r) || String(m.r[M.senha]) !== String(b.senha || '')) {
+  const cache = CacheService.getScriptCache(), senha = String(b.senha || '').slice(0, 500), kErros = 'lg_' + String(b.email || '').trim().toLowerCase().slice(0, 200);
+  const erros = Number(cache.get(kErros)) || 0;
+  // Vale também para e-mail sem cadastro, para não revelar quem é membro
+  if (erros >= LOGIN_TENTATIVAS) throw new Error('Muitas tentativas. Espere ' + LOGIN_ESPERA_MIN + ' minutos ou use "Esqueci minha senha".');
+  let m = acharMembro_(b.email);
+  const certa = m ? senhaConfere_(senha, m.r[M.senha]) : (pbkdf2_(senha, 'x', SENHA_VOLTAS), false); // mesmo tempo com ou sem cadastro
+  if (!certa || !ativo_(m.r)) {
+    cache.put(kErros, String(erros + 1), LOGIN_ESPERA_MIN * 60);
     Utilities.sleep(800);
     throw new Error('E-mail ou senha incorretos.');
   }
+  cache.remove(kErros);
+  if (!senhaCifrada_(m.r[M.senha])) m = protegerSenha_(m, senha);
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
   esquecerMembro_(perfil_(m.r).email); // a senha conferida é a da planilha: a sessão nasce com os dados atuais
   guardarSessao_(token, m.r);
   aba_(ABAS.membros).getRange(m.linha, M.acesso + 1).setValue(new Date());
   // Já devolve o que a primeira tela precisa, em vez de o site fazer mais duas chamadas
   return Object.assign({ token }, eu_({ token, inicio: b.inicio }));
+}
+
+/** Senha que ainda estava em texto puro: cifra no primeiro login. */
+function protegerSenha_(m, senha) {
+  const nova = cifrarSenha_(senha), lock = travar_();
+  try {
+    const x = acharMembro_(m.r[M.email]); // a linha pode ter mudado enquanto esperava
+    if (!x || String(x.r[M.senha]) !== senha) throw new Error('Seu cadastro acabou de mudar. Tente entrar de novo.');
+    aba_(ABAS.membros).getRange(x.linha, M.senha + 1).setNumberFormat('@').setValue(nova);
+    x.r[M.senha] = nova; return x;
+  } finally { lock.releaseLock(); }
 }
 
 function sair_(b) { if (b.token) CacheService.getScriptCache().remove('s_' + b.token); return { ok: true }; }
@@ -492,15 +582,16 @@ function trocarSenha_(b) {
   const nova = String(b.nova || '');
   validarSenha_(nova);
   const m = acharMembro_(p.email);
-  if (String(m.r[M.senha]) !== String(b.atual || '')) throw new Error('A senha atual não confere.');
-  aba_(ABAS.membros).getRange(m.linha, M.senha + 1).setNumberFormat('@').setValue(nova);
-  esquecerMembro_(p.email); m.r[M.senha] = nova; guardarSessao_(b.token, m.r); // este acesso continua; os outros caem
+  if (!senhaConfere_(String(b.atual || '').slice(0, 500), m.r[M.senha])) throw new Error('A senha atual não confere.');
+  const cifrada = cifrarSenha_(nova);
+  aba_(ABAS.membros).getRange(m.linha, M.senha + 1).setNumberFormat('@').setValue(cifrada);
+  esquecerMembro_(p.email); m.r[M.senha] = cifrada; guardarSessao_(b.token, m.r); // este acesso continua; os outros caem
   return { ok: true };
 }
 
 function validarSenha_(s) {
   if (s.length < 6) throw new Error('A senha precisa ter pelo menos 6 caracteres.');
-  if (s.charAt(0) === '=') throw new Error('A senha não pode começar com "=".'); // a planilha leria como fórmula
+  if (s.length > 500) throw new Error('A senha é grande demais.');
 }
 
 /* ---------- Esqueci minha senha ---------- */
@@ -547,15 +638,16 @@ function redefinir_(b) {
   const token = String(b.token || ''), nova = String(b.nova || '');
   validarSenha_(nova);
   const invalido = 'Este link venceu ou já foi usado. Peça outro em "Esqueci minha senha".';
-  if (!/^[a-f0-9]{64}$/.test(token)) throw new Error(invalido);
+  if (!/^[a-f0-9]{64}$/.test(token) || !CacheService.getScriptCache().get('rs_' + token)) throw new Error(invalido);
+  const cifrada = cifrarSenha_(nova);
   const lock = travar_();
   try {
     const cache = CacheService.getScriptCache(), email = cache.get('rs_' + token);
     const m = email ? acharMembro_(email) : null;
     if (!m || !ativo_(m.r)) throw new Error(invalido);
     cache.remove('rs_' + token); cache.remove('rse_' + email);
-    aba_(ABAS.membros).getRange(m.linha, M.senha + 1).setNumberFormat('@').setValue(nova);
-    esquecerMembro_(email);
+    aba_(ABAS.membros).getRange(m.linha, M.senha + 1).setNumberFormat('@').setValue(cifrada);
+    esquecerMembro_(email); cache.remove('lg_' + email);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
@@ -804,6 +896,7 @@ function mbSalvar_(b) {
   if (!nome) throw new Error('Informe o nome.');
   if (!emailOk_(email)) throw new Error('Confira o e-mail: ele parece incompleto.');
   if (senha) validarSenha_(senha);
+  const cifrada = senha ? cifrarSenha_(senha) : ''; // antes da trava, porque demora um pouco
   if (!ehPres && papel === PRES) throw new Error('Só a Presidência pode dar o cargo de Presidência.');
 
   const lock = travar_();
@@ -822,7 +915,7 @@ function mbSalvar_(b) {
     const atual = existente ? existente.r.slice(0, COL_MEMBROS.length) : new Array(COL_MEMBROS.length).fill('');
     while (atual.length < COL_MEMBROS.length) atual.push('');
     atual[M.nome] = nome; atual[M.email] = email; atual[M.papel] = papel; atual[M.area] = areaDe_(papel, b.area); atual[M.ativo] = ativo ? 'Sim' : 'Não';
-    if (senha) atual[M.senha] = senha;
+    if (senha) { atual[M.senha] = cifrada; CacheService.getScriptCache().remove('lg_' + email); }
     if (b.removerFoto) { apagarFoto_(atual[M.foto]); atual[M.foto] = ''; }
     else if (b.foto) atual[M.foto] = salvarFoto_(b.foto, email, atual[M.foto]);
     aba.getRange(linha, M.senha + 1).setNumberFormat('@');

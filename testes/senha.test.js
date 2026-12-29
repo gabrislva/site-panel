@@ -3,7 +3,7 @@ const { criarPortal } = require('./planilha-falsa.js');
 const codigo = email => email.body.match(/#redefinir=([a-f0-9]{64})/)[1];
 
 test('a senha inicial é sorteada e não está no código', () => {
-  const p = criarPortal(), q = criarPortal(), senha = x => x.abas.Membros.ler(2, 3);
+  const p = criarPortal(), q = criarPortal(), senha = x => x.logs.join('\n').match(/senha: (\S+)/)[1];
   assert.ok(senha(p).length >= 12); assert.notEqual(senha(p), senha(q));
   p.ok('login', { email: 'pres@ateco.br', senha: senha(p) });
 });
@@ -49,4 +49,31 @@ test('editar os próprios dados em Membros não derruba a própria sessão', () 
   const p = criarPortal(), token = p.entrar('Presidência');
   p.ok('mbSalvar', { token, original: 'presidencia@x.br', nome: 'Ana', email: 'ana@x.br', senha: 'novasenha', papel: 'Presidência' });
   assert.equal(p.ok('eu', { token }).perfil.nome, 'Ana');
+});
+test('o código da senha é igual ao PBKDF2 do Node', () => {
+  const { mundo } = criarPortal(), ref = (s, sal, n) => require('node:crypto').pbkdf2Sync(s, sal, n, 32, 'sha256').toString('hex');
+  for (const [s, sal, n] of [['password', 'salt', 1], ['password', 'salt', 4096], ['ação ção 🐴', 'a'.repeat(32), 77], ['x'.repeat(200), 'b'.repeat(120), 3], ['', 's', 2], ['y'.repeat(64), 'z'.repeat(51), 5], ['y'.repeat(65), 'z'.repeat(52), 5]]) assert.equal(mundo.pbkdf2_(s, sal, n), ref(s, sal, n), s.slice(0, 9) + n);
+});
+test('nenhuma senha fica em texto puro na planilha, venha de onde vier', () => {
+  const p = criarPortal(), pres = p.entrar('Presidência'), guardada = e => p.abas.Membros.d.find(l => l[1] === e)[2], ok = /^pbkdf2\$\d+\$[a-f0-9]{32}\$[a-f0-9]{64}$/;
+  assert.match(p.abas.Membros.ler(2, 3), ok); assert.match(guardada('presidencia@x.br'), ok); // inicial e antiga, cifrada no primeiro login
+  p.ok('mbSalvar', { token: pres, nome: 'Z', email: 'z@x.br', senha: 'segredo2', papel: 'Membro' }); assert.match(guardada('z@x.br'), ok);
+  const { token } = p.ok('login', { email: 'z@x.br', senha: 'segredo2' });
+  p.ok('trocarSenha', { token, atual: 'segredo2', nova: '=segredo3' }); assert.match(guardada('z@x.br'), ok); p.ok('login', { email: 'z@x.br', senha: '=segredo3' });
+  p.ok('esqueci', { email: 'z@x.br' }); p.ok('redefinir', { token: codigo(p.emails.at(-1)), nova: 'segredo4' }); assert.match(guardada('z@x.br'), ok);
+  assert.equal(p.chamar('login', { email: 'z@x.br', senha: guardada('z@x.br') }).ok, false); // o código não serve de senha
+  const antes = guardada('z@x.br'); p.ok('mbSalvar', { token: pres, original: 'z@x.br', nome: 'Zé', email: 'z@x.br', papel: 'Membro' }); assert.equal(guardada('z@x.br'), antes);
+});
+test('configurar protege as senhas antigas, e cada pessoa continua com a sua', () => {
+  const p = criarPortal(); p.abas.Membros.appendRow(['A', 'a@x.br', 'antiga1', 'Membro', 'Sim', '', '', '']); p.abas.Membros.appendRow(['B', 'b@x.br', 123456, 'Membro', 'Sim', '', '', '']); p.abas.Membros.appendRow(['C', 'c@x.br', '', 'Membro', 'Sim', '', '', '']);
+  p.mundo.configurar(); const v = p.abas.Membros.d.slice(2).map(l => l[2]); p.mundo.configurar(); assert.deepEqual(p.abas.Membros.d.slice(2).map(l => l[2]), v); // rodar de novo não muda
+  assert.doesNotMatch(JSON.stringify(v), /antiga1|123456/); assert.equal(v[2], '');
+  p.ok('login', { email: 'a@x.br', senha: 'antiga1' }); p.ok('login', { email: 'b@x.br', senha: '123456' }); assert.equal(p.chamar('login', { email: 'c@x.br', senha: '' }).ok, false);
+});
+test('10 erros bloqueiam o login por 15 minutos, com ou sem cadastro; redefinir a senha libera', () => {
+  const p = criarPortal(); p.entrar('Membro', 'Bia'); const errar = email => { let r; for (let i = 0; i < 11; i++) r = p.chamar('login', { email, senha: 'errada' }); return r.erro; };
+  assert.match(errar('bia@x.br'), /Muitas tentativas/); assert.equal(errar('ninguem@x.br'), errar('bia@x.br'));
+  assert.equal(p.chamar('login', { email: 'bia@x.br', senha: 'segredo1' }).ok, false);
+  p.ok('esqueci', { email: 'bia@x.br' }); p.ok('redefinir', { token: codigo(p.emails.at(-1)), nova: 'segredo5' }); p.ok('login', { email: 'bia@x.br', senha: 'segredo5' });
+  errar('bia@x.br'); p.avancar(16); p.ok('login', { email: 'bia@x.br', senha: 'segredo5' });
 });

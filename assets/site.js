@@ -48,7 +48,7 @@
     rod.className = 'rodape gutter';
     const inn = el('div', 'rodape-in');
     const esq = el('div'); esq.style.display = 'grid'; esq.style.gap = '4px';
-    esq.append(el('b', '', CFG.NOME_ORGANIZACAO || ''), el('small', '', '© ' + new Date().getFullYear() + ' ' + (CFG.NOME_COMPLETO || CFG.NOME_ORGANIZACAO || '')));
+    esq.append(el('b', '', CFG.NOME_ORGANIZACAO || ''), el('small', '', '© ' + new Date().getFullYear() + ' ' + (CFG.NOME_COMPLETO || CFG.NOME_ORGANIZACAO || '') + '. Todos os direitos reservados.'));
     const redes = el('div', 'redes');
     (C0.redes || []).forEach(r => { if (!r.link) return; const a = el('a', '', r.nome); a.href = r.link; if (/^https?:/.test(r.link)) { a.target = '_blank'; a.rel = 'noopener'; } redes.appendChild(a); });
     [['Privacidade', 'privacidade.html#privacidade'], ['Termos de uso', 'privacidade.html#termos']].forEach(([t, h]) => { const a = el('a', '', t); a.href = h; redes.appendChild(a); });

@@ -106,6 +106,7 @@ No menu **Membros** da Área do membro:
 
 - **+ Adicionar membro:** foto (opcional), nome, e-mail, cargo, área e senha. *Gerar senha* cria uma senha aleatória. Deixe marcado "Enviar e-mail" para a pessoa receber o login.
 - **Foto:** clique em *Escolher foto*. O site recorta no centro e reduz a imagem sozinho, e ela aparece redondinha ao lado do nome. As fotos ficam na pasta **Portal — Fotos dos membros** do Drive. Cada membro também pode trocar a própria foto em *Minha conta*.
+- **Senhas:** a planilha guarda só um código, de onde não dá para voltar à senha. Ninguém consegue ler a senha de outra pessoa, só definir uma nova pelo painel. Depois de 10 erros, o login daquele e-mail fica bloqueado por 15 minutos.
 - **Editar:** clique na pessoa. Para trocar a senha, digite a nova; deixe em branco para manter a atual.
 - **Bloquear:** em *Acesso*, escolha *Bloqueado*. A pessoa não entra mais, mas o histórico dela fica.
 - **Excluir:** clique em *Excluir* na linha, ou dentro do cadastro, e confirme com um segundo clique. A linha sai da planilha e a foto vai para a lixeira do Drive; os pedidos de reembolso da pessoa continuam na aba Reembolsos.
@@ -126,7 +127,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=12` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=13` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
@@ -293,7 +294,7 @@ Com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, rode `npm test` n
 |---|---|
 | `valores-e-datas.test.js` | `1.500` vale mil e quinhentos, o dia não vira às 21h e links perigosos são bloqueados |
 | `permissoes.test.js` | O que cada um dos 9 cargos pode fazer em todas as ações do servidor |
-| `senha.test.js` | Senha inicial, *Esqueci minha senha* e encerramento dos outros acessos |
+| `senha.test.js` | Senha inicial, proteção das senhas, bloqueio por tentativas, *Esqueci minha senha* e encerramento dos outros acessos |
 | `atividades.test.js` | Quem vê, cria e move cada atividade, os e-mails enviados e a conversão de cargos e áreas |
 | `emails.test.js` | Modelos, registro de envios e mensagens de erro |
 | `velocidade.test.js` | Login em uma chamada, cache de quem está conectado e cópia do conteúdo |
@@ -302,3 +303,7 @@ Com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, rode `npm test` n
 ## Próximas funções
 
 O portal foi montado para crescer. Cada nova função vira mais um item no menu lateral (como *Pedir reembolso*) e mais uma ação no `Code.gs`. Exemplos que encaixam bem: inscrições em eventos e presença por QR Code.
+
+## Direitos autorais
+
+© 2026 ATECO UFSC e gabrislva. Todos os direitos reservados. Veja o arquivo [LICENSE](LICENSE).
