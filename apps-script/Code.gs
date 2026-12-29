@@ -180,7 +180,7 @@ function configurar() {
 
 /* ------------------------------------------------------------- roteador */
 
-function doGet() { return json_({ ok: true, servico: 'portal', versao: 'kits-1' }); }
+function doGet() { return json_({ ok: true, servico: 'portal', versao: 'associados-1' }); }
 
 function doPost(e) {
   LIDAS = {}; PLANILHA = null;
@@ -224,6 +224,8 @@ function linhas_(nome) {
 /** Trava de gravação. Depois de esperar a vez, o que foi lido antes pode ter mudado. */
 function travar_(ms) { const lock = LockService.getScriptLock(); lock.waitLock(ms || 20000); LIDAS = {}; return lock; }
 function txt_(v, max) { const s = String(v == null ? '' : v).trim().slice(0, max || 2000); return /^[=+\-@]/.test(s) ? "'" + s : s; }
+/** Celular ou fixo brasileiro com DDD, só os números. Vazio se não for válido. */
+function celular_(v) { const f = String(v || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return /^[1-9]\d{9,10}$/.test(f) ? f : ''; }
 function emailOk_(s) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s || '')); }
 function agora_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm'); }
 function hoje_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'); }
@@ -978,8 +980,8 @@ function contaFoto_(b) {
 
 const COL_ITENS = ['ID', 'Nome', 'Categoria', 'Preço de venda', 'Custo unitário', 'Estoque', 'Estoque mínimo', 'Ativo', 'Atualizado em', 'Tipo', 'Composição'];
 const I = { id: 0, nome: 1, cat: 2, preco: 3, custo: 4, estoque: 5, minimo: 6, ativo: 7, atualizado: 8, tipo: 9, comp: 10 };
-const COL_VENDAS = ['ID', 'Data', 'Item ID', 'Item', 'Quantidade', 'Preço unitário', 'Total', 'Custo total', 'Lucro', 'Pagamento', 'Vendido por', 'E-mail', 'Observação', 'Status', 'Saiu do estoque', 'Comprovante'];
-const V = { id: 0, data: 1, itemId: 2, item: 3, qtd: 4, preco: 5, total: 6, custo: 7, lucro: 8, pag: 9, por: 10, email: 11, obs: 12, status: 13, saiu: 14, arq: 15 };
+const COL_VENDAS = ['ID', 'Data', 'Item ID', 'Item', 'Quantidade', 'Preço unitário', 'Total', 'Custo total', 'Lucro', 'Pagamento', 'Vendido por', 'E-mail', 'Observação', 'Status', 'Saiu do estoque', 'Comprovante', 'Associado', 'Celular'];
+const V = { id: 0, data: 1, itemId: 2, item: 3, qtd: 4, preco: 5, total: 6, custo: 7, lucro: 8, pag: 9, por: 10, email: 11, obs: 12, status: 13, saiu: 14, arq: 15, assoc: 16, fone: 17 };
 const COL_COMPRAS = ['ID', 'Data', 'Item ID', 'Item', 'Quantidade', 'Custo unitário', 'Total', 'Fornecedor', 'Status', 'Registrado por', 'Observação', 'Atualizado em', 'Recebida em'];
 const C = { id: 0, data: 1, itemId: 2, item: 3, qtd: 4, custo: 5, total: 6, forn: 7, status: 8, por: 9, obs: 10, atualizado: 11, recebida: 12 };
 /* Tipos de item. Produto tem estoque; Kit junta outros itens por um preço próprio e usa o estoque deles;
@@ -1044,6 +1046,8 @@ function itemObj_(r, comCusto, linhas) {
   if (comCusto) o.custo = din_(custo);
   return o;
 }
+/** Associação vendida sozinha ou dentro de um kit: a venda precisa dizer de quem é. */
+function temAssociacao_(o) { return o.tipo === ASSOC || (o.componentes || []).some(c => c.tipo === ASSOC); }
 /** O que sai do estoque ao vender uma unidade: o próprio produto, os produtos do kit ou nada. */
 function saidaEstoque_(o) {
   if (o.tipo === PRODUTO) return [{ id: o.id, qtd: 1 }];
@@ -1131,6 +1135,13 @@ function vdRegistrar_(b) {
     if (!item || !item.ativo) throw new Error('Item não encontrado ou desativado.');
     const preco = b.preco === undefined || b.preco === '' ? din_(x.r[I.preco]) : din_(b.preco);
     if (preco < 0) throw new Error('Preço inválido.');
+    let assoc = '', fone = '';
+    if (temAssociacao_(item)) {
+      assoc = txt_(b.associado, 120); fone = celular_(b.celular);
+      if (assoc.length < 3) throw new Error('Informe o nome completo do associado.');
+      if (!fone) throw new Error('Confira o celular do associado: use o DDD, por exemplo (48) 99999-9999.');
+      if (qtd !== 1) throw new Error('Registre uma associação por vez, com os dados de cada pessoa.');
+    }
     // Confere tudo antes de baixar: um kit não pode sair pela metade
     const saida = saidaEstoque_(item);
     saida.forEach(c => {
@@ -1146,6 +1157,7 @@ function vdRegistrar_(b) {
     r[V.preco] = preco; r[V.total] = total; r[V.custo] = custo; r[V.lucro] = din_(total - custo);
     r[V.pag] = pag; r[V.por] = p.nome; r[V.email] = p.email; r[V.obs] = txt_(b.obs, 300); r[V.status] = 'Ativa';
     r[V.saiu] = escreverComposicao_(saida) || 'nada'; // por unidade vendida; o cancelamento devolve exatamente isto
+    r[V.assoc] = assoc; r[V.fone] = fone ? "'" + fone : '';
     aba.appendRow(r);
     res = { ok: true, id, total };
   } finally { lock.releaseLock(); }
@@ -1210,8 +1222,7 @@ function vdListar_(b) {
     .filter(r => r[V.id] && (gere || String(r[V.email]).trim().toLowerCase() === p.email))
     .map(r => {
       const o = { id: r[V.id], data: fmt_(r[V.data]), item: r[V.item], qtd: num_(r[V.qtd]), preco: din_(r[V.preco]), total: din_(r[V.total]),
-        pagamento: r[V.pag], por: r[V.por], obs: r[V.obs], status: r[V.status] || 'Ativa', comprovante: !!r[V.arq] };
-      if (gere) o.lucro = din_(r[V.lucro]);
+        pagamento: r[V.pag], por: r[V.por], obs: r[V.obs], status: r[V.status] || 'Ativa', comprovante: !!r[V.arq], associado: String(r[V.assoc] || ''), celular: String(r[V.fone] || '') };
       return o;
     }).reverse().slice(0, 300);
   return { ok: true, vendas, podeGerir: gere };
@@ -1881,9 +1892,9 @@ function insLinhas_() { return insAba_().getDataRange().getValues().slice(1).map
 function inscrever_(b) {
   if (b.site) return { ok: true, modalidades: [] }; // campo-isca contra robôs
   const nome = txt_(b.nome, 120), email = String(b.email || '').trim().toLowerCase().slice(0, 200);
-  const fone = String(b.telefone || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''), matricula = String(b.matricula || '').replace(/[\s.-]/g, '').toUpperCase();
+  const fone = celular_(b.telefone), matricula = String(b.matricula || '').replace(/[\s.-]/g, '').toUpperCase();
   if (nome.length < 3) throw new Error('Informe seu nome completo.');
-  if (!/^[1-9]\d{9,10}$/.test(fone)) throw new Error('Confira o celular: use o DDD, por exemplo (48) 99999-9999.');
+  if (!fone) throw new Error('Confira o celular: use o DDD, por exemplo (48) 99999-9999.');
   if (!emailOk_(email) || /^[=+\-@]/.test(email)) throw new Error('Confira o e-mail: ele parece incompleto.');
   if (!/^[A-Z0-9]{4,20}$/.test(matricula)) throw new Error('Confira a matrícula: use só letras e números.');
   const ids = Array.isArray(b.modalidades) ? b.modalidades.map(String) : [];

@@ -10,6 +10,7 @@ function montar() {
   const item = id => p.ok('itListar', { token: fin }).itens.find(i => i.id === id), vender = (itemId, qtd, d) => p.ok('vdRegistrar', { token: bia, itemId, qtd, pagamento: 'Pix', ...d });
   return { p, fin, bia, leo, cam, can, assoc, kit, novo, item, vender, vendas: t => p.ok('vdListar', { token: t || fin }).vendas };
 }
+const BIA = { associado: 'Bia Souza', celular: '(48) 99999-1234' };
 const PDF = { tipo: 'application/pdf', base64: Buffer.from('comprovante').toString('base64') };
 
 test('kit: estoque, custo e preço separado vêm dos itens dele', () => {
@@ -18,7 +19,7 @@ test('kit: estoque, custo e preço separado vêm dos itens dele', () => {
 });
 test('vender um kit baixa os produtos dele, e cancelar devolve o que saiu na época', () => {
   const { p, fin, kit, cam, can, item, vender, vendas } = montar(), v = vender(kit, 2);
-  assert.equal(v.total, 180); assert.equal(item(cam).estoque, 8); assert.equal(item(can).estoque, 1); assert.equal(vendas()[0].lucro, 100); assert.equal(item(kit).estoque, 0);
+  assert.equal(v.total, 180); assert.equal(item(cam).estoque, 8); assert.equal(item(can).estoque, 1); assert.equal(p.ok('dash', { token: fin }).vendasMes.lucro, 100); assert.equal(item(kit).estoque, 0);
   p.ok('itSalvar', { token: fin, id: kit, nome: 'Kit calouro', preco: 90, componentes: [{ id: cam, qtd: 3 }] }); // o kit mudou depois da venda
   p.ok('vdCancelar', { token: fin, id: v.id }); assert.equal(item(cam).estoque, 10); assert.equal(item(can).estoque, 5);
 });
@@ -27,11 +28,11 @@ test('faltando um produto do kit, nada sai do estoque', () => {
   assert.match(p.chamar('vdRegistrar', { token: bia, itemId: kit, qtd: 3 }).erro, /Caneca.*usa 6.*só há 5/);
   assert.equal(item(cam).estoque, 10); assert.equal(item(can).estoque, 5); assert.equal(vendas().length, 0);
 });
-test('associação vende sem estoque e sem limite, sozinha ou em um kit', () => {
+test('associação vende sem estoque, sozinha ou em um kit', () => {
   const { p, fin, assoc, cam, novo, item, vender } = montar();
-  assert.equal(item(assoc).estoque, null); const v = vender(assoc, 500); p.ok('vdCancelar', { token: fin, id: v.id }); assert.equal(item(assoc).estoque, null);
+  assert.equal(item(assoc).estoque, null); const v = vender(assoc, 1, BIA); p.ok('vdCancelar', { token: fin, id: v.id }); assert.equal(item(assoc).estoque, null);
   const k = novo({ nome: 'Kit sócio', tipo: 'Kit', preco: 100, componentes: [{ id: assoc, qtd: 1 }, { id: cam, qtd: 1 }] });
-  assert.equal(item(k).estoque, 10); vender(k, 1); assert.equal(item(cam).estoque, 9);
+  assert.equal(item(k).estoque, 10); vender(k, 1, BIA); assert.equal(item(cam).estoque, 9);
 });
 test('kit inválido é recusado; o tipo não muda depois de criado; só produto entra em Compras', () => {
   const { p, fin, kit, cam, assoc, item } = montar(), t = componentes => p.chamar('itSalvar', { token: fin, nome: 'K' + Math.random(), tipo: 'Kit', preco: 1, componentes }).ok;
@@ -64,4 +65,11 @@ test('arquivo inválido barra a venda antes; falha do Drive não desfaz nem dupl
   const { p, bia, cam, item, vender, vendas } = montar();
   assert.equal(p.chamar('vdRegistrar', { token: bia, itemId: cam, qtd: 1, arquivo: { tipo: 'text/html', base64: 'eA==' } }).ok, false); assert.equal(vendas().length, 0);
   p.cota.drive = true; assert.equal(vender(cam, 1, { arquivo: PDF }).comprovante, false); assert.equal(vendas().length, 1); assert.equal(item(cam).estoque, 9);
+});
+test('associação exige nome e celular, uma por venda, e os dados aparecem na lista', () => {
+  const { p, bia, assoc, cam, novo, vender, vendas } = montar(), k = novo({ nome: 'Kit sócio', tipo: 'Kit', preco: 100, componentes: [{ id: assoc, qtd: 1 }, { id: cam, qtd: 1 }] });
+  for (const itemId of [assoc, k]) for (const d of [{}, { ...BIA, associado: ' ' }, { ...BIA, celular: '9999' }, { ...BIA, qtd: 2 }]) assert.equal(p.chamar('vdRegistrar', { token: bia, itemId, qtd: 1, ...d }).ok, false);
+  assert.equal(vendas().length, 0); vender(k, 1, BIA); vender(cam, 2, BIA);
+  const [comum, socio] = vendas(); assert.deepEqual([socio.associado, socio.celular], ['Bia Souza', '48999991234']); assert.deepEqual([comum.associado, comum.celular], ['', '']);
+  assert.equal(socio.lucro, undefined);
 });

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=16">
+<link rel="stylesheet" href="assets/styles.css?v=17">
 </head>
 <body data-pagina="membros">
 <div id="topo"></div>
@@ -219,7 +219,8 @@
             <div class="campo"><label for="vd-qtd">Quantidade</label><input id="vd-qtd" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
             <div class="campo"><label for="vd-preco">Preço unitário</label><div class="prefixo"><span>R$</span><input id="vd-preco" inputmode="decimal" placeholder="0,00"></div></div>
             <div class="campo"><label for="vd-pag">Pagamento</label><select id="vd-pag"></select></div>
-            <div class="campo"><label for="vd-obs" id="vd-obs-rot">Observação (opcional)</label><input id="vd-obs" placeholder="Ex.: tamanho M, venda no evento X"></div>
+            <div class="campo"><label for="vd-obs">Observação (opcional)</label><input id="vd-obs" placeholder="Ex.: tamanho M, venda no evento X"></div>
+            <fieldset class="escolhas inteiro" id="vd-associado" hidden><legend>Quem está se associando</legend><div class="grade"><div class="campo"><label for="vd-nome">Nome completo</label><input id="vd-nome" maxlength="120" autocomplete="off"></div><div class="campo"><label for="vd-celular">Celular (WhatsApp)</label><input id="vd-celular" type="tel" inputmode="tel" autocomplete="off" placeholder="(48) 99999-9999"></div></div><p class="nota">Registre uma associação por vez, com os dados de cada pessoa.</p></fieldset>
             <div class="campo inteiro"><label for="vd-arq">Comprovante de pagamento (opcional)</label><input id="vd-arq" type="file" accept="image/*,application/pdf"><span class="dica">Foto, print ou PDF. Dá para anexar depois, na lista abaixo.</span></div>
             <div class="total-linha inteiro"><span>Total da venda</span><b id="vd-total">R$ 0,00</b></div>
             <div id="vd-aviso" class="aviso inteiro" hidden role="status"></div>
@@ -233,7 +234,7 @@
         <div id="vd-erro" class="aviso erro" hidden role="alert"></div>
         <div class="tabela-wrap">
           <table>
-            <thead><tr><th>Venda</th><th>Data</th><th>Item</th><th style="text-align:right">Qtd.</th><th style="text-align:right">Total</th><th class="so-gestor" style="text-align:right">Lucro</th><th>Pagamento</th><th class="so-gestor">Vendido por</th><th>Comprovante</th><th><span class="sr">Ações</span></th></tr></thead>
+            <thead><tr><th>Venda</th><th>Item</th><th>Associado</th><th style="text-align:right">Qtd.</th><th style="text-align:right">Total</th><th>Pagamento</th><th class="so-gestor">Vendido por</th><th>Comprovante</th><th><span class="sr">Ações</span></th></tr></thead>
             <tbody id="vd-linhas"></tbody>
           </table>
           <div class="vazio" id="vd-vazio" hidden></div>
@@ -583,26 +584,26 @@
 </dialog>
 
 <footer id="rodape"></footer>
-<script src="config.js?v=16"></script>
-<script src="conteudo.js?v=16"></script>
-<script src="assets/util.js?v=16"></script>
-<script src="assets/api.js?v=16"></script>
-<script src="assets/site.js?v=16"></script>
-<script src="assets/membros/nucleo.js?v=16"></script>
-<script src="assets/membros/fotos.js?v=16"></script>
-<script src="assets/membros/reembolsos.js?v=16"></script>
-<script src="assets/membros/membros.js?v=16"></script>
-<script src="assets/membros/conta.js?v=16"></script>
-<script src="assets/membros/inicio.js?v=16"></script>
-<script src="assets/membros/conteudo-site.js?v=16"></script>
-<script src="assets/membros/eventos.js?v=16"></script>
-<script src="assets/membros/estoque.js?v=16"></script>
-<script src="assets/membros/vendas.js?v=16"></script>
-<script src="assets/membros/compras.js?v=16"></script>
-<script src="assets/membros/caixa.js?v=16"></script>
-<script src="assets/membros/atividades.js?v=16"></script>
-<script src="assets/membros/inscricoes.js?v=16"></script>
-<script src="assets/membros/senha.js?v=16"></script>
-<script src="assets/membros/iniciar.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="conteudo.js?v=17"></script>
+<script src="assets/util.js?v=17"></script>
+<script src="assets/api.js?v=17"></script>
+<script src="assets/site.js?v=17"></script>
+<script src="assets/membros/nucleo.js?v=17"></script>
+<script src="assets/membros/fotos.js?v=17"></script>
+<script src="assets/membros/reembolsos.js?v=17"></script>
+<script src="assets/membros/membros.js?v=17"></script>
+<script src="assets/membros/conta.js?v=17"></script>
+<script src="assets/membros/inicio.js?v=17"></script>
+<script src="assets/membros/conteudo-site.js?v=17"></script>
+<script src="assets/membros/eventos.js?v=17"></script>
+<script src="assets/membros/estoque.js?v=17"></script>
+<script src="assets/membros/vendas.js?v=17"></script>
+<script src="assets/membros/compras.js?v=17"></script>
+<script src="assets/membros/caixa.js?v=17"></script>
+<script src="assets/membros/atividades.js?v=17"></script>
+<script src="assets/membros/inscricoes.js?v=17"></script>
+<script src="assets/membros/senha.js?v=17"></script>
+<script src="assets/membros/iniciar.js?v=17"></script>
 </body>
 </html>

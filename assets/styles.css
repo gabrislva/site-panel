@@ -721,3 +721,6 @@ body.ocupado::before { content: ''; position: fixed; z-index: 50; top: 0; left: 
   .kit-linha { grid-template-columns: 74px auto; justify-content: start; padding-bottom: 8px; border-bottom: 1.5px solid var(--track); }
   .kit-linha select { grid-column: 1 / -1; }
 }
+
+/* Lista de vendas: colunas mais juntas, para caber sem rolar */
+[data-painel="vendas"] th, [data-painel="vendas"] td { padding-inline: 10px; }

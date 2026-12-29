@@ -127,7 +127,7 @@ window.CONTEUDO = {
         { titulo: 'Quais dados usamos e para quê', lista: [
           'De quem fala com a gente pelo site: nome, e-mail e mensagem, para responder.',
           'De quem se inscreve em modalidades esportivas: nome, celular, e-mail, matrícula e modalidades escolhidas, para organizar os times e entrar em contato.',
-          'De quem compra com a gente ou se associa: nome, quando necessário, e comprovante de pagamento, para confirmar a venda e prestar contas.',
+          'De quem compra com a gente ou se associa: nome e celular, quando necessário, e comprovante de pagamento, para confirmar a venda e prestar contas.',
           'De quem faz parte da equipe: dados de identificação, contato e acesso, foto (opcional), dados de pagamento e comprovantes, quando necessários, e registros da participação, para organizar as atividades, fazer pagamentos e prestar contas.'
         ] },
         { titulo: 'Por que podemos usar esses dados', texto: [

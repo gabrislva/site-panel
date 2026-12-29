@@ -314,10 +314,7 @@
 
   if (pagina === 'modalidades') {
     const f = $('f-inscricao'), box = $('i-aviso'), btn = $('i-enviar'), msg = (c, t) => { box.className = 'aviso ' + c; box.textContent = t; box.hidden = false; };
-    f.telefone.addEventListener('input', () => {
-      const d = f.telefone.value.replace(/\D/g, '').slice(0, 11);
-      if (f.telefone.selectionStart === f.telefone.value.length) f.telefone.value = d.length > 6 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, d.length > 10 ? 7 : 6) + '-' + d.slice(d.length > 10 ? 7 : 6) : d.length > 2 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : d;
-    });
+    UTIL.mascararCelular(f.telefone);
     f.addEventListener('submit', async e => {
       e.preventDefault(); box.hidden = true;
       if (f.nome.value.trim().length < 3) return msg('erro', 'Informe seu nome completo.');

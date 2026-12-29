@@ -30,7 +30,17 @@
     return String(url || '').replace(/^(https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+)(=.*)?$/, '$1=w' + largura + '-rw');
   }
 
-  const UTIL = { lerValor, hojeLocal, linkSeguro, fotoNoTamanho };
+  /** '48999991234' → '(48) 99999-1234'. Serve também enquanto a pessoa digita. */
+  function celularBonito(texto) {
+    const d = String(texto || '').replace(/\D/g, '').slice(0, 11), meio = d.length > 10 ? 7 : 6;
+    return d.length > 6 ? '(' + d.slice(0, 2) + ') ' + d.slice(2, meio) + '-' + d.slice(meio) : d.length > 2 ? '(' + d.slice(0, 2) + ') ' + d.slice(2) : d;
+  }
+  /** Formata o campo ao digitar no fim dele; no meio, não mexe, para o cursor não pular. */
+  function mascararCelular(campo) {
+    campo.addEventListener('input', () => { if (campo.selectionStart === campo.value.length) campo.value = celularBonito(campo.value); });
+  }
+
+  const UTIL = { celularBonito, mascararCelular, lerValor, hojeLocal, linkSeguro, fotoNoTamanho };
   if (typeof module !== 'undefined' && module.exports) module.exports = UTIL;
   else window.UTIL = UTIL;
 })();

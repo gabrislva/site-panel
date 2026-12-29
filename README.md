@@ -130,7 +130,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=16` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=17` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
@@ -214,7 +214,7 @@ Ficam na planilha do Portal, nas abas **Itens**, **Vendas** e **Compras**, criad
 | **Kit** | O dos produtos dele. Vender 1 kit baixa cada produto; cancelar devolve | Camiseta + caneca por um preço menor |
 | **Associação** | Não tem: vende sem limite | Associação atleta 2027 |
 
-Um kit pode incluir uma associação, mas não outro kit. O tipo não muda depois de criado.
+Um kit pode incluir uma associação, mas não outro kit. Ao vender uma associação, sozinha ou em um kit, informe nome e celular da pessoa, uma por venda; eles aparecem na lista de vendas. O tipo não muda depois de criado.
 
 **Comprovante da venda:** foto ou PDF, na hora ou depois, em **Anexar**. Fica em uma pasta privada do Drive e abre pelo painel só para quem vendeu, o Financeiro e a Presidência.
 
@@ -223,7 +223,7 @@ Um kit pode incluir uma associação, mas não outro kit. O tipo não muda depoi
 - Uma venda só é registrada se houver estoque. Itens zerados aparecem desabilitados na lista.
 - **Compra recebida** soma no estoque e recalcula o **custo médio**. Exemplo: 7 camisetas a R$ 20 + 7 a R$ 26 = custo de R$ 23.
 - **Compra prevista** não mexe no estoque. Quando chegar, clique em **Chegou**.
-- Financeiro e Presidência veem todas as vendas, com o lucro, e podem **cancelar** uma venda errada. O item volta para o estoque.
+- Financeiro e Presidência veem todas as vendas e podem **cancelar** uma venda errada. O item volta para o estoque.
 - Itens não são apagados: use *Desativado* para tirá-los da lista de venda sem perder o histórico.
 - Para corrigir uma contagem de estoque, edite o item e preencha **Corrigir estoque**.
 

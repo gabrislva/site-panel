@@ -20,7 +20,6 @@ function inscricoesFiltradas() {
   const m = $('in-modalidade').value, s = $('in-status').value, q = $('in-busca').value.trim().toLowerCase();
   return inscricoes.inscricoes.filter(i => (!m || i.modId === m) && (!s || i.status === s) && (!q || (i.nome + ' ' + i.matricula + ' ' + i.email).toLowerCase().includes(q)));
 }
-function foneBonito(f) { return f.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3'); }
 
 function renderInscricoes() {
   const lista = inscricoesFiltradas(), tb = $('in-linhas'); tb.innerHTML = '';
@@ -29,7 +28,7 @@ function renderInscricoes() {
   lista.forEach(i => {
     const tr = el('tr'), td = (t, c) => { const d = el('td', c, t); tr.appendChild(d); return d; };
     td().appendChild(el('b', '', i.nome)); td(i.modalidade);
-    const c = td(), w = el('a', '', foneBonito(i.telefone)); w.href = 'https://wa.me/55' + i.telefone; w.target = '_blank'; w.rel = 'noopener'; w.title = 'Abrir no WhatsApp';
+    const c = td(), w = el('a', '', UTIL.celularBonito(i.telefone)); w.href = 'https://wa.me/55' + i.telefone; w.target = '_blank'; w.rel = 'noopener'; w.title = 'Abrir no WhatsApp';
     const m = el('a', 'nota', i.email); m.href = 'mailto:' + encodeURIComponent(i.email).replace('%40', '@'); m.style.display = 'block'; c.append(w, m);
     td(i.matricula, 'mono'); td(API.dataBR(i.data));
     const s = el('select'); s.setAttribute('aria-label', 'Status de ' + i.nome); inscricoes.status.forEach(x => { const o = el('option', '', x); o.value = x; s.appendChild(o); }); s.value = i.status;
@@ -51,7 +50,7 @@ $('in-csv').addEventListener('click', () => {
   if (!inscricoes) return;
   // Apóstrofo na frente impede que o Excel leia o texto como fórmula
   const cel = v => '"' + String(v).replace(/^([=+\-@\t\r])/, "'$1").replace(/"/g, '""') + '"';
-  const linhas = [['Nome', 'Celular', 'E-mail', 'Matrícula', 'Modalidade', 'Status', 'Data']].concat(inscricoesFiltradas().map(i => [i.nome, foneBonito(i.telefone), i.email, i.matricula, i.modalidade, i.status, API.dataBR(i.data)]));
+  const linhas = [['Nome', 'Celular', 'E-mail', 'Matrícula', 'Modalidade', 'Status', 'Data']].concat(inscricoesFiltradas().map(i => [i.nome, UTIL.celularBonito(i.telefone), i.email, i.matricula, i.modalidade, i.status, API.dataBR(i.data)]));
   const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.map(l => l.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = 'inscricoes-' + hojeLocal() + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });

@@ -1,16 +1,17 @@
 // Vendas.
 
 /* ---------- Vendas ---------- */
+// Associação sozinha ou dentro de um kit: a venda guarda de quem é
+const vendeAssociacao = it => !!it && (it.tipo === 'Associação' || (it.componentes || []).some(c => c.tipo === 'Associação'));
+UTIL.mascararCelular($('vd-celular'));
 function atualizarVenda() {
   const it = itens.find(i => i.id === $('vd-item').value), q = Math.max(0, Math.floor(Number($('vd-qtd').value) || 0));
   $('vd-item-dica').textContent = !it ? '' : (it.tipo === 'Kit' ? 'Kit com ' + textoKit(it) + ' · ' : '') + textoEstoque(it) + ' · preço ' + R$(it.preco) + (it.separado > it.preco ? ' (separados: ' + R$(it.separado) + ')' : '');
-  // Associação sozinha ou dentro de um kit: vale anotar de quem é
-  const assoc = !!it && (it.tipo === 'Associação' || (it.componentes || []).some(c => c.tipo === 'Associação'));
-  $('vd-obs-rot').textContent = assoc ? 'Nome do associado' : 'Observação (opcional)'; $('vd-obs').placeholder = assoc ? 'Ex.: Bia Souza' : 'Ex.: tamanho M, venda no evento X'
+  $('vd-associado').hidden = !vendeAssociacao(it); $('vd-qtd').disabled = vendeAssociacao(it); // uma por pessoa
   const preco = $('vd-preco').value.trim() ? lerValor($('vd-preco').value) : (it ? it.preco : 0);
   $('vd-total').textContent = R$((preco || 0) * q);
 }
-$('vd-item').addEventListener('change', () => { const it = itens.find(i => i.id === $('vd-item').value); $('vd-preco').value = it ? it.preco.toFixed(2).replace('.', ',') : ''; atualizarVenda(); });
+$('vd-item').addEventListener('change', () => { const it = itens.find(i => i.id === $('vd-item').value); $('vd-preco').value = it ? it.preco.toFixed(2).replace('.', ',') : ''; if (vendeAssociacao(it)) $('vd-qtd').value = 1; atualizarVenda(); });
 ['vd-qtd', 'vd-preco'].forEach(id => $(id).addEventListener('input', atualizarVenda));
 $('f-venda').addEventListener('submit', async e => {
   e.preventDefault();
@@ -20,15 +21,18 @@ $('f-venda').addEventListener('submit', async e => {
   if (!it) return msg('erro', 'Escolha o item vendido.');
   if (!(q > 0)) return msg('erro', 'Informe a quantidade.');
   if (q > disponivel(it)) return msg('erro', it.tipo === 'Kit' ? 'Os produtos em estoque dão para ' + it.estoque + ' unidade(s) de ' + it.nome + '.' : 'Só há ' + it.estoque + ' unidade(s) de ' + it.nome + ' em estoque.');
+  const assoc = vendeAssociacao(it), associado = $('vd-nome').value.trim(), celular = $('vd-celular').value;
+  if (assoc && associado.length < 3) return msg('erro', 'Informe o nome completo do associado.');
+  if (assoc && !/^\d{10,11}$/.test(celular.replace(/\D/g, ''))) return msg('erro', 'Confira o celular do associado: use o DDD, por exemplo (48) 99999-9999.');
   const preco = $('vd-preco').value.trim() ? lerValor($('vd-preco').value) : it.preco;
   if (!(preco >= 0)) return msg('erro', 'Confira o preço: use números, por exemplo 25,00.');
   const b = $('vd-enviar'); b.disabled = true; b.textContent = 'Registrando…';
   try {
     const arq = $('vd-arq').files[0], arquivo = arq ? await prepararComprovante(arq) : undefined;
-    const r = await api('vdRegistrar', { itemId: it.id, qtd: q, preco, pagamento: $('vd-pag').value, obs: $('vd-obs').value, arquivo });
+    const r = await api('vdRegistrar', { itemId: it.id, qtd: q, preco, pagamento: $('vd-pag').value, obs: $('vd-obs').value, arquivo, ...(assoc ? { associado, celular } : {}) });
     const falhou = arquivo && !r.comprovante;
     msg(falhou ? 'erro' : 'info', 'Venda ' + r.id + ' registrada: ' + R$(r.total) + '.' + (falhou ? ' Mas o comprovante não foi salvo. Não registre de novo: use Anexar na lista abaixo.' : arquivo ? ' Comprovante salvo.' : ''));
-    $('vd-qtd').value = 1; $('vd-obs').value = ''; $('vd-arq').value = '';
+    $('vd-qtd').value = 1; $('vd-obs').value = ''; $('vd-arq').value = $('vd-nome').value = $('vd-celular').value = '';
     await carregarItens(); carregarVendas(); carregarDash();
   } catch (err) { if (!err.sessao) msg('erro', err.message); }
   finally { b.disabled = false; b.textContent = 'Registrar venda'; }
@@ -42,8 +46,10 @@ async function carregarVendas() {
     r.vendas.forEach(v => {
       const tr = el('tr', v.status === 'Cancelada' ? 'cancelada' : '');
       const td = (t, c) => { const d = el('td', c, t); tr.appendChild(d); return d; };
-      td(v.id, 'mono'); td(API.dataBR(v.data)); td(v.item); td(String(v.qtd), 'num'); td(R$(v.total), 'num');
-      if (r.podeGerir) td(R$(v.lucro), 'num');
+      const quando = td(API.dataBR(v.data)); quando.style.whiteSpace = 'nowrap'; quando.appendChild(el('div', 'nota mono', v.id)); td(v.item);
+      const as = td(v.associado || '—');
+      if (v.celular) { const w = el('a', 'nota', UTIL.celularBonito(v.celular)); w.href = 'https://wa.me/55' + v.celular; w.target = '_blank'; w.rel = 'noopener'; w.title = 'Abrir no WhatsApp'; w.style.cssText = 'display:block;white-space:nowrap'; as.appendChild(w); }
+      td(String(v.qtd), 'num'); td(R$(v.total), 'num');
       td(v.pagamento); if (r.podeGerir) td(v.por);
       const cp = el('td'); tr.appendChild(cp);
       if (v.comprovante) { const c = el('button', 'btn-acao', 'Ver'); c.type = 'button'; c.title = 'Ver o comprovante da venda ' + v.id; c.addEventListener('click', () => verComprovante(v, c)); cp.appendChild(c); }
