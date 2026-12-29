@@ -5,16 +5,16 @@ const CMS_PAG = {
   // Marketing: três telas que dividem o mesmo item do menu
   inicio: { papeis: [PRES, diretoria('Marketing')], nome: 'Página Início', aba: 'Início', irmas: ['inicio', 'sobre', 'contato'], ver: [['Ver no site', 'index.html']], previa: 'index.html',
     grupos: [
-      ['Topo da página', 'A primeira coisa que a pessoa vê.', [['inicio.imagem', 'Foto de capa', 'img'], ['inicio.fundo', 'Cor do topo', 'sel', ['Vermelho', 'Vinho', 'Preto']], ['inicio.fotoModo', 'Posição da foto', 'sel', ['Ao lado', 'Fundo inteiro']],
+      ['Topo da página', 'A primeira coisa que a pessoa vê.', [['inicio.imagem', 'Foto de capa', 'img'], ['inicio.fundo', 'Cor do topo', 'sel', ['Claro', 'Vermelho', 'Vinho', 'Preto']], ['inicio.fotoModo', 'Posição da foto', 'sel', ['Ao lado', 'Fundo inteiro']],
         ['inicio.chamada', 'Frase curta acima do título (opcional)'], ['inicio.titulo', 'Título'], ['inicio.texto', 'Apresentação. A primeira frase fica no topo e o resto aparece logo abaixo', 'area'],
         ['inicio.botaoTexto', 'Primeiro botão'], ['inicio.botaoLink', 'Para onde ele leva', 'link'], ['inicio.botao2Texto', 'Segundo botão (escreva - para tirar)'], ['inicio.botao2Link', 'Para onde ele leva', 'link']]],
-      ['Títulos e grito', '', [['inicio.grito', 'Grito da torcida, em letras gigantes'], ['inicio.eventosTitulo', 'Título dos eventos'], ['inicio.noticiasTitulo', 'Título das notícias']]],
+      ['Títulos e grito', '', [['inicio.grito', 'Grito da torcida, no adesivo do topo (escreva - para tirar)'], ['inicio.eventosTitulo', 'Título dos eventos'], ['inicio.noticiasTitulo', 'Título das notícias']]],
       ['Convite no fim da página', 'A última faixa, que chama a pessoa para participar.', [['inicio.conviteTitulo', 'Título'], ['inicio.conviteTexto', 'Texto', 'area'], ['inicio.conviteBotaoTexto', 'Botão'], ['inicio.conviteBotaoLink', 'Para onde ele leva', 'link']]]],
-    ordem: ['inicio.ordem', { grito: 'Grito da torcida', apresentacao: 'Apresentação', numeros: 'Números', eventos: 'Eventos', noticias: 'Notícias', blocos: 'Seções livres', convite: 'Convite' }],
+    ordem: ['inicio.ordem', { apresentacao: 'Apresentação', numeros: 'Números', eventos: 'Eventos', noticias: 'Notícias', blocos: 'Seções livres', convite: 'Convite' }],
     colecoes: ['noticias', 'numeros', 'blocos'] },
   sobre: { papeis: [PRES, diretoria('Marketing')], nome: 'Página Sobre nós', aba: 'Sobre nós', irmas: ['inicio', 'sobre', 'contato'], ver: [['Ver no site', 'sobre.html']], previa: 'sobre.html',
     grupos: [
-      ['Topo da página', '', [['sobre.imagem', 'Foto de capa', 'img'], ['sobre.fundo', 'Cor do topo', 'sel', ['Vermelho', 'Vinho', 'Preto']], ['sobre.titulo', 'Título (curto fica gigante)'], ['sobre.texto', 'Texto de abertura', 'area']]],
+      ['Topo da página', '', [['sobre.imagem', 'Foto de capa', 'img'], ['sobre.fundo', 'Cor do topo', 'sel', ['Claro', 'Vermelho', 'Vinho', 'Preto']], ['sobre.titulo', 'Título'], ['sobre.texto', 'Texto de abertura', 'area']]],
       ['Títulos das seções', '', [['sobre.marcosTitulo', 'Linha do tempo'], ['sobre.equipeTitulo', 'Equipe'], ['sobre.galeriaTitulo', 'Galeria']]],
       ['Convite no fim da página', '', [['sobre.conviteTitulo', 'Título'], ['sobre.conviteTexto', 'Texto', 'area'], ['sobre.conviteBotaoTexto', 'Botão'], ['sobre.conviteBotaoLink', 'Para onde ele leva', 'link']]]],
     ordem: ['sobre.ordem', { artigos: 'Artigos', marcos: 'Linha do tempo', blocos: 'Seções livres', equipe: 'Equipe', galeria: 'Galeria', convite: 'Convite' }],

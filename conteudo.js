@@ -19,7 +19,7 @@ window.CONTEUDO = {
     texto: 'A ATECO é a Associação Atlética de Economia da UFSC, um espaço onde esporte, integração e espírito universitário se encontram.',
     botao: { texto: 'Conheça a ATECO', link: 'sobre.html' },
     botao2Texto: 'Fale com a gente', botao2Link: 'contato.html',
-    fundo: 'Vermelho',          // Vermelho, Vinho ou Preto
+    fundo: 'Claro',             // Claro, Vermelho, Vinho ou Preto
     fotoModo: 'Ao lado',        // Ao lado ou Fundo inteiro
     imagem: '',
     grito: '#CoiceNeles',
@@ -28,7 +28,7 @@ window.CONTEUDO = {
     conviteTitulo: 'Vem jogar com a gente',
     conviteTexto: 'Escolha uma modalidade e faça sua inscrição. Dá para participar de mais de uma.',
     conviteBotaoTexto: 'Ver modalidades', conviteBotaoLink: 'modalidades.html',
-    ordem: 'grito,apresentacao,numeros,eventos,noticias,blocos,convite',
+    ordem: 'apresentacao,numeros,eventos,noticias,blocos,convite',
     numeros: [], noticias: [], blocos: []
   },
 
@@ -37,7 +37,7 @@ window.CONTEUDO = {
     titulo: 'Sobre nós',
     texto: 'Unindo pessoas, construindo histórias e escrevendo legados.',
     imagem: '',
-    fundo: 'Vermelho',
+    fundo: 'Claro',
     marcosTitulo: 'Nossa história',
     equipeTitulo: 'Quem faz a ATECO',
     galeriaTitulo: 'Nossos momentos',

@@ -162,7 +162,7 @@
     if (fotoNoTamanho(src, 480) !== src) { i.sizes = tamanhos || '(max-width: 860px) 100vw, 600px'; i.srcset = [480, 800, 1200, 1600].map(l => fotoNoTamanho(src, l) + ' ' + l + 'w').join(', '); }
     i.src = fotoNoTamanho(src, 1200); return i;
   }
-  /** "grito,-numeros,eventos": sequência das seções; "-" esconde. Seção sem conteúdo também some. */
+  /** "apresentacao,-numeros,eventos": sequência das seções; "-" esconde. Seção sem conteúdo também some. */
   function arrumarSecoes(ordem, cheias) {
     const main = $('secoes'), todas = [...main.querySelectorAll('[data-sec]')], pos = {};
     String(ordem || '').split(',').map(x => x.trim()).filter(Boolean).forEach((x, i) => { pos[x.replace('-', '')] = { i, oculta: x[0] === '-' }; });
@@ -172,19 +172,10 @@
   }
   function heroi(X, caixa, titulo) {
     const h = $('v-hero'), f = $(caixa), inteiro = !!X.imagem && X.fotoModo === 'Fundo inteiro';
-    h.dataset.fundo = String(X.fundo || 'Vermelho').toLowerCase(); h.classList.toggle('com-foto', !!X.imagem); h.classList.toggle('inteira', inteiro);
-    f.innerHTML = ''; if (X.imagem) { const i = imagem(X.imagem, '', inteiro ? '100vw' : '(max-width: 860px) 100vw, 46vw'); i.loading = 'eager'; i.fetchPriority = 'high'; f.appendChild(i); }
+    h.dataset.fundo = String(X.fundo || 'Claro').toLowerCase(); h.classList.toggle('com-foto', !!X.imagem); h.classList.toggle('inteira', inteiro);
+    f.innerHTML = ''; if (X.imagem) { const i = imagem(X.imagem, '', inteiro ? '100vw' : '(max-width: 860px) 90vw, 500px'); i.loading = 'eager'; i.fetchPriority = 'high'; f.appendChild(i); }
     $(titulo).textContent = X.titulo || ''; $(titulo).classList.toggle('curto', String(X.titulo || '').length <= 10);
   }
-  /** O grito ocupa a largura toda da tela, qualquer que seja o tamanho do texto. */
-  function ajustarGrito() {
-    const p = $('v-grito'); if (!p || !p.textContent) return;
-    p.style.fontSize = '100px'; const livre = p.parentElement.clientWidth * .94;
-    p.style.fontSize = Math.max(30, Math.min(330, 100 * livre / p.scrollWidth)) + 'px';
-  }
-  window.addEventListener('resize', ajustarGrito);
-  if (document.fonts) document.fonts.ready.then(ajustarGrito);
-
   function blocos(lista) {
     const box = $('v-blocos'); box.innerHTML = '';
     lista.forEach(b => {
@@ -207,11 +198,11 @@
     // Texto longo: a primeira frase fica no topo e o resto vira a apresentação, logo abaixo
     const texto = limpo(I.texto), corte = texto.length > 220 ? texto.search(/[.!?]\s/) + 1 : 0;
     set('h-texto', corte ? texto.slice(0, corte) : texto); 
-    // Se a apresentação termina com o mesmo grito da faixa gigante, não repete
+    // Se a apresentação termina com o mesmo grito do adesivo, não repete
     const grito = limpo(I.grito), resto = corte ? texto.slice(corte).trim() : '', fim = grito ? resto.toLowerCase().lastIndexOf(grito.toLowerCase()) : -1;
-    set('v-apresentacao', fim > 0 && !/[\p{L}\p{N}]/u.test(resto.slice(fim + grito.length)) && !/-grito\b/.test(I.ordem || '') ? resto.slice(0, fim).trim() : resto);
+    set('v-apresentacao', fim > 0 && !/[\p{L}\p{N}]/u.test(resto.slice(fim + grito.length)) ? resto.slice(0, fim).trim() : resto);
     ligar('h-botao', I.botao && I.botao.texto, I.botao && I.botao.link); ligar('h-botao2', I.botao2Texto, I.botao2Link);
-    set('v-grito', limpo(I.grito));
+    if (limpo(I.grito)) $('h-foto').appendChild(el('p', 'v-adesivo', limpo(I.grito)));
 
     const nums = $('numeros'); nums.innerHTML = '';
     (I.numeros || []).forEach(n => { const d = el('div'); d.append(el('b', '', n.valor), el('span', '', n.rotulo)); nums.appendChild(d); });
@@ -237,8 +228,7 @@
       t.append(el('p', 'v-data', dataBonita(n.data)), el('h3', '', n.titulo)); if (n.resumo) t.appendChild(el('p', 'v-texto', n.resumo)); if (c.href) t.appendChild(el('span', 'v-mais', 'Ler mais'));
       c.appendChild(t); nt.appendChild(c);
     });
-    arrumarSecoes(I.ordem, { grito: !!limpo(I.grito), apresentacao: !!corte, numeros: (I.numeros || []).length > 0, eventos: ev.children.length > 0, noticias: ns.length > 0, blocos: blocos(I.blocos || []), convite: convite(I) });
-    ajustarGrito();
+    arrumarSecoes(I.ordem, { apresentacao: !!corte, numeros: (I.numeros || []).length > 0, eventos: ev.children.length > 0, noticias: ns.length > 0, blocos: blocos(I.blocos || []), convite: convite(I) });
   }
 
   function renderSobre(S, agenda) {
