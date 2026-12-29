@@ -1,16 +1,17 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { criarPortal } = require('./planilha-falsa.js');
 
-const TODOS = ['Membro', 'Financeiro', 'Gestão de Pessoas', 'Marketing', 'Comercial', 'Esportes', 'Conselho', 'Eventos', 'Presidência'];
-const FIN = ['Financeiro', 'Presidência'], GP = ['Gestão de Pessoas', 'Presidência'];
+const TODOS = ['Membro', 'Diretoria de Financeiro', 'Diretoria de Gestão de Pessoas', 'Diretoria de Marketing', 'Diretoria de Comercial', 'Diretoria de Esportes', 'Diretoria de Conselho', 'Diretoria de Eventos', 'Presidência'];
+const FIN = ['Diretoria de Financeiro', 'Presidência'], GP = ['Diretoria de Gestão de Pessoas', 'Presidência'];
 // Quem o servidor deixa passar em cada ação, mesmo que alguém chame a API por fora do site
 const REGRAS = {
   rbListar: FIN, rbAtualizar: FIN, itSalvar: FIN, vdCancelar: FIN, cpRegistrar: FIN, cpListar: FIN, cpAtualizar: FIN,
   cxListar: FIN, cxSalvar: FIN, cxCancelar: FIN, cxInicio: FIN,
   mbListar: GP, mbSalvar: GP, mbRemover: GP, evListar: GP, evSalvar: GP, evApagar: GP, evPresencas: GP, evMarcar: GP,
-  eu: TODOS, rbConfig: TODOS, rbCriar: TODOS, rbMeus: TODOS, rbReenviar: TODOS, dash: TODOS, itListar: TODOS, vdListar: TODOS, vdRegistrar: TODOS, trocarSenha: TODOS, contaFoto: TODOS
+  eu: TODOS, rbConfig: TODOS, rbCriar: TODOS, rbMeus: TODOS, rbReenviar: TODOS, dash: TODOS, itListar: TODOS, vdListar: TODOS, vdRegistrar: TODOS, trocarSenha: TODOS, contaFoto: TODOS,
+  atvListar: TODOS, atvSalvar: TODOS, atvStatus: TODOS, atvExcluir: TODOS // o que cada um pode em cada atividade está em atividades.test.js
 };
-const CMS = { inicio: ['noticias', ['Marketing', 'Presidência']], eventos: ['agenda', ['Eventos', 'Presidência']], esportes: ['treinos', ['Esportes', 'Presidência']], parcerias: ['parcerias', ['Comercial', 'Presidência']] };
+const CMS = { inicio: ['noticias', ['Diretoria de Marketing', 'Presidência']], eventos: ['agenda', ['Diretoria de Eventos', 'Presidência']], esportes: ['treinos', ['Diretoria de Esportes', 'Presidência']], parcerias: ['parcerias', ['Diretoria de Comercial', 'Presidência']] };
 const PUBLICAS = ['contato', 'login', 'sair', 'esqueci', 'redefinir', 'publico'];
 const negado = r => !r.ok && /não tem acesso/.test(r.erro);
 
@@ -36,13 +37,13 @@ test('cada cargo só acessa o que é dele', () => {
   }
 });
 test('Gestão de Pessoas não mexe na Presidência nem cria presidente', () => {
-  const p = criarPortal(), token = p.entrar('Gestão de Pessoas');
+  const p = criarPortal(), token = p.entrar('Diretoria de Gestão de Pessoas');
   assert.match(p.chamar('mbSalvar', { token, nome: 'X', email: 'x@x.br', senha: '123456', papel: 'Presidência' }).erro, /Só a Presidência/);
   assert.match(p.chamar('mbSalvar', { token, original: 'pres@ateco.br', nome: 'X', email: 'pres@ateco.br', papel: 'Membro' }).erro, /Só a Presidência/);
   assert.match(p.chamar('mbRemover', { token, email: 'pres@ateco.br' }).erro, /Só a Presidência/);
 });
 test('reembolso: Financeiro aprova, só a Presidência paga, e membro só vê o próprio pedido', () => {
-  const p = criarPortal(), membro = p.entrar('Membro'), outro = p.entrar('Conselho'), fin = p.entrar('Financeiro'), pres = p.entrar('Presidência');
+  const p = criarPortal(), membro = p.entrar('Membro'), outro = p.entrar('Diretoria de Conselho'), fin = p.entrar('Diretoria de Financeiro'), pres = p.entrar('Presidência');
   const { protocolo } = p.ok('rbCriar', { token: membro, projeto: 'Geral', categoria: 'Outros', dataDespesa: '2026-12-01', valor: 1500, descricao: 'x', pix: 'p', arquivo: { nome: 'a.pdf', tipo: 'application/pdf', base64: 'eA==' } });
   assert.equal(p.ok('rbMeus', { token: membro }).pedidos.length, 1);
   assert.equal(p.ok('rbMeus', { token: outro }).pedidos.length, 0);
@@ -52,7 +53,7 @@ test('reembolso: Financeiro aprova, só a Presidência paga, e membro só vê o 
   p.ok('rbAtualizar', { token: pres, protocolo, status: 'Pago' });
 });
 test('custo dos itens, lucro e caixa só aparecem para quem cuida das finanças', () => {
-  const p = criarPortal(), fin = p.entrar('Financeiro'), membro = p.entrar('Membro'), mkt = p.entrar('Marketing');
+  const p = criarPortal(), fin = p.entrar('Diretoria de Financeiro'), membro = p.entrar('Membro'), mkt = p.entrar('Diretoria de Marketing');
   p.ok('itSalvar', { token: fin, nome: 'Caneca', preco: 30, custo: 10, estoque: 5 });
   assert.equal(p.ok('itListar', { token: membro }).itens[0].custo, undefined);
   assert.equal(p.ok('dash', { token: membro }).financeiro, false);

@@ -46,7 +46,7 @@ function criarPortal(agora = '2026-12-28T21:30:00-03:00') {
   const relogio = { t: new Date(agora).getTime() };
   class Data extends Date { constructor(...a) { a.length ? super(...a) : super(relogio.t); } static now() { return relogio.t; } static [Symbol.hasInstance](x) { return Object.prototype.toString.call(x) === '[object Date]'; } }
   const ss = { getSheetByName: n => abas[n] || null, insertSheet: n => (abas[n] = new Aba(n)), getId: () => 'P', getUrl: () => 'url' };
-  let arquivos = 0;
+  let arquivos = 0; const cota = { n: 100 };
   const pasta = { getId: () => 'pasta', createFile: () => { const id = 'arq' + (++arquivos); return { getId: () => id, getUrl: () => 'https://drive/' + id, setSharing() {}, setTrashed() {} }; } };
   const caixaRapida = {
     get: k => { const x = cache.get(k); return x && x.fim > relogio.t ? x.v : null; },
@@ -60,12 +60,12 @@ function criarPortal(agora = '2026-12-28T21:30:00-03:00') {
     CacheService: { getScriptCache: () => caixaRapida },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     DriveApp: { createFolder: () => pasta, getFolderById: () => pasta, getFileById: () => ({ setTrashed() {} }), Access: {}, Permission: {} },
-    MailApp: { sendEmail: (para, assunto, corpo) => emails.push(typeof para === 'object' ? para : { to: para, subject: assunto, body: corpo }) },
+    MailApp: { getRemainingDailyQuota: () => cota.n, sendEmail: (para, assunto, corpo) => emails.push(typeof para === 'object' ? para : { to: para, subject: assunto, body: corpo }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'pres@ateco.br' }), getScriptTimeZone: () => FUSO },
     ContentService: { createTextOutput: t => ({ setMimeType: () => t }), MimeType: {} },
     Utilities: {
       sleep() {}, getUuid: () => crypto.randomUUID(), formatDate: (d, tz, f) => formatar(d, f),
-      base64Decode: s => Buffer.from(s, 'base64'), base64Encode: b => Buffer.from(b).toString('base64'), newBlob: () => ({}),
+      base64Decode: s => Buffer.from(s, 'base64'), base64Encode: b => Buffer.from(b).toString('base64'), base64EncodeWebSafe: b => Buffer.from(b).toString('base64url'), newBlob: () => ({}),
       computeDigest: (a, s) => crypto.createHash('sha256').update(s).digest(), DigestAlgorithm: {}, Charset: {}
     }
   };
@@ -75,11 +75,11 @@ function criarPortal(agora = '2026-12-28T21:30:00-03:00') {
   const chamar = (action, dados) => JSON.parse(mundo.doPost({ postData: { contents: JSON.stringify({ action, ...dados }) } }));
   const ok = (action, dados) => { const r = chamar(action, dados); if (!r.ok) throw new Error(action + ': ' + r.erro); return r; };
   /** Cadastra (se preciso) e entra com o cargo pedido. Devolve o token. */
-  const entrar = (papel, nome = papel) => {
+  const entrar = (papel, nome = papel, area = '') => {
     const email = nome.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase() + '@x.br';
-    if (!abas.Membros.d.some(l => l[1] === email)) abas.Membros.appendRow([nome, email, 'segredo1', papel, 'Sim', '', '']);
+    if (!abas.Membros.d.some(l => l[1] === email)) abas.Membros.appendRow([nome, email, 'segredo1', papel, 'Sim', '', '', area]);
     return ok('login', { email, senha: 'segredo1' }).token;
   };
-  return { mundo, abas, emails, logs, chamar, ok, entrar, avancar: minutos => { relogio.t += minutos * 60000; } };
+  return { mundo, abas, cota, emails, logs, chamar, ok, entrar, avancar: minutos => { relogio.t += minutos * 60000; } };
 }
 module.exports = { criarPortal };

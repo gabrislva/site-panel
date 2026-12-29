@@ -3,7 +3,7 @@
  * ------------------------------------------------------
  * TUDO em uma planilha só:
  *   Config | Membros | Avisos | Contatos | Reembolsos | Categorias e projetos |
- *   Itens | Vendas | Compras | Caixa | Eventos | Presenças |
+ *   Itens | Vendas | Compras | Caixa | Eventos | Presenças | Atividades |
  *   Site · Textos | Site · Notícias | Site · Sobre | Site · Eventos | Site · Treinos | Site · Resultados | Site · Parcerias
  *
  * 1) Crie uma planilha nova, abra Extensões > Apps Script e cole este arquivo.
@@ -14,12 +14,13 @@
  * 4) Implantar > Nova implantação > App da Web
  *    (Executar como: Eu | Quem pode acessar: Qualquer pessoa).
  *
- * Cargos (coluna Papel da aba Membros)
- * - Membro, Marketing, Comercial, Esportes, Conselho, Eventos:
- *     pedem reembolso, acompanham e corrigem os próprios pedidos.
- * - Financeiro: + aprova pedidos pendentes.
- * - Gestão de Pessoas: + adiciona, edita e exclui membros (menos a Presidência).
- * - Presidência: tudo — paga, recusa, pede revisão e gerencia todos os membros.
+ * Cargos (coluna Papel da aba Membros) e áreas (coluna Área)
+ * - Membro: participa de uma área. Pede reembolso, vende e move as atividades da área.
+ * - Diretoria de <área>: + cria atividades para qualquer área, e ainda:
+ *     Financeiro aprova reembolsos e cuida de estoque, compras e caixa;
+ *     Gestão de Pessoas cuida de membros e eventos internos;
+ *     Marketing, Comercial, Esportes e Eventos editam as próprias páginas do site.
+ * - Presidência: tudo.
  *
  * Fluxo do reembolso
  *   Pendente --(Financeiro aprova)--> Aprovado --(Presidência)--> Pago
@@ -28,10 +29,12 @@
  */
 
 const ABAS = { config: 'Config', membros: 'Membros', avisos: 'Avisos', contatos: 'Contatos' };
-const COL_MEMBROS = ['Nome', 'E-mail', 'Senha', 'Papel', 'Ativo', 'Último acesso', 'Foto'];
-const M = { nome: 0, email: 1, senha: 2, papel: 3, ativo: 4, acesso: 5, foto: 6 };
-const PRES = 'Presidência', GP = 'Gestão de Pessoas', FIN = 'Financeiro';
-const PAPEIS = ['Membro', FIN, GP, 'Marketing', 'Comercial', 'Esportes', 'Conselho', 'Eventos', PRES];
+const COL_MEMBROS = ['Nome', 'E-mail', 'Senha', 'Papel', 'Ativo', 'Último acesso', 'Foto', 'Área'];
+const M = { nome: 0, email: 1, senha: 2, papel: 3, ativo: 4, acesso: 5, foto: 6, area: 7 };
+const AREAS = ['Financeiro', 'Gestão de Pessoas', 'Marketing', 'Comercial', 'Esportes', 'Conselho', 'Eventos'];
+const diretoria_ = area => 'Diretoria de ' + area;
+const PRES = 'Presidência', GP = diretoria_('Gestão de Pessoas'), FIN = diretoria_('Financeiro');
+const PAPEIS = ['Membro'].concat(AREAS.map(diretoria_), [PRES]);
 const APROVA = [FIN, PRES];          // aprovam reembolsos pendentes
 const GERE_MEMBROS = [PRES, GP];     // adicionam, editam e excluem membros
 const FOTO_MAX_KB = 600;
@@ -112,11 +115,12 @@ function configurar() {
   lista(mem.getRange('D2:D'), PAPEIS);
   lista(mem.getRange('E2:E'), ['Sim', 'Não']);
   mem.getRange('C2:C').setNumberFormat('@');
-  mem.getRange('H1').setValue('').setBackground(null);
-  mem.getRange('I1').setValue('Papel: Financeiro aprova reembolsos · Gestão de Pessoas gerencia membros · Presidência faz tudo · os demais cargos pedem reembolso. Ativo = Não bloqueia o acesso. Foto: preenchida pelo portal.').setFontColor('#666').setFontWeight('normal').setBackground(null);
-  // Nomes antigos de papel: Admin → Presidência, Aprovador → Financeiro
+  lista(mem.getRange('H2:H'), AREAS);
+  mem.getRange('I1').setValue('Papel: Membro participa de uma área; Diretoria cuida da área dela; Presidência faz tudo. Área: escolha para quem é Membro; para as diretorias, o portal preenche. Ativo = Não bloqueia o acesso. Foto: preenchida pelo portal.').setFontColor('#666').setFontWeight('normal').setBackground(null);
+  // Nomes antigos de papel: Admin → Presidência, Aprovador e Financeiro → Diretoria de Financeiro, Marketing → Diretoria de Marketing…
   const papeis = mem.getRange(2, M.papel + 1, Math.max(mem.getLastRow() - 1, 1), 1);
   papeis.setValues(papeis.getValues().map(r => [r[0] ? papelNome_(r[0]) : r[0]]));
+  membros_().forEach(x => { const a = area_(x.r); if (String(x.r[M.area] || '') !== a) mem.getRange(x.linha, M.area + 1).setValue(a); });
 
   let av = ss.getSheetByName(ABAS.avisos);
   if (!av) {
@@ -147,6 +151,7 @@ function configurar() {
   configurarEstoque_(ss, cab);
   configurarCaixa_(ss, cab, lista);
   configurarEventos_(ss, cab);
+  configurarAtividades_(ss, cab, lista);
   configurarSite_(ss, cab, lista);
 
   const props = PropertiesService.getScriptProperties();
@@ -162,7 +167,7 @@ function configurar() {
 
 /* ------------------------------------------------------------- roteador */
 
-function doGet() { return json_({ ok: true, servico: 'portal', versao: 'caixa-e-senha-1' }); }
+function doGet() { return json_({ ok: true, servico: 'portal', versao: 'atividades-1' }); }
 
 function doPost(e) {
   try {
@@ -175,6 +180,7 @@ function doPost(e) {
       dash: dash_, itListar: itListar_, itSalvar: itSalvar_, vdRegistrar: vdRegistrar_, vdListar: vdListar_, vdCancelar: vdCancelar_,
       cpRegistrar: cpRegistrar_, cpListar: cpListar_, cpAtualizar: cpAtualizar_,
       cxListar: cxListar_, cxSalvar: cxSalvar_, cxCancelar: cxCancelar_, cxInicio: cxInicio_,
+      atvListar: atvListar_, atvSalvar: atvSalvar_, atvStatus: atvStatus_, atvExcluir: atvExcluir_,
       evListar: evListar_, evSalvar: evSalvar_, evApagar: evApagar_, evPresencas: evPresencas_, evMarcar: evMarcar_,
       publico: publico_, cmsPagina: cmsPagina_, cmsSalvar: cmsSalvar_, cmsExcluir: cmsExcluir_, cmsTextos: cmsTextos_
     };
@@ -222,14 +228,21 @@ function acharMembro_(email) {
 }
 function ativo_(r) { return String(r[M.ativo] || 'Sim').trim().toLowerCase() !== 'não' && String(r[M.ativo]).trim().toLowerCase() !== 'nao'; }
 function chave_(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
-/** Nome oficial do papel; aceita nomes antigos (Admin, Aprovador) e variações de acento/maiúscula. */
+/** Nome oficial do papel; aceita nomes antigos (Admin, Aprovador, Marketing…) e variações de acento/maiúscula. */
 function papelNome_(v) {
   const k = chave_(v);
   if (k === 'admin' || k === 'presidente') return PRES;
   if (k === 'aprovador') return FIN;
+  const antiga = AREAS.find(a => chave_(a) === k);
+  if (antiga) return diretoria_(antiga);
   return PAPEIS.find(p => chave_(p) === k) || 'Membro';
 }
 function papel_(r) { return papelNome_(r[M.papel] || 'Membro'); }
+function ehDiretoria_(papel) { return AREAS.some(a => diretoria_(a) === papel); }
+function areaNome_(v) { return AREAS.find(a => chave_(a) === chave_(v)) || ''; }
+/** Área da pessoa: a da diretoria, a escolhida no cadastro (Membro) ou nenhuma (Presidência). */
+function areaDe_(papel, area) { return papel === PRES ? '' : AREAS.find(a => diretoria_(a) === papel) || areaNome_(area); }
+function area_(r) { return areaDe_(papel_(r), r[M.area]); }
 function emailsPorPapel_(papeis) {
   return membros_().filter(x => ativo_(x.r) && papeis.indexOf(papel_(x.r)) >= 0).map(x => String(x.r[M.email]).trim());
 }
@@ -238,7 +251,7 @@ function avisar_(para, assunto, corpo) {
   if (!lista.length) return;
   try { MailApp.sendEmail(lista.join(','), assunto, corpo); } catch (e) { /* cota de e-mail: segue sem aviso */ }
 }
-function perfil_(r) { return { nome: String(r[M.nome] || ''), email: String(r[M.email]).trim().toLowerCase(), papel: papel_(r), foto: String(r[M.foto] || '') }; }
+function perfil_(r) { return { nome: String(r[M.nome] || ''), email: String(r[M.email]).trim().toLowerCase(), papel: papel_(r), area: area_(r), foto: String(r[M.foto] || '') }; }
 
 function erroSessao_() { const e = new Error('Sua sessão expirou. Entre de novo.'); e.sessao = 'expirada'; return e; }
 
@@ -569,11 +582,11 @@ function rbAtualizar_(b) {
 function mbListar_(b) {
   const p = sessao_(b.token, GERE_MEMBROS);
   const lista = membros_().map(x => ({
-    nome: String(x.r[M.nome] || ''), email: String(x.r[M.email]).trim().toLowerCase(), papel: papel_(x.r),
+    nome: String(x.r[M.nome] || ''), email: String(x.r[M.email]).trim().toLowerCase(), papel: papel_(x.r), area: area_(x.r),
     ativo: ativo_(x.r), ultimoAcesso: fmt_(x.r[M.acesso]), foto: String(x.r[M.foto] || ''),
     voce: String(x.r[M.email]).trim().toLowerCase() === p.email
   })).sort((a, c) => a.nome.localeCompare(c.nome));
-  return { ok: true, membros: lista, papeis: PAPEIS };
+  return { ok: true, membros: lista, papeis: PAPEIS, areas: AREAS };
 }
 
 /** Garante que sempre sobra pelo menos uma pessoa ativa na Presidência. */
@@ -639,19 +652,20 @@ function mbSalvar_(b) {
     const linha = existente ? existente.linha : aba.getLastRow() + 1;
     const atual = existente ? existente.r.slice(0, COL_MEMBROS.length) : new Array(COL_MEMBROS.length).fill('');
     while (atual.length < COL_MEMBROS.length) atual.push('');
-    atual[M.nome] = nome; atual[M.email] = email; atual[M.papel] = papel; atual[M.ativo] = ativo ? 'Sim' : 'Não';
+    atual[M.nome] = nome; atual[M.email] = email; atual[M.papel] = papel; atual[M.area] = areaDe_(papel, b.area); atual[M.ativo] = ativo ? 'Sim' : 'Não';
     if (senha) atual[M.senha] = senha;
     if (b.removerFoto) { apagarFoto_(atual[M.foto]); atual[M.foto] = ''; }
     else if (b.foto) atual[M.foto] = salvarFoto_(b.foto, email, atual[M.foto]);
     aba.getRange(linha, M.senha + 1).setNumberFormat('@');
     aba.getRange(linha, 1, 1, COL_MEMBROS.length).setValues([atual]);
+    if (existente && original !== email) atvTrocarEmail_(original, email); // as atividades seguem com a pessoa
     if (existente && original === p.email) guardarSessao_(b.token, atual); // mudou os próprios dados: continua conectado
 
     if (b.enviarEmail && senha) {
       const cfg = lerConfig_();
       avisar_(email, (existente ? 'Seu acesso foi atualizado — ' : 'Bem-vindo à Área do membro — ') + cfg.nome,
         'Olá, ' + nome.split(' ')[0] + '!\n\n' + (existente ? 'Seu acesso à Área do membro foi atualizado.' : 'Você agora tem acesso à Área do membro.') +
-        '\n\nCargo: ' + papel + '\nE-mail: ' + email + '\nSenha: ' + senha + (cfg.link ? '\nLink: ' + cfg.link : '') +
+        '\n\nCargo: ' + papel + (atual[M.area] && !ehDiretoria_(papel) ? '\nÁrea: ' + atual[M.area] : '') + '\nE-mail: ' + email + '\nSenha: ' + senha + (cfg.link ? '\nLink: ' + cfg.link : '') +
         '\n\nDepois de entrar, troque a senha em "Minha conta".');
     }
     return { ok: true };
@@ -1291,6 +1305,189 @@ function presencaResumo_(meuEmail) {
   return { ranking, eu: { presencas: eu.presencas, faltas: eu.faltas, justificadas: eu.justificadas } };
 }
 
+/* =====================================================================
+   QUADRO DE ATIVIDADES
+   Presidência e diretorias criam para qualquer área ou pessoa. Cada área
+   recebe o próprio cartão, com status próprio.
+   ===================================================================== */
+
+const ABA_ATV = 'Atividades';
+const COL_ATV = ['ID', 'Nome', 'Descrição', 'Prazo', 'Área', 'Responsáveis (e-mails)', 'Status', 'Criado por', 'E-mail de quem criou', 'Criado em', 'Concluída em', 'Histórico'];
+const T = { id: 0, nome: 1, desc: 2, prazo: 3, area: 4, resp: 5, status: 6, por: 7, email: 8, em: 9, concluida: 10, hist: 11 };
+const ATV_STATUS = ['Pendente', 'Em andamento', 'Concluída'];
+
+function configurarAtividades_(ss, cab, lista) {
+  let a = ss.getSheetByName(ABA_ATV); if (!a) a = ss.insertSheet(ABA_ATV);
+  cab(a, COL_ATV); a.setFrozenRows(1);
+  a.getRange('B2:C').setNumberFormat('@');
+  lista(a.getRange(2, T.area + 1, 999, 1), AREAS);
+  lista(a.getRange(2, T.status + 1, 999, 1), ATV_STATUS);
+}
+
+function atvLinhas_() {
+  return abaEst_(ABA_ATV).getDataRange().getValues().slice(1).map((r, i) => ({ linha: i + 2, r })).filter(x => x.r[T.id]);
+}
+function atvEmails_(r) { return String(r[T.resp] || '').toLowerCase().split(/[,;\s]+/).filter(Boolean); }
+/** Identificador que vai para o navegador no lugar do e-mail da pessoa. */
+function idPessoa_(email) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'pessoa:' + email, Utilities.Charset.UTF_8)).slice(0, 16);
+}
+function atvPessoas_() {
+  return membros_().filter(x => ativo_(x.r)).map(x => { const p = perfil_(x.r); p.id = idPessoa_(p.email); return p; });
+}
+
+/** O que a pessoa p pode fazer com a atividade r. */
+function atvPode_(p, r) {
+  const coordena = p.papel === PRES || ehDiretoria_(p.papel), daArea = !!p.area && p.area === String(r[T.area]);
+  const editar = p.papel === PRES || (ehDiretoria_(p.papel) && String(r[T.email]).toLowerCase() === p.email);
+  const minha = atvEmails_(r).indexOf(p.email) >= 0;
+  return {
+    ver: coordena || daArea || minha,
+    mudar: editar || daArea || minha,                       // status
+    editar,                                                 // nome, descrição, prazo, responsáveis e excluir
+    designar: editar || (ehDiretoria_(p.papel) && daArea)   // a diretoria escolhe quem da área dela faz
+  };
+}
+function atvObj_(p, r, porEmail) {
+  const pode = atvPode_(p, r), emails = atvEmails_(r);
+  return {
+    id: String(r[T.id]), nome: String(r[T.nome]), descricao: String(r[T.desc] || ''), prazo: dia_(r[T.prazo]), area: String(r[T.area] || ''),
+    status: ATV_STATUS.indexOf(r[T.status]) >= 0 ? r[T.status] : 'Pendente', por: String(r[T.por] || ''), criadaEm: fmt_(r[T.em]), concluidaEm: fmt_(r[T.concluida]),
+    historico: String(r[T.hist] || ''), responsaveis: emails.map(e => porEmail[e]).filter(Boolean).map(x => ({ id: x.id, nome: x.nome, area: x.area, foto: x.foto })),
+    minha: emails.indexOf(p.email) >= 0, pode: { mudar: pode.mudar, editar: pode.editar, designar: pode.designar }
+  };
+}
+
+function atvListar_(b) {
+  const p = sessao_(b.token), pessoas = atvPessoas_(), porEmail = {};
+  pessoas.forEach(x => { porEmail[x.email] = x; });
+  const coordena = p.papel === PRES || ehDiretoria_(p.papel);
+  return {
+    ok: true, area: p.area, areas: AREAS, podeCriar: coordena,
+    atividades: atvLinhas_().filter(x => atvPode_(p, x.r).ver).map(x => atvObj_(p, x.r, porEmail)),
+    // Só quem designa recebe a lista de pessoas, e sem os e-mails
+    pessoas: coordena ? pessoas.map(x => ({ id: x.id, nome: x.nome, papel: x.papel, area: x.area, foto: x.foto })).sort((a, c) => a.nome.localeCompare(c.nome)) : []
+  };
+}
+
+/**
+ * Sem id: cria um cartão por área escolhida, mais um para as pessoas que não são dessas áreas.
+ * Com id: edita. A diretoria que só recebeu a atividade muda apenas os responsáveis da própria área.
+ */
+function atvSalvar_(b) {
+  const p = sessao_(b.token), todas = atvPessoas_(), avisos = [];
+  const ids = Array.isArray(b.pessoas) ? b.pessoas : [], escolhidas = todas.filter(x => ids.indexOf(x.id) >= 0);
+  const nome = txt_(b.nome, 120), desc = txt_(b.descricao, 2000), prazo = dia_(b.prazo);
+  const validar = () => { if (!nome) throw new Error('Informe o nome da atividade.'); if (!prazo) throw new Error('Informe o prazo.'); };
+  const criados = [];
+
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const aba = abaEst_(ABA_ATV);
+    if (b.id) {
+      const x = atvLinhas_().find(y => String(y.r[T.id]) === String(b.id));
+      if (!x || !atvPode_(p, x.r).ver) throw new Error('Atividade não encontrada. Atualize o quadro.');
+      const pode = atvPode_(p, x.r), antes = atvEmails_(x.r), r = x.r.slice(0, COL_ATV.length);
+      if (!pode.designar) throw new Error('Só a Presidência, quem criou ou a diretoria da área pode alterar esta atividade.');
+      let depois = escolhidas.map(y => y.email);
+      if (pode.editar) {
+        validar();
+        if (prazo !== dia_(r[T.prazo]) && prazo < hoje_()) throw new Error('O novo prazo não pode estar no passado.');
+        r[T.nome] = nome; r[T.desc] = desc; r[T.prazo] = prazo;
+      } else {
+        // Mantém quem é de outra área e troca só os da área desta diretoria
+        const area = {}; todas.forEach(y => { area[y.email] = y.area; });
+        depois = antes.filter(e => area[e] !== p.area).concat(escolhidas.filter(y => y.area === p.area).map(y => y.email));
+      }
+      if (!depois.length && !r[T.area]) throw new Error('Escolha pelo menos uma pessoa.');
+      r[T.resp] = depois.join(', ');
+      r[T.hist] = (String(r[T.hist] || '') + '\n' + agora_() + ' — ' + (pode.editar ? 'Editada' : 'Responsáveis alterados') + ' por ' + p.nome).trim();
+      aba.getRange(x.linha, 1, 1, COL_ATV.length).setValues([r]);
+      const dados = { nome: String(r[T.nome]), desc: String(r[T.desc] || ''), prazo: dia_(r[T.prazo]) };
+      escolhidas.filter(y => depois.indexOf(y.email) >= 0 && antes.indexOf(y.email) < 0).forEach(y => avisos.push({ pessoa: y, area: '', dados }));
+      criados.push(String(b.id));
+    } else {
+      if (p.papel !== PRES && !ehDiretoria_(p.papel)) throw new Error('Só a Presidência e as diretorias podem criar atividades.');
+      validar();
+      if (prazo < hoje_()) throw new Error('O prazo não pode estar no passado.');
+      const areas = AREAS.filter(a => Array.isArray(b.areas) && b.areas.indexOf(a) >= 0);
+      if (!areas.length && !escolhidas.length) throw new Error('Escolha pelo menos uma área ou pessoa.');
+      const cartoes = areas.map(a => ({ area: a, pessoas: escolhidas.filter(x => x.area === a) }));
+      const avulsas = escolhidas.filter(x => areas.indexOf(x.area) < 0);
+      if (avulsas.length) cartoes.push({ area: '', pessoas: avulsas });
+      cartoes.forEach(c => {
+        const id = proximoId_(aba, 'AT-' + hoje_().slice(0, 4) + '-', 4), r = new Array(COL_ATV.length).fill('');
+        r[T.id] = id; r[T.nome] = nome; r[T.desc] = desc; r[T.prazo] = prazo; r[T.area] = c.area; r[T.resp] = c.pessoas.map(x => x.email).join(', ');
+        r[T.status] = 'Pendente'; r[T.por] = p.nome; r[T.email] = p.email; r[T.em] = new Date(); r[T.hist] = agora_() + ' — Criada por ' + p.nome;
+        aba.appendRow(r); criados.push(id);
+        const dados = { nome: String(b.nome).trim(), desc: String(b.descricao || '').trim(), prazo };
+        todas.filter(x => c.pessoas.indexOf(x) >= 0 || (c.area && x.area === c.area))
+          .forEach(x => avisos.push({ pessoa: x, area: c.pessoas.indexOf(x) >= 0 ? '' : c.area, dados }));
+      });
+    }
+  } finally { lock.releaseLock(); }
+  // Fora da trava: enviar e-mail demora e não pode segurar os outros membros
+  return { ok: true, ids: criados, avisos: atvAvisar_(p, avisos) };
+}
+
+/** Um e-mail por pessoa, para ninguém ver o endereço dos outros. Quem designou não recebe aviso de si mesmo. */
+function atvAvisar_(autor, avisos) {
+  const lista = avisos.filter(a => a.pessoa.email !== autor.email), cfg = lerConfig_(), base = cfg.link.split('#')[0];
+  let cota = 0, enviados = 0; try { cota = MailApp.getRemainingDailyQuota(); } catch (e) { }
+  // Se a cota do dia não der para todos, quem foi designado pelo nome vem primeiro
+  lista.sort((a, c) => (a.area ? 1 : 0) - (c.area ? 1 : 0)).forEach(a => {
+    if (enviados >= cota) return;
+    try {
+      MailApp.sendEmail(a.pessoa.email, (a.area ? 'Nova atividade para a área ' + a.area : 'Nova atividade para você') + ': ' + a.dados.nome.replace(/\s+/g, ' '),
+        'Olá, ' + a.pessoa.nome.split(' ')[0] + '!\n\n' + autor.nome + (a.area ? ' designou uma atividade para a sua área, ' + a.area + '.' : ' designou uma atividade para você.') +
+        '\n\nAtividade: ' + a.dados.nome + '\nPrazo: ' + a.dados.prazo.split('-').reverse().join('/') + (a.dados.desc ? '\n\n' + a.dados.desc : '') +
+        '\n\nAcompanhe e mude o status no quadro de atividades' + (base ? ':\n' + base + '#atividades' : ', na Área do membro.'));
+      enviados++;
+    } catch (e) { console.error('Aviso de atividade não enviado: ' + e.message); }
+  });
+  return { total: lista.length, enviados };
+}
+
+function atvStatus_(b) {
+  const p = sessao_(b.token);
+  if (ATV_STATUS.indexOf(b.status) < 0) throw new Error('Status inválido.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const x = atvLinhas_().find(y => String(y.r[T.id]) === String(b.id));
+    if (!x || !atvPode_(p, x.r).ver) throw new Error('Atividade não encontrada. Atualize o quadro.');
+    if (!atvPode_(p, x.r).mudar) throw new Error('Só quem participa da atividade pode mudar o status.');
+    if (x.r[T.status] !== b.status) {
+      const hist = (String(x.r[T.hist] || '') + '\n' + agora_() + ' — ' + b.status + ' por ' + p.nome).trim();
+      const aba = abaEst_(ABA_ATV);
+      aba.getRange(x.linha, T.status + 1).setValue(b.status);
+      aba.getRange(x.linha, T.concluida + 1, 1, 2).setValues([[b.status === 'Concluída' ? new Date() : '', hist]]);
+    }
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
+function atvExcluir_(b) {
+  const p = sessao_(b.token);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const x = atvLinhas_().find(y => String(y.r[T.id]) === String(b.id));
+    if (!x || !atvPode_(p, x.r).ver) throw new Error('Atividade não encontrada. Atualize o quadro.');
+    if (!atvPode_(p, x.r).editar) throw new Error('Só a Presidência ou quem criou pode excluir esta atividade.');
+    abaEst_(ABA_ATV).deleteRow(x.linha);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
+/** Membro mudou de e-mail: atualiza as atividades dele. */
+function atvTrocarEmail_(de, para) {
+  const aba = aba_(ABA_ATV); if (!aba) return;
+  atvLinhas_().forEach(x => {
+    const emails = atvEmails_(x.r);
+    if (emails.indexOf(de) >= 0) aba.getRange(x.linha, T.resp + 1).setValue(emails.map(e => e === de ? para : e).join(', '));
+    if (String(x.r[T.email]).toLowerCase() === de) aba.getRange(x.linha, T.email + 1).setValue(para);
+  });
+}
+
 /* ------------------------------------------------- importação (opcional) */
 
 /**
@@ -1329,7 +1526,7 @@ function importarReembolsosAntigos() {
    Páginas públicas leem daqui pela ação "publico". Enquanto uma lista
    nunca foi editada pelo painel, o site continua usando o conteudo.js.
    ===================================================================== */
-const MKT = 'Marketing', COM = 'Comercial', ESP = 'Esportes', EVT = 'Eventos';
+const MKT = diretoria_('Marketing'), COM = diretoria_('Comercial'), ESP = diretoria_('Esportes'), EVT = diretoria_('Eventos');
 const SITE_FOTO_MAX_KB = 2500;
 
 // Grupos do painel: quem edita cada página

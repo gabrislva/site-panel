@@ -28,4 +28,4 @@ function reduzirFoto(file) {
     img.src = url;
   });
 }
-const classePapel = p => 'papel-' + String(p).normalize('NFD').replace(/[^\w]/g, '');
+const classePapel = p => 'papel-' + String(p).replace('Diretoria de ', '').normalize('NFD').replace(/[^\w]/g, '');

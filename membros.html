@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=9">
+<link rel="stylesheet" href="assets/styles.css?v=10">
 </head>
 <body data-pagina="membros">
 <div id="topo"></div>
@@ -64,19 +64,20 @@
     <button type="button" class="lado-toggle" id="lado-toggle" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Área do membro</span><b id="lado-atual"></b></button>
     <div class="quem"><span id="p-foto"></span><span class="papel-chip" id="p-papel"></span><b id="p-nome"></b><span class="nota" id="p-email"></span></div>
     <button type="button" data-aba="inicio"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Início</button>
+    <button type="button" data-aba="atividades"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="10" rx="1"/><rect x="16" y="4" width="5" height="13" rx="1"/></svg>Quadro de atividades</button>
     <button type="button" data-aba="novo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Pedir reembolso</button>
     <button type="button" data-aba="meus"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Meus pedidos</button>
     <button type="button" data-aba="vendas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>Vendas</button>
-    <button type="button" data-aba="estoque" data-papeis="Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Estoque</button>
-    <button type="button" data-aba="compras" data-papeis="Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/></svg>Compras</button>
-    <button type="button" data-aba="caixa" data-papeis="Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h3"/></svg>Fluxo de caixa</button>
-    <button type="button" data-aba="aprovar" data-papeis="Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Gerenciar reembolsos</button>
-    <button type="button" data-aba="eventos" data-papeis="Presidência,Gestão de Pessoas" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8.5 15l2.5 2.5 4.5-5"/></svg>Eventos internos</button>
-    <button type="button" data-aba="site-inicio" data-papeis="Presidência,Marketing" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="7" cy="6.5" r=".6"/></svg>Site: Início e Sobre</button>
-    <button type="button" data-aba="site-eventos" data-papeis="Presidência,Eventos" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-12 4 12M5.5 15.5h5"/><path d="M15 4l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5L12 12.5l.6-3-2.2-2 3-.5z"/></svg>Site: Eventos</button>
-    <button type="button" data-aba="site-esportes" data-papeis="Presidência,Esportes" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Site: Esportes</button>
-    <button type="button" data-aba="site-parcerias" data-papeis="Presidência,Comercial" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13l3 3 6-6"/><path d="M3 12l4-4 3 1 4-3 7 6-8 8-3-1z"/></svg>Site: Parcerias</button>
-    <button type="button" data-aba="membros" data-papeis="Presidência,Gestão de Pessoas" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.2 2.6 3.6 5.5"/></svg>Membros</button>
+    <button type="button" data-aba="estoque" data-papeis="Diretoria de Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Estoque</button>
+    <button type="button" data-aba="compras" data-papeis="Diretoria de Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h12L22 7H6"/></svg>Compras</button>
+    <button type="button" data-aba="caixa" data-papeis="Diretoria de Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h3"/></svg>Fluxo de caixa</button>
+    <button type="button" data-aba="aprovar" data-papeis="Diretoria de Financeiro,Presidência" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Gerenciar reembolsos</button>
+    <button type="button" data-aba="eventos" data-papeis="Presidência,Diretoria de Gestão de Pessoas" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8.5 15l2.5 2.5 4.5-5"/></svg>Eventos internos</button>
+    <button type="button" data-aba="site-inicio" data-papeis="Presidência,Diretoria de Marketing" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="7" cy="6.5" r=".6"/></svg>Site: Início e Sobre</button>
+    <button type="button" data-aba="site-eventos" data-papeis="Presidência,Diretoria de Eventos" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-12 4 12M5.5 15.5h5"/><path d="M15 4l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5L12 12.5l.6-3-2.2-2 3-.5z"/></svg>Site: Eventos</button>
+    <button type="button" data-aba="site-esportes" data-papeis="Presidência,Diretoria de Esportes" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>Site: Esportes</button>
+    <button type="button" data-aba="site-parcerias" data-papeis="Presidência,Diretoria de Comercial" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13l3 3 6-6"/><path d="M3 12l4-4 3 1 4-3 7 6-8 8-3-1z"/></svg>Site: Parcerias</button>
+    <button type="button" data-aba="membros" data-papeis="Presidência,Diretoria de Gestão de Pessoas" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.2 2.6 3.6 5.5"/></svg>Membros</button>
     <button type="button" data-aba="conta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Minha conta</button>
     <button type="button" class="sair" id="b-sair"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>Sair</button>
   </nav>
@@ -118,11 +119,28 @@
         </section>
 
         <div class="atalhos">
+          <button class="atalho" type="button" data-ir="atividades"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="10" rx="1"/><rect x="16" y="4" width="5" height="13" rx="1"/></svg></span><b>Quadro de atividades</b><span>Veja o que está com a sua área e com você.</span></button>
           <button class="atalho" type="button" data-ir="vendas"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></span><b>Registrar venda</b><span>Vendeu um produto? Lance aqui e o estoque atualiza.</span></button>
           <button class="atalho" type="button" data-ir="novo"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>Pedir reembolso</b><span>Pagou algo pela instituição? Envie o comprovante.</span></button>
           <button class="atalho" type="button" data-ir="meus"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><b>Meus pedidos</b><span>Veja o status dos seus reembolsos.</span></button>
-          <button class="atalho" type="button" data-ir="aprovar" data-papeis="Financeiro,Presidência" hidden><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Gerenciar reembolsos</b><span id="at-pend">Pedidos esperando você.</span></button>
+          <button class="atalho" type="button" data-ir="aprovar" data-papeis="Diretoria de Financeiro,Presidência" hidden><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>Gerenciar reembolsos</b><span id="at-pend">Pedidos esperando você.</span></button>
         </div>
+      </div>
+    </section>
+
+    <!-- Quadro de atividades (todos) -->
+    <section data-painel="atividades" hidden>
+      <div class="painel">
+        <div class="painel-head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
+          <div style="display:grid;gap:6px"><span class="eyebrow">Equipe</span><h2>Quadro de atividades</h2><p class="nota" id="at-dica"></p></div>
+          <div class="acoes"><button class="btn sec peq" id="at-atualizar" type="button">Atualizar</button><button class="btn peq" id="at-novo" type="button" hidden>+ Nova atividade</button></div>
+        </div>
+        <div id="at-aviso" class="aviso" hidden role="status"></div>
+        <div class="filtros">
+          <select id="at-area" aria-label="Área"></select>
+          <input id="at-busca" type="search" placeholder="Buscar atividade ou pessoa" aria-label="Buscar atividade">
+        </div>
+        <div class="quadro" id="at-quadro"></div>
       </div>
     </section>
 
@@ -326,11 +344,11 @@
           <div style="display:grid;gap:6px"><span class="eyebrow">Gestão de pessoas</span><h2>Membros</h2><p class="nota">Quem pode entrar na Área do membro, o cargo e a foto de cada um.</p></div>
           <div class="acoes"><button class="btn sec peq" id="mb-atualizar" type="button">Atualizar</button><button class="btn peq" id="mb-novo" type="button">+ Adicionar membro</button></div>
         </div>
-        <div class="filtros"><input id="mb-busca" type="search" placeholder="Buscar por nome, e-mail ou cargo" aria-label="Buscar membro"></div>
+        <div class="filtros"><input id="mb-busca" type="search" placeholder="Buscar por nome, e-mail, cargo ou área" aria-label="Buscar membro"></div>
         <div id="mb-erro" class="aviso erro" hidden role="alert"></div>
         <div class="tabela-wrap">
           <table>
-            <thead><tr><th>Nome</th><th>E-mail</th><th>Cargo</th><th>Acesso</th><th>Último acesso</th><th><span class="sr">Ações</span></th></tr></thead>
+            <thead><tr><th>Nome</th><th>E-mail</th><th>Cargo</th><th>Área</th><th>Acesso</th><th>Último acesso</th><th><span class="sr">Ações</span></th></tr></thead>
             <tbody id="mb-linhas"></tbody>
           </table>
           <div class="vazio" id="mb-vazio" hidden></div>
@@ -377,6 +395,33 @@
     <div id="d-erro" class="aviso erro" hidden role="alert"></div>
     <div class="acoes" id="d-acoes"></div>
   </div>
+</dialog>
+
+<dialog id="dlg-atv" aria-labelledby="av-titulo">
+  <div class="det">
+    <header><div style="display:grid;gap:6px"><span class="nota mono" id="av-id"></span><h2 id="av-titulo"></h2></div><button class="fechar" id="av-fechar" type="button" aria-label="Fechar">×</button></header>
+    <p id="av-desc" class="av-desc"></p>
+    <dl id="av-dados"></dl>
+    <div class="campo" id="av-bloco-status"><label for="av-status">Status</label><select id="av-status"></select></div>
+    <div><div class="eyebrow" style="margin-bottom:6px">Histórico</div><div class="historico" id="av-hist"></div></div>
+    <div id="av-erro" class="aviso erro" hidden role="alert"></div>
+    <div class="acoes" style="justify-content:space-between"><button class="btn-excluir" id="av-excluir" type="button">Excluir atividade</button><button class="btn peq" id="av-editar" type="button"></button></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-atv-form" class="largo-dlg" aria-labelledby="af-titulo">
+  <form class="det" id="f-atv" novalidate>
+    <header><h2 id="af-titulo"></h2><button class="fechar" id="af-fechar" type="button" aria-label="Fechar">×</button></header>
+    <div class="grade" id="af-campos">
+      <div class="campo inteiro"><label for="af-nome">Nome da atividade</label><input id="af-nome" maxlength="120" placeholder="Ex.: Divulgar a festa de calouros"></div>
+      <div class="campo inteiro"><label for="af-desc">Descrição</label><textarea id="af-desc" maxlength="2000" placeholder="O que precisa ser feito e como saber que terminou."></textarea></div>
+      <div class="campo"><label for="af-prazo">Prazo</label><input id="af-prazo" type="date"></div>
+    </div>
+    <fieldset class="escolhas" id="af-bloco-areas"><legend>Áreas</legend><p class="nota">Cada área recebe o próprio cartão, com status separado. Todos os membros dela são avisados por e-mail.</p><div class="opcoes" id="af-areas"></div></fieldset>
+    <fieldset class="escolhas"><legend id="af-pessoas-rot">Pessoas responsáveis (opcional)</legend><p class="nota" id="af-pessoas-dica"></p><input id="af-busca" type="search" placeholder="Buscar pessoa ou área" aria-label="Buscar pessoa"><div class="opcoes rolagem" id="af-pessoas"></div></fieldset>
+    <div id="af-erro" class="aviso erro" hidden role="alert"></div>
+    <div class="acoes" style="justify-content:flex-end"><button class="btn" id="af-salvar" type="submit"></button></div>
+  </form>
 </dialog>
 
 <dialog id="dlg-caixa" aria-labelledby="cx-titulo">
@@ -488,7 +533,10 @@
       <div class="campo"><label for="m-papel">Cargo</label>
         <select id="m-papel"></select>
         <span class="dica" id="m-papel-dica"></span></div>
-      <div class="campo"><label for="m-ativo">Acesso</label>
+      <div class="campo"><label for="m-area">Área</label>
+        <select id="m-area"></select>
+        <span class="dica" id="m-area-dica"></span></div>
+      <div class="campo inteiro"><label for="m-ativo">Acesso</label>
         <select id="m-ativo"><option value="sim">Ativo (pode entrar)</option><option value="nao">Bloqueado</option></select></div>
       <div class="campo inteiro"><label for="m-senha" id="m-senha-rot">Senha</label>
         <div class="filtros"><input id="m-senha" autocomplete="off" placeholder="Mínimo 6 caracteres"><button class="btn sec peq" id="m-gerar" type="button" style="flex:0 0 auto">Gerar senha</button></div>
@@ -504,24 +552,25 @@
 </dialog>
 
 <footer id="rodape"></footer>
-<script src="config.js?v=9"></script>
-<script src="conteudo.js?v=9"></script>
-<script src="assets/util.js?v=9"></script>
-<script src="assets/api.js?v=9"></script>
-<script src="assets/site.js?v=9"></script>
-<script src="assets/membros/nucleo.js?v=9"></script>
-<script src="assets/membros/fotos.js?v=9"></script>
-<script src="assets/membros/reembolsos.js?v=9"></script>
-<script src="assets/membros/membros.js?v=9"></script>
-<script src="assets/membros/conta.js?v=9"></script>
-<script src="assets/membros/inicio.js?v=9"></script>
-<script src="assets/membros/conteudo-site.js?v=9"></script>
-<script src="assets/membros/eventos.js?v=9"></script>
-<script src="assets/membros/estoque.js?v=9"></script>
-<script src="assets/membros/vendas.js?v=9"></script>
-<script src="assets/membros/compras.js?v=9"></script>
-<script src="assets/membros/caixa.js?v=9"></script>
-<script src="assets/membros/senha.js?v=9"></script>
-<script src="assets/membros/iniciar.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="conteudo.js?v=10"></script>
+<script src="assets/util.js?v=10"></script>
+<script src="assets/api.js?v=10"></script>
+<script src="assets/site.js?v=10"></script>
+<script src="assets/membros/nucleo.js?v=10"></script>
+<script src="assets/membros/fotos.js?v=10"></script>
+<script src="assets/membros/reembolsos.js?v=10"></script>
+<script src="assets/membros/membros.js?v=10"></script>
+<script src="assets/membros/conta.js?v=10"></script>
+<script src="assets/membros/inicio.js?v=10"></script>
+<script src="assets/membros/conteudo-site.js?v=10"></script>
+<script src="assets/membros/eventos.js?v=10"></script>
+<script src="assets/membros/estoque.js?v=10"></script>
+<script src="assets/membros/vendas.js?v=10"></script>
+<script src="assets/membros/compras.js?v=10"></script>
+<script src="assets/membros/caixa.js?v=10"></script>
+<script src="assets/membros/atividades.js?v=10"></script>
+<script src="assets/membros/senha.js?v=10"></script>
+<script src="assets/membros/iniciar.js?v=10"></script>
 </body>
 </html>

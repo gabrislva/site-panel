@@ -2,16 +2,16 @@
 
 /* ---------- Conteúdo do site (Início/Sobre, Eventos, Esportes, Parcerias) ---------- */
 const CMS_PAG = {
-  inicio: { papeis: [PRES, 'Marketing'], nome: 'Páginas Início e Sobre nós', ver: [['Ver Início', 'index.html'], ['Ver Sobre nós', 'sobre.html']],
+  inicio: { papeis: [PRES, diretoria('Marketing')], nome: 'Páginas Início e Sobre nós', ver: [['Ver Início', 'index.html'], ['Ver Sobre nós', 'sobre.html']],
     textos: [['inicio.imagem', 'Foto de capa do Início', 'img'], ['inicio.chamada', 'Chamada (texto pequeno acima do título)'], ['inicio.titulo', 'Título do Início'],
       ['inicio.texto', 'Texto de abertura do Início', 'area'], ['inicio.botaoTexto', 'Texto do botão'], ['inicio.botaoLink', 'Link do botão (ex.: sobre.html)'],
       ['sobre.titulo', 'Título do Sobre nós'], ['sobre.texto', 'Texto de abertura do Sobre nós', 'area']],
     colecoes: ['noticias', 'sobre'] },
-  eventos: { papeis: [PRES, 'Eventos'], nome: 'Página de eventos', ver: [['Ver página', 'eventos.html']],
+  eventos: { papeis: [PRES, diretoria('Eventos')], nome: 'Página de eventos', ver: [['Ver página', 'eventos.html']],
     textos: [['eventos.titulo', 'Título'], ['eventos.texto', 'Texto de abertura', 'area']], colecoes: ['agenda'] },
-  esportes: { papeis: [PRES, 'Esportes'], nome: 'Página de esportes', ver: [['Ver página', 'esportes.html']],
+  esportes: { papeis: [PRES, diretoria('Esportes')], nome: 'Página de esportes', ver: [['Ver página', 'esportes.html']],
     textos: [['esportes.titulo', 'Título'], ['esportes.texto', 'Texto de abertura', 'area']], colecoes: ['treinos', 'resultados'] },
-  parcerias: { papeis: [PRES, 'Comercial'], nome: 'Página de parcerias', ver: [['Ver página', 'parcerias.html']],
+  parcerias: { papeis: [PRES, diretoria('Comercial')], nome: 'Página de parcerias', ver: [['Ver página', 'parcerias.html']],
     textos: [['parcerias.titulo', 'Título'], ['parcerias.texto', 'Texto de abertura', 'area']], colecoes: ['parcerias'] }
 };
 // [chave, rótulo, tipo, obrigatório, opções]

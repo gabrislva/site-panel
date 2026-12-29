@@ -14,7 +14,7 @@ const podeMexer = m => !m.voce && (ehPres() || m.papel !== PRES);
 
 function renderMembros() {
   const q = $('mb-busca').value.trim().toLowerCase(), tb = $('mb-linhas'); tb.innerHTML = '';
-  const lista = membros.filter(m => !q || (m.nome + ' ' + m.email + ' ' + m.papel).toLowerCase().includes(q));
+  const lista = membros.filter(m => !q || (m.nome + ' ' + m.email + ' ' + m.papel + ' ' + (m.area || '')).toLowerCase().includes(q));
   lista.forEach(m => {
     const tr = el('tr'); tr.tabIndex = 0;
     const n = el('td'); const pessoa = el('div', 'pessoa');
@@ -23,6 +23,7 @@ function renderMembros() {
     pessoa.appendChild(nm); n.appendChild(pessoa); tr.appendChild(n);
     tr.appendChild(el('td', '', m.email));
     const pp = el('td'); pp.appendChild(el('span', 'pilula ' + classePapel(m.papel), m.papel)); tr.appendChild(pp);
+    tr.appendChild(el('td', '', m.area || (m.papel === 'Membro' ? 'Sem área' : '—')));
     const at = el('td'); at.appendChild(el('span', 'pilula ' + (m.ativo ? 'st-Aprovado' : 'st-Recusado'), m.ativo ? 'Ativo' : 'Bloqueado')); tr.appendChild(at);
     tr.appendChild(el('td', 'nota', m.ultimoAcesso ? API.dataBR(m.ultimoAcesso) : 'Nunca entrou'));
     const ac = el('td', 'acoes-linha');
@@ -52,19 +53,27 @@ function excluir(m, btn) {
 }
 
 const DICA_PAPEL = {
-  'Membro': 'Pede reembolso e acompanha os próprios pedidos.',
-  'Financeiro': 'Também aprova os pedidos de reembolso pendentes.',
-  'Gestão de Pessoas': 'Também adiciona, edita e exclui membros.',
-  'Marketing': 'Mesmo acesso de Membro.', 'Comercial': 'Mesmo acesso de Membro.', 'Esportes': 'Mesmo acesso de Membro.',
-  'Conselho': 'Mesmo acesso de Membro.', 'Eventos': 'Mesmo acesso de Membro.',
-  'Presidência': 'Acesso total: paga, recusa, pede revisão e gerencia todos os membros.'
+  'Membro': 'Pede reembolso, registra vendas e move as atividades da área dele.',
+  [PRES]: 'Acesso total: paga, recusa, pede revisão e gerencia todos os membros.'
 };
+const DICA_AREA = {
+  'Financeiro': 'aprova reembolsos e cuida de estoque, compras e caixa', 'Gestão de Pessoas': 'gerencia membros e eventos internos',
+  'Marketing': 'edita as páginas Início e Sobre nós', 'Comercial': 'edita a página de parcerias', 'Esportes': 'edita a página de esportes', 'Eventos': 'edita a página de eventos'
+};
+// A área acompanha o cargo: fixa na diretoria, escolhida para Membro e vazia na Presidência
+function ajustarArea() {
+  const papel = $('m-papel').value, area = areaDoCargo(papel), sel = $('m-area');
+  $('m-papel-dica').textContent = area ? 'Cria atividades para qualquer área' + (DICA_AREA[area] ? ' e ' + DICA_AREA[area] : '') + '.' : DICA_PAPEL[papel] || '';
+  sel.disabled = papel !== 'Membro';
+  if (papel !== 'Membro') sel.value = area;
+  $('m-area-dica').textContent = papel === PRES ? 'A Presidência não fica em uma área.' : area ? 'Definida pelo cargo.' : 'A pessoa recebe as atividades desta área.';
+}
 function montarPapeis(atual) {
   const sel = $('m-papel'); sel.innerHTML = '';
   PAPEIS.filter(p => ehPres() || p !== PRES || atual === PRES).forEach(p => { const o = el('option', '', p); o.value = p; sel.appendChild(o); });
   sel.value = atual || 'Membro';
 }
-$('m-papel').addEventListener('input', () => { $('m-papel-dica').textContent = DICA_PAPEL[$('m-papel').value] || ''; });
+$('m-papel').addEventListener('input', ajustarArea);
 
 let fotoNova = null, removerFoto = false;
 function mostrarPreviaFoto(nome, foto) {
@@ -77,7 +86,7 @@ function abrirMembro(m) {
   $('m-nome').value = m ? m.nome : ''; $('m-email').value = m ? m.email : '';
   montarPapeis(m ? m.papel : 'Membro');
   $('m-ativo').value = !m || m.ativo ? 'sim' : 'nao';
-  $('m-papel-dica').textContent = DICA_PAPEL[$('m-papel').value] || '';
+  preencher($('m-area'), AREAS); $('m-area').options[0].textContent = 'Sem área'; $('m-area').value = m && m.area || ''; ajustarArea();
   $('m-senha').value = ''; $('m-foto').value = '';
   $('m-senha-rot').textContent = m ? 'Nova senha (opcional)' : 'Senha';
   $('m-senha-dica').textContent = m ? 'Deixe em branco para manter a senha atual.' : 'A pessoa pode trocar depois em "Minha conta".';
@@ -107,6 +116,7 @@ $('f-membro').addEventListener('submit', async e => {
   const box = $('m-erro'), erro = t => { box.textContent = t; box.hidden = false; };
   box.hidden = true;
   const nome = $('m-nome').value.trim(), email = $('m-email').value.trim(), senha = $('m-senha').value;
+  if (servidorAntigo) return erro(AVISO_SERVIDOR);
   if (!nome) return erro('Informe o nome.');
   if (!$('m-email').checkValidity() || !email) return erro('Confira o e-mail: ele parece incompleto.');
   if (!membroAtual && !senha) return erro('Defina uma senha (ou clique em "Gerar senha").');
@@ -115,7 +125,7 @@ $('f-membro').addEventListener('submit', async e => {
   const b = $('m-salvar'); b.disabled = true; b.textContent = 'Salvando…';
   try {
     await api('mbSalvar', { original: membroAtual ? membroAtual.email : '', nome, email, senha,
-      papel: $('m-papel').value, ativo: $('m-ativo').value === 'sim', enviarEmail: $('m-enviar').checked,
+      papel: $('m-papel').value, area: $('m-area').value, ativo: $('m-ativo').value === 'sim', enviarEmail: $('m-enviar').checked,
       foto: fotoNova ? { tipo: fotoNova.tipo, base64: fotoNova.base64 } : null, removerFoto });
     if (membroAtual && membroAtual.voce) await atualizarMeuPerfil();
     $('dlg-membro').close(); await carregarMembros();

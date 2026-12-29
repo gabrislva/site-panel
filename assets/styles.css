@@ -614,3 +614,34 @@ td.entra { color: var(--sim); }
 .legal > * { max-width: 70ch; }
 .legal h3 { font-size: 1.2rem; margin-top: 14px; }
 .legal ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+
+/* ===================================================================
+   QUADRO DE ATIVIDADES
+   =================================================================== */
+.quadro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .quadro { grid-template-columns: 1fr; } }
+.coluna-atv { background: var(--track); border: var(--borda); border-radius: var(--r-lg); padding: 12px; display: grid; gap: 10px; align-content: start; min-height: 120px; }
+.coluna-atv.alvo { background: var(--red-soft); outline: 2px dashed var(--red); outline-offset: -6px; }
+.coluna-atv > header { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
+.coluna-atv h3 { font-size: 1.1rem; }
+.coluna-atv > .nota { padding: 8px 4px; }
+.cartao-atv { background: #fff; border: var(--borda); border-radius: var(--r-md); box-shadow: var(--sombra-peq); padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.cartao-atv[draggable="true"] { cursor: grab; }
+.cartao-atv.arrastando { opacity: .5; }
+.atv-nome { font: 700 1rem/1.25 var(--font-body); text-align: left; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; overflow-wrap: anywhere; }
+.atv-nome:hover { color: var(--red-dark); text-decoration: underline; }
+.atv-info { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.atv-prazo { font: 500 12px var(--font-mono); color: var(--ink-2); }
+.atv-prazo.vencido { color: var(--red-dark); font-weight: 700; }
+.atv-pessoas { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); min-width: 0; }
+.cartao-atv select { min-height: 40px; padding: 6px 10px; font-size: 14px; }
+.av-desc { white-space: pre-line; overflow-wrap: anywhere; }
+.escolhas { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.escolhas legend { font-weight: 700; font-size: 14px; padding: 0; margin-bottom: 4px; }
+.opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 8px; }
+.opcoes .check { border: 1.5px solid var(--track); border-radius: 12px; padding: 8px 10px; min-width: 0; }
+.opcoes .check:has(input:checked) { border-color: var(--ink); background: var(--red-tint); }
+.opcoes .check input { flex: none; }
+.opcoes .check span { min-width: 0; overflow-wrap: anywhere; }
+.opcoes .check small { display: block; font-weight: 500; color: var(--ink-2); }
+.opcoes.rolagem { max-height: 230px; overflow-y: auto; padding: 2px; }

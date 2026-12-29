@@ -6,8 +6,15 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 
 let token = '', perfil = null, pedidos = [], filtroStatus = 'Pendente', atual = null, rbCfgCarregada = false;
 let correcao = null, manterCorrecao = false, membros = [], membroAtual = null;
-const PRES = 'Presidência', GP = 'Gestão de Pessoas';
-const PAPEIS = ['Membro', 'Financeiro', GP, 'Marketing', 'Comercial', 'Esportes', 'Conselho', 'Eventos', PRES];
+// Áreas e cargos: os mesmos nomes de AREAS e PAPEIS no Code.gs
+const AREAS = ['Financeiro', 'Gestão de Pessoas', 'Marketing', 'Comercial', 'Esportes', 'Conselho', 'Eventos'];
+const diretoria = area => 'Diretoria de ' + area;
+const PRES = 'Presidência', GP = diretoria('Gestão de Pessoas'), FIN = diretoria('Financeiro');
+const PAPEIS = ['Membro', ...AREAS.map(diretoria), PRES];
+const areaDoCargo = papel => AREAS.find(a => diretoria(a) === papel) || '';
+// O Code.gs anterior não informa a área. Enquanto ele estiver publicado, os cargos novos não podem ser gravados.
+let servidorAntigo = false;
+const AVISO_SERVIDOR = 'O servidor está desatualizado. Cole o novo Code.gs no Apps Script, rode a função configurar e publique uma nova versão.';
 try { token = localStorage.getItem('portal-token') || ''; } catch (e) {}
 const guardar = t => { token = t; try { t ? localStorage.setItem('portal-token', t) : localStorage.removeItem('portal-token'); } catch (e) {} };
 
@@ -59,14 +66,17 @@ $('b-sair').addEventListener('click', async () => {
 
 async function abrirPortal() {
   const r = await api('eu');
-  perfil = r.perfil;
+  perfil = r.perfil; servidorAntigo = perfil.area === undefined;
+  if (AREAS.includes(perfil.papel)) perfil.papel = diretoria(perfil.papel);
   filtroStatus = perfil.papel === PRES ? 'Aprovado' : 'Pendente';
   $('tela-login').hidden = true; $('tela-portal').hidden = false;
-  $('p-nome').textContent = perfil.nome || perfil.email; $('p-email').textContent = perfil.email; $('p-papel').textContent = perfil.papel; mostrarMinhaFoto();
+  $('p-nome').textContent = perfil.nome || perfil.email; $('p-email').textContent = perfil.email; $('p-papel').textContent = perfil.papel + (perfil.papel === 'Membro' && perfil.area ? ' · ' + perfil.area : ''); mostrarMinhaFoto();
   $('ola').textContent = 'Olá, ' + (perfil.nome || '').split(' ')[0] + '!';
   document.querySelectorAll('[data-papeis]').forEach(x => { x.hidden = x.dataset.papeis.split(',').indexOf(perfil.papel) < 0; });
   // Mural
   avisos = r.avisos; avisosTodos = false; renderAvisos();
+  $('p-erro').hidden = true;
+  if (servidorAntigo) { $('p-erro').textContent = AVISO_SERVIDOR; $('p-erro').hidden = false; }
   if (!r.reembolsoAtivo) { $('p-erro').textContent = 'O reembolso não está disponível: rode a função configurar no Apps Script.'; $('p-erro').hidden = false; }
   if (podeAprovar()) carregarAprovacao(true);
   rota();
@@ -81,7 +91,7 @@ function renderAvisos() {
 }
 $('avisos-mais').addEventListener('click', () => { avisosTodos = !avisosTodos; renderAvisos(); });
 $('lado-toggle').addEventListener('click', () => { const ab = $('lado').classList.toggle('aberto'); $('lado-toggle').setAttribute('aria-expanded', String(ab)); });
-const podeAprovar = () => perfil && ['Financeiro', PRES].indexOf(perfil.papel) >= 0;
+const podeAprovar = () => perfil && [FIN, PRES].indexOf(perfil.papel) >= 0;
 const ehPres = () => perfil && perfil.papel === PRES;
 const podeGerir = () => perfil && [PRES, GP].indexOf(perfil.papel) >= 0;
 
@@ -102,6 +112,7 @@ function rota() {
   if (aba === 'estoque') carregarItens();
   if (aba === 'compras') { carregarItens(); carregarCompras(); }
   if (aba === 'caixa') carregarCaixa();
+  if (aba === 'atividades') carregarAtividades();
   if (aba === 'eventos') carregarEventos();
   if (aba.indexOf('site-') === 0) carregarCms(aba.slice(5));
   if (aba === 'meus') carregarMeus();

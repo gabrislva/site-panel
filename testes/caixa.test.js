@@ -2,7 +2,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { criarPortal } = require('./planilha-falsa.js');
 
 function montar() {
-  const p = criarPortal(), fin = p.entrar('Financeiro'), pres = p.entrar('Presidência');
+  const p = criarPortal(), fin = p.entrar('Diretoria de Financeiro'), pres = p.entrar('Presidência');
   const { id } = p.ok('itSalvar', { token: fin, nome: 'Caneca', preco: 30, custo: 10, estoque: 10 });
   return { p, fin, pres, id, ver: mes => p.ok('cxListar', { token: fin, mes }) };
 }

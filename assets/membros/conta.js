@@ -6,7 +6,7 @@ function mostrarMinhaFoto() {
   const cf = $('c-foto-prev'); cf.innerHTML = ''; cf.appendChild(avatar(perfil.nome || perfil.email, perfil.foto, 'lg'));
   $('c-foto-rem').hidden = !perfil.foto;
 }
-async function atualizarMeuPerfil() { try { const r = await api('eu'); perfil = r.perfil; mostrarMinhaFoto(); } catch (e) {} }
+async function atualizarMeuPerfil() { try { const r = await api('eu'); perfil = Object.assign(perfil, { nome: r.perfil.nome, foto: r.perfil.foto }); mostrarMinhaFoto(); } catch (e) {} }
 $('c-foto').addEventListener('change', async () => {
   const f = $('c-foto').files[0], box = $('c-foto-aviso'); if (!f) return;
   box.hidden = true;

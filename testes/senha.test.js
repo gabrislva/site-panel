@@ -28,10 +28,10 @@ test('o link vence em 30 minutos e um pedido novo cancela o anterior', () => {
   assert.equal(p.chamar('redefinir', { token: codigo(p.emails[1]), nova: 'novasenha' }).ok, false);
 });
 test('a resposta é igual para quem não tem cadastro ou está bloqueado, e ninguém recebe e-mail', () => {
-  const p = criarPortal(); p.entrar('Membro'); p.entrar('Conselho');
-  p.abas.Membros.d.find(l => l[1] === 'conselho@x.br')[4] = 'Não';
+  const p = criarPortal(); p.entrar('Membro'); p.entrar('Diretoria de Conselho');
+  p.abas.Membros.d.find(l => l[1] === 'diretoriadeconselho@x.br')[4] = 'Não';
   const r = p.ok('esqueci', { email: 'membro@x.br' });
-  assert.deepEqual(p.ok('esqueci', { email: 'ninguem@x.br' }), r); assert.deepEqual(p.ok('esqueci', { email: 'conselho@x.br' }), r);
+  assert.deepEqual(p.ok('esqueci', { email: 'ninguem@x.br' }), r); assert.deepEqual(p.ok('esqueci', { email: 'diretoriadeconselho@x.br' }), r);
   assert.equal(p.emails.length, 1);
 });
 test('no máximo 3 e-mails por pessoa a cada 6 horas', () => {

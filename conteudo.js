@@ -117,9 +117,10 @@ window.CONTEUDO = {
       secoes: [
         { titulo: 'Quais dados usamos e para quê', lista: [
           'Formulário de contato: nome, e-mail, assunto e mensagem, para responder a você.',
-          'Cadastro de membro: nome, e-mail, senha, cargo, foto (opcional) e data do último acesso, para dar acesso à Área do membro.',
+          'Cadastro de membro: nome, e-mail, senha, cargo, área, foto (opcional) e data do último acesso, para dar acesso à Área do membro.',
           'Reembolsos: dados da despesa, comprovante, chave PIX ou dados bancários e histórico do pedido, para analisar, pagar e prestar contas.',
           'Vendas, compras e caixa: quem registrou cada operação, para controlar o estoque e o dinheiro da atlética.',
+          'Atividades: quem criou, quem é responsável e as mudanças de status, para organizar o trabalho e avisar por e-mail.',
           'Eventos internos: presenças, faltas e justificativas, para acompanhar a participação da equipe.'
         ] },
         { titulo: 'Por que podemos usar esses dados', texto: [
@@ -129,6 +130,7 @@ window.CONTEUDO = {
           'Mensagens de contato: quem cuida do e-mail e da planilha da atlética.',
           'Reembolsos, com PIX e comprovantes: a própria pessoa, o Financeiro e a Presidência.',
           'Cadastro e presenças: a própria pessoa, a Gestão de Pessoas e a Presidência.',
+          'Atividades: a Presidência e as diretorias veem todas; os membros veem as da própria área e as que receberam.',
           'Rankings de vendas e de presença: todos os membros com acesso veem nome, foto e resultado.',
           'Fotos de perfil: ficam em um link do Google Drive que abre para qualquer pessoa que tenha o endereço.',
           'Quem administra a planilha e a conta Google da atlética tem acesso técnico a todos os dados guardados nelas.'
@@ -164,7 +166,7 @@ window.CONTEUDO = {
       abertura: 'Ao usar este site e a Área do membro, você concorda com as regras abaixo.',
       secoes: [
         { titulo: 'Para que serve', texto: [
-          'O site divulga as atividades da ATECO UFSC. A Área do membro é uma ferramenta interna para reembolsos, vendas, estoque, caixa, eventos e conteúdo do site.'
+          'O site divulga as atividades da ATECO UFSC. A Área do membro é uma ferramenta interna para atividades, reembolsos, vendas, estoque, caixa, eventos e conteúdo do site.'
         ] },
         { titulo: 'Sua conta', lista: [
           'O acesso é pessoal e criado pela Presidência ou pela Gestão de Pessoas.',

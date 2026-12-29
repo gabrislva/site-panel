@@ -45,12 +45,13 @@ Custo: R$ 0.
    | Aba | O que é |
    |---|---|
    | **Config** | Nome da instituição, **e-mail que recebe o formulário de contato** e **link da Área do membro** (preencha e confira!) |
-   | **Membros** | `Nome · E-mail · Senha · Papel · Ativo · Último acesso · Foto`. Já vem com você na Presidência, com uma senha sorteada, que aparece em **Registro de execução** ao rodar *configurar* |
+   | **Membros** | `Nome · E-mail · Senha · Papel · Ativo · Último acesso · Foto · Área`. Já vem com você na Presidência, com uma senha sorteada, que aparece em **Registro de execução** ao rodar *configurar* |
    | **Avisos** | Mural da Área do membro. Só aparecem os avisos com *Publicado = Sim* |
    | **Contatos** | Cópia de todas as mensagens do formulário de contato |
    | **Reembolsos** | Todos os pedidos de reembolso |
    | **Categorias e projetos** | Listas do formulário de reembolso: categorias na coluna A, projetos/setores na coluna B |
    | **Itens · Vendas · Compras** | Estoque e vendas |
+   | **Atividades** | Quadro de atividades, com responsáveis, status e histórico |
    | **Caixa** | Lançamentos manuais do fluxo de caixa |
    | **Eventos · Presenças** | Eventos internos e lista de presença |
    | **Site · …** (7 abas) | Textos, notícias, Sobre nós, eventos, treinos, resultados e parcerias das páginas públicas |
@@ -68,16 +69,20 @@ A propriedade `REEMBOLSOS_PLANILHA_ID` não é mais usada e pode ser apagada.
 
 > Depois de atualizar o `Code.gs`, rode **configurar** de novo. Ele não apaga nada, só cria o que faltar. Em seguida, vá em **Implantar → Gerenciar implantações → Editar → Nova versão**. Faça isso **antes** de subir os arquivos do site. Nunca escreva senhas nem IDs de planilhas no arquivo que vai para o GitHub.
 
-### Cargos dos membros
+### Cargos e áreas
 
-| Cargo | Pode |
-|---|---|
-| **Membro**, **Marketing**, **Comercial**, **Esportes**, **Conselho**, **Eventos** | Pedir reembolso, acompanhar e corrigir os próprios pedidos |
-| **Financeiro** | + aprovar os pedidos pendentes, cuidar do estoque, das compras e do fluxo de caixa |
-| **Gestão de Pessoas** | + adicionar, editar e excluir membros (menos quem é da Presidência) |
-| **Presidência** | Tudo: pagar, recusar, pedir revisão e gerenciar todos os membros |
+O **cargo** diz o que a pessoa pode fazer. A **área** diz de qual equipe ela participa: Financeiro, Gestão de Pessoas, Marketing, Comercial, Esportes, Conselho ou Eventos.
 
-Ao rodar *configurar*, os nomes antigos são convertidos sozinhos: **Admin → Presidência** e **Aprovador → Financeiro**.
+| Cargo | Área | Pode |
+|---|---|---|
+| **Membro** | Escolhida no cadastro | Pedir reembolso, registrar vendas e mover as atividades da área |
+| **Diretoria de …** (uma por área) | A da diretoria | + criar atividades para qualquer área ou pessoa e ver o panorama financeiro |
+| **Diretoria de Financeiro** | Financeiro | + aprovar reembolsos pendentes, cuidar do estoque, das compras e do fluxo de caixa |
+| **Diretoria de Gestão de Pessoas** | Gestão de Pessoas | + adicionar, editar e excluir membros (menos quem é da Presidência) e cuidar dos eventos internos |
+| **Diretorias de Marketing, Comercial, Esportes e Eventos** | A da diretoria | + editar as próprias páginas do site |
+| **Presidência** | Nenhuma | Tudo |
+
+Ao rodar *configurar*, os cargos antigos são convertidos: **Marketing → Diretoria de Marketing**, e assim por diante; **Admin → Presidência** e **Aprovador → Diretoria de Financeiro**. **Revise a lista depois:** quem tinha o cargo de uma área, mas não é da diretoria, deve passar para **Membro** com a área escolhida.
 
 ### Fluxo do reembolso
 
@@ -96,7 +101,7 @@ Pendente ──(Financeiro aprova)──► Aprovado ──(Presidência)──�
 
 No menu **Membros** da Área do membro:
 
-- **+ Adicionar membro:** foto (opcional), nome, e-mail, cargo e senha. *Gerar senha* cria uma senha aleatória. Deixe marcado "Enviar e-mail" para a pessoa receber o login.
+- **+ Adicionar membro:** foto (opcional), nome, e-mail, cargo, área e senha. *Gerar senha* cria uma senha aleatória. Deixe marcado "Enviar e-mail" para a pessoa receber o login.
 - **Foto:** clique em *Escolher foto*. O site recorta no centro e reduz a imagem sozinho, e ela aparece redondinha ao lado do nome. As fotos ficam na pasta **Portal — Fotos dos membros** do Drive. Cada membro também pode trocar a própria foto em *Minha conta*.
 - **Editar:** clique na pessoa. Para trocar a senha, digite a nova; deixe em branco para manter a atual.
 - **Bloquear:** em *Acesso*, escolha *Bloqueado*. A pessoa não entra mais, mas o histórico dela fica.
@@ -118,7 +123,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=9` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=10` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
@@ -139,6 +144,7 @@ As mensagens chegam no e-mail definido na aba **Config** e ficam registradas na 
 ## Área do membro
 
 - **Início:** mural de avisos no topo (os 3 mais recentes, com *Ver todos*), sua contagem de presenças e faltas, panorama financeiro (menos para o cargo *Membro*), rankings de vendas e de presença e atalhos.
+- **Quadro de atividades:** o que está com cada área e cada pessoa, em três colunas.
 - **Pedir reembolso:** o nome e o e-mail vão automaticamente; as categorias e os projetos vêm da aba *Categorias e projetos*.
 - **Meus pedidos:** status e comentários de cada pedido.
 - **Gerenciar reembolsos:** só para Financeiro e Presidência. Tem filtros, detalhes, histórico e exportação em CSV.
@@ -149,6 +155,24 @@ As mensagens chegam no e-mail definido na aba **Config** e ficam registradas na 
 - **Esqueci minha senha:** na tela de login. A pessoa recebe por e-mail um link que vale 30 minutos e uma vez só, com limite de 3 pedidos a cada 6 horas. Trocar a senha encerra os outros acessos abertos.
 
 A sessão dura 6 horas sem uso. Depois disso, é preciso entrar de novo.
+
+## Quadro de atividades
+
+A Presidência e as diretorias criam atividades para **qualquer** área ou pessoa. O status vai de **Pendente** para **Em andamento** e **Concluída**.
+
+1. Clique em **+ Nova atividade** e preencha nome, descrição e prazo.
+2. Marque as **áreas**, as **pessoas** ou as duas coisas. Cada área recebe um cartão próprio, com status separado. Pessoas de fora das áreas marcadas recebem um cartão à parte.
+3. Para mudar o status, use a lista no cartão ou, no computador, arraste-o para outra coluna.
+
+| Quem | Vê | Muda o status | Edita e exclui |
+|---|---|---|---|
+| **Presidência** | Tudo | Tudo | Tudo |
+| **Diretorias** | Tudo | Da própria área, das que criou e das que recebeu | As que criou. Nas da própria área, escolhe quem da equipe é responsável |
+| **Membro** | Da própria área e as que recebeu | As que vê | Não |
+
+**E-mails:** quando a atividade é criada para uma área, todos os membros ativos dela são avisados. Quem é designado pelo nome recebe um aviso pessoal, também quando é incluído depois. Quem criou não recebe aviso de si mesmo, e pessoas sem área só são avisadas quando designadas pelo nome.
+
+> O Google limita quantos e-mails o script envia por dia, e cada pessoa avisada conta como um. Se a cota acabar, a atividade é criada do mesmo jeito e o quadro informa quantos avisos faltaram. Veja o limite atual em [Cotas do Apps Script](https://developers.google.com/apps-script/guides/services/quotas).
 
 ## Vendas, estoque, compras e panorama financeiro
 
@@ -244,6 +268,7 @@ Com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, rode `npm test` n
 | `valores-e-datas.test.js` | `1.500` vale mil e quinhentos, o dia não vira às 21h e links perigosos são bloqueados |
 | `permissoes.test.js` | O que cada um dos 9 cargos pode fazer em todas as ações do servidor |
 | `senha.test.js` | Senha inicial, *Esqueci minha senha* e encerramento dos outros acessos |
+| `atividades.test.js` | Quem vê, cria e move cada atividade, os e-mails enviados e a conversão de cargos e áreas |
 | `caixa.test.js` | Contas do fluxo de caixa, saldo inicial, cancelamentos e datas |
 
 ## Próximas funções
