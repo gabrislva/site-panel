@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=11">
+<link rel="stylesheet" href="assets/styles.css?v=12">
 </head>
 <body data-pagina="membros">
 <div id="topo"></div>
@@ -342,9 +342,10 @@
       <div class="painel">
         <div class="painel-head" style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap">
           <div style="display:grid;gap:6px"><span class="eyebrow">Gestão de pessoas</span><h2>Membros</h2><p class="nota">Quem pode entrar na Área do membro, o cargo e a foto de cada um.</p></div>
-          <div class="acoes"><button class="btn sec peq" id="mb-atualizar" type="button">Atualizar</button><button class="btn peq" id="mb-novo" type="button">+ Adicionar membro</button></div>
+          <div class="acoes"><button class="btn sec peq" id="mb-email" type="button" data-papeis="Presidência" hidden>Testar e-mails</button><button class="btn sec peq" id="mb-atualizar" type="button">Atualizar</button><button class="btn peq" id="mb-novo" type="button">+ Adicionar membro</button></div>
         </div>
         <div class="filtros"><input id="mb-busca" type="search" placeholder="Buscar por nome, e-mail, cargo ou área" aria-label="Buscar membro"></div>
+        <div id="mb-aviso" class="aviso" hidden role="status"></div>
         <div id="mb-erro" class="aviso erro" hidden role="alert"></div>
         <div class="tabela-wrap">
           <table>
@@ -552,25 +553,25 @@
 </dialog>
 
 <footer id="rodape"></footer>
-<script src="config.js?v=11"></script>
-<script src="conteudo.js?v=11"></script>
-<script src="assets/util.js?v=11"></script>
-<script src="assets/api.js?v=11"></script>
-<script src="assets/site.js?v=11"></script>
-<script src="assets/membros/nucleo.js?v=11"></script>
-<script src="assets/membros/fotos.js?v=11"></script>
-<script src="assets/membros/reembolsos.js?v=11"></script>
-<script src="assets/membros/membros.js?v=11"></script>
-<script src="assets/membros/conta.js?v=11"></script>
-<script src="assets/membros/inicio.js?v=11"></script>
-<script src="assets/membros/conteudo-site.js?v=11"></script>
-<script src="assets/membros/eventos.js?v=11"></script>
-<script src="assets/membros/estoque.js?v=11"></script>
-<script src="assets/membros/vendas.js?v=11"></script>
-<script src="assets/membros/compras.js?v=11"></script>
-<script src="assets/membros/caixa.js?v=11"></script>
-<script src="assets/membros/atividades.js?v=11"></script>
-<script src="assets/membros/senha.js?v=11"></script>
-<script src="assets/membros/iniciar.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="conteudo.js?v=12"></script>
+<script src="assets/util.js?v=12"></script>
+<script src="assets/api.js?v=12"></script>
+<script src="assets/site.js?v=12"></script>
+<script src="assets/membros/nucleo.js?v=12"></script>
+<script src="assets/membros/fotos.js?v=12"></script>
+<script src="assets/membros/reembolsos.js?v=12"></script>
+<script src="assets/membros/membros.js?v=12"></script>
+<script src="assets/membros/conta.js?v=12"></script>
+<script src="assets/membros/inicio.js?v=12"></script>
+<script src="assets/membros/conteudo-site.js?v=12"></script>
+<script src="assets/membros/eventos.js?v=12"></script>
+<script src="assets/membros/estoque.js?v=12"></script>
+<script src="assets/membros/vendas.js?v=12"></script>
+<script src="assets/membros/compras.js?v=12"></script>
+<script src="assets/membros/caixa.js?v=12"></script>
+<script src="assets/membros/atividades.js?v=12"></script>
+<script src="assets/membros/senha.js?v=12"></script>
+<script src="assets/membros/iniciar.js?v=12"></script>
 </body>
 </html>

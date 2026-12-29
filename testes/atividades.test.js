@@ -18,8 +18,8 @@ function montar() {
 test('atividade cai no quadro da área, e cada membro dela recebe um e-mail só seu', () => {
   const { p, quadro, criar, para } = montar();
   const r = criar('pres', { areas: ['Marketing'] });
-  assert.deepEqual(r.avisos, { total: 3, enviados: 3 });
-  assert.match(p.emails[0].body, /Prazo: 10\/01\/2027/); assert.match(p.emails[0].body, /membros\.html#atividades/); assert.match(p.emails[0].body, /Fazer a arte/);
+  assert.deepEqual(r.avisos, { total: 3, enviados: 3, erro: '' });
+  assert.match(p.emails[0].body, /Prazo: 10\/01\/2027/); assert.match(p.emails[0].htmlBody, /10\/01\/2027/); assert.match(p.emails[0].body, /membros\.html#atividades/); assert.match(p.emails[0].body, /Fazer a arte/);
   assert.deepEqual(para(), ['ana: a área Marketing', 'bia: a área Marketing', 'dora: a área Marketing']);
   assert.equal(quadro('ana').atividades[0].status, 'Pendente');
   assert.equal(quadro('caio').atividades.length, 0); assert.equal(quadro('leo').atividades.length, 0);
@@ -61,6 +61,13 @@ test('a diretoria que recebeu escolhe só pessoas da própria área e não muda 
   for (const quem of ['ana', 'esp', 'mkt']) assert.equal(p.chamar('atvExcluir', { token: t[quem], id }).ok, false);
   p.ok('atvExcluir', { token: t.pres, id }); assert.equal(quadro('pres').atividades.length, 0);
 });
+test('cada diretoria vê só a própria área e o que criou; a Presidência vê tudo', () => {
+  const { criar, quadro, p, t } = montar();
+  const [mkt] = criar('pres', { areas: ['Marketing', 'Esportes'] }).ids; criar('esp', { nome: 'Do Edu', areas: ['Financeiro'] });
+  const v = q => quadro(q).atividades.map(a => a.nome + '/' + a.area).sort();
+  assert.deepEqual(v('mkt'), ['Cartaz/Marketing']); assert.deepEqual(v('esp'), ['Cartaz/Esportes', 'Do Edu/Financeiro']); assert.equal(v('pres').length, 3);
+  assert.match(p.chamar('atvSalvar', { token: t.esp, id: mkt, pessoas: [] }).erro, /não encontrada/);
+});
 test('nome, prazo e destino são obrigatórios', () => {
   const { p, t } = montar(), base = { token: t.pres, nome: 'x', prazo: '2026-12-28', areas: ['Marketing'] };
   p.ok('atvSalvar', base); // prazo hoje, às 21h30, ainda vale
@@ -68,7 +75,8 @@ test('nome, prazo e destino são obrigatórios', () => {
 });
 test('sem cota de e-mail a atividade é criada, e o quadro informa quantos avisos faltaram', () => {
   const { p, criar, ids, para } = montar(); p.cota.n = 1;
-  assert.deepEqual(criar('pres', { areas: ['Marketing'], pessoas: ids('Bia') }).avisos, { total: 3, enviados: 1 });
+  const r = criar('pres', { areas: ['Marketing'], pessoas: ids('Bia') }).avisos;
+  assert.equal(r.enviados, 1); assert.equal(r.total, 3); assert.match(r.erro, /limite diário/);
   assert.deepEqual(para(), ['bia: você']);
 });
 test('o quadro não mostra e-mails, e Membro não recebe a lista de pessoas', () => {

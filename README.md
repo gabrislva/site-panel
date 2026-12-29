@@ -53,6 +53,7 @@ Custo: R$ 0.
    | **Reembolsos** | Todos os pedidos de reembolso |
    | **Categorias e projetos** | Listas do formulário de reembolso: categorias na coluna A, projetos/setores na coluna B |
    | **Itens · Vendas · Compras** | Estoque e vendas |
+   | **E-mails** | Registro de cada envio: data, tipo, para quem e se foi enviado, com o motivo quando falha |
    | **Atividades** | Quadro de atividades, com responsáveis, status e histórico |
    | **Caixa** | Lançamentos manuais do fluxo de caixa |
    | **Eventos · Presenças** | Eventos internos e lista de presença |
@@ -125,7 +126,7 @@ O link que vai nos e-mails de boas-vindas e de *Esqueci minha senha* fica na aba
 4. Em **Settings → Pages**, publique a partir da branch principal. O site fica em `https://gabrislva.github.io/site-panel/`.
 5. Se o endereço for outro, corrija o *Link da Área do membro* na aba **Config**.
 
-> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=11` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
+> Ao mudar algum arquivo de `assets/`, aumente o número em `?v=12` nos arquivos `.html`. Sem isso, o navegador pode continuar usando a versão antiga.
 
 ## Editando o conteúdo das páginas
 
@@ -154,7 +155,7 @@ As mensagens chegam no e-mail definido na aba **Config** e ficam registradas na 
 - **Membros:** só para Presidência e Gestão de Pessoas. Serve para adicionar, editar, bloquear e excluir membros, com foto.
 - **Fluxo de caixa:** só para Financeiro e Presidência. Mostra o dinheiro que entrou e saiu de verdade.
 - **Minha conta:** trocar a foto e a senha.
-- **Esqueci minha senha:** na tela de login. A pessoa recebe por e-mail um link que vale 30 minutos e uma vez só, com limite de 3 pedidos a cada 6 horas. Trocar a senha encerra os outros acessos abertos.
+- **Esqueci minha senha:** na tela de login. A pessoa recebe por e-mail um link que vale 30 minutos e uma vez só, com limite de 5 pedidos a cada 6 horas. Trocar a senha encerra os outros acessos abertos.
 
 A sessão dura 6 horas sem uso. Depois disso, é preciso entrar de novo.
 
@@ -169,7 +170,7 @@ A Presidência e as diretorias criam atividades para **qualquer** área ou pesso
 | Quem | Vê | Muda o status | Edita e exclui |
 |---|---|---|---|
 | **Presidência** | Tudo | Tudo | Tudo |
-| **Diretorias** | Tudo | Da própria área, das que criou e das que recebeu | As que criou. Nas da própria área, escolhe quem da equipe é responsável |
+| **Diretorias** | Da própria área, as que criou e as que recebeu | Da própria área, das que criou e das que recebeu | As que criou. Nas da própria área, escolhe quem da equipe é responsável |
 | **Membro** | Da própria área e as que recebeu | As que vê | Não |
 
 **E-mails:** quando a atividade é criada para uma área, todos os membros ativos dela são avisados. Quem é designado pelo nome recebe um aviso pessoal, também quando é incluído depois. Quem criou não recebe aviso de si mesmo, e pessoas sem área só são avisadas quando designadas pelo nome.
@@ -257,6 +258,19 @@ Como funciona:
 - Cada lista (notícias, eventos…) continua vindo do `conteudo.js` **até a primeira vez** que alguém adicionar ou excluir algo nela pelo painel. A partir daí, vale só o que está na planilha. Os **números** do Início, o **Contato** e as **redes** continuam no `conteudo.js`.
 - O site abre com a cópia mais nova entre a do navegador e a de `conteudo-painel.js`, e atualiza sozinho em seguida. Depois de salvar no painel, é só recarregar a página do site.
 
+## E-mails
+
+Todos usam o mesmo visual, com a logo e as cores do site: cadastro, *Esqueci minha senha*, quadro de atividades, reembolsos e contato. Eles saem da conta Google dona do Apps Script, com o *Nome da instituição* da aba **Config** como remetente. Para mudar as palavras, edite `modeloCadastro_`, `modeloSenha_` e `modeloAtividade_` no `Code.gs`.
+
+**Se não chegarem:**
+
+1. Veja a aba **E-mails** da planilha: ela mostra se cada um foi enviado e o motivo quando falha.
+2. No Apps Script, escolha a função **testarEmail**, clique em **Executar** e marque **todas** as permissões. O registro mostra o resultado, e três exemplos chegam no seu e-mail.
+3. Publique uma **Nova versão** e confira no painel, em **Membros → Testar e-mails** (Presidência).
+4. Confira o spam e o *Link da Área do membro* na aba **Config**.
+
+*Esqueci minha senha* só envia para e-mails cadastrados e ativos na aba **Membros**.
+
 ## Privacidade (LGPD) e termos de uso
 
 Os textos ficam em `conteudo.js`, na parte `legal`, e aparecem em `privacidade.html`, com link no rodapé. O texto é genérico de propósito: não cita os serviços usados nem as telas internas. Ao guardar um tipo novo de dado, atualize o texto e a data. Peça para alguém da área jurídica revisar antes de tratar como versão final.
@@ -281,6 +295,7 @@ Com o [Node.js](https://nodejs.org) 20 ou mais novo instalado, rode `npm test` n
 | `permissoes.test.js` | O que cada um dos 9 cargos pode fazer em todas as ações do servidor |
 | `senha.test.js` | Senha inicial, *Esqueci minha senha* e encerramento dos outros acessos |
 | `atividades.test.js` | Quem vê, cria e move cada atividade, os e-mails enviados e a conversão de cargos e áreas |
+| `emails.test.js` | Modelos, registro de envios e mensagens de erro |
 | `velocidade.test.js` | Login em uma chamada, cache de quem está conectado e cópia do conteúdo |
 | `caixa.test.js` | Contas do fluxo de caixa, saldo inicial, cancelamentos e datas |
 

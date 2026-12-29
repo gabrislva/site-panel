@@ -34,10 +34,11 @@ test('a resposta é igual para quem não tem cadastro ou está bloqueado, e ning
   assert.deepEqual(p.ok('esqueci', { email: 'ninguem@x.br' }), r); assert.deepEqual(p.ok('esqueci', { email: 'diretoriadeconselho@x.br' }), r);
   assert.equal(p.emails.length, 1);
 });
-test('no máximo 3 e-mails por pessoa a cada 6 horas', () => {
+test('no máximo 5 e-mails por pessoa a cada 6 horas', () => {
   const p = criarPortal(); p.entrar('Membro');
-  for (let i = 0; i < 6; i++) p.ok('esqueci', { email: 'membro@x.br' });
-  assert.equal(p.emails.length, 3);
+  for (let i = 0; i < 8; i++) p.ok('esqueci', { email: 'membro@x.br' });
+  assert.equal(p.emails.length, 5);
+  assert.match(p.abas['E-mails'].d.at(-1)[3], /muitos pedidos/); assert.equal(p.abas['E-mails'].d.length, 7); // cabeçalho, 5 envios e um aviso
 });
 test('trocar a senha em Minha conta mantém este acesso e derruba os outros', () => {
   const p = criarPortal(), a = p.entrar('Membro'), b = p.entrar('Membro');

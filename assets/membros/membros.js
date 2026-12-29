@@ -7,7 +7,14 @@ async function carregarMembros() {
   try { membros = (await api('mbListar')).membros; jaCarregou.membros = true; renderMembros(); }
   catch (e) { erroAoAtualizar(e, jaCarregou.membros, $('mb-vazio'), $('mb-erro')); }
 }
+function avisoMembros(tipo, t) { const a = $('mb-aviso'); a.className = 'aviso ' + tipo; a.textContent = t; a.hidden = !t; }
 $('mb-atualizar').addEventListener('click', carregarMembros);
+$('mb-email').addEventListener('click', async () => {
+  const b = $('mb-email'); b.disabled = true; b.textContent = 'Enviando…'; avisoMembros('', '');
+  try { const r = await api('emailTeste'); avisoMembros('info', 'Enviamos ' + r.enviados + ' exemplos para ' + r.para + '. Se não chegarem em alguns minutos, confira o spam. Restam ' + r.restam + ' envios hoje.'); }
+  catch (e) { if (!e.sessao) avisoMembros('erro', e.message); }
+  finally { b.disabled = false; b.textContent = 'Testar e-mails'; }
+});
 $('mb-busca').addEventListener('input', renderMembros);
 // A Gestão de Pessoas não mexe em quem é da Presidência
 const podeMexer = m => !m.voce && (ehPres() || m.papel !== PRES);
@@ -124,11 +131,14 @@ $('f-membro').addEventListener('submit', async e => {
   if ($('m-enviar').checked && !senha) return erro('Para enviar o e-mail com o acesso, defina uma nova senha.');
   const b = $('m-salvar'); b.disabled = true; b.textContent = 'Salvando…';
   try {
-    await api('mbSalvar', { original: membroAtual ? membroAtual.email : '', nome, email, senha,
+    const r = await api('mbSalvar', { original: membroAtual ? membroAtual.email : '', nome, email, senha,
       papel: $('m-papel').value, area: $('m-area').value, ativo: $('m-ativo').value === 'sim', enviarEmail: $('m-enviar').checked,
       foto: fotoNova ? { tipo: fotoNova.tipo, base64: fotoNova.base64 } : null, removerFoto });
     if (membroAtual && membroAtual.voce) await atualizarMeuPerfil();
-    $('dlg-membro').close(); await carregarMembros();
+    $('dlg-membro').close();
+    if (r.email) avisoMembros(r.email.enviados ? 'info' : 'erro', r.email.enviados ? 'Cadastro salvo e e-mail enviado para ' + email + '.' : 'O cadastro foi salvo, mas o e-mail não foi enviado. ' + r.email.erro);
+    else avisoMembros('', '');
+    await carregarMembros();
   } catch (err) { if (!err.sessao) erro(err.message); }
   finally { b.disabled = false; b.textContent = 'Salvar'; }
 });

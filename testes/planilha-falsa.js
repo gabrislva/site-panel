@@ -31,6 +31,7 @@ class Aba {
   }
   getDataRange() { return this.getRange(1, 1, Math.max(1, this.getLastRow()), this.largura()); }
   appendRow(v) { const l = this.getLastRow() + 1; v.forEach((x, i) => this.gravar(l, i + 1, x)); }
+  deleteRows(l, n) { this.d.splice(l - 1, n); }
   deleteRow(l) { this.d.splice(l - 1, 1); }
   setColumnWidth() {} setFrozenRows() {}
 }
@@ -60,7 +61,8 @@ function criarPortal(agora = '2026-12-28T21:30:00-03:00') {
     CacheService: { getScriptCache: () => caixaRapida },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     DriveApp: { createFolder: () => pasta, getFolderById: () => pasta, getFileById: () => ({ setTrashed() {} }), Access: {}, Permission: {} },
-    MailApp: { getRemainingDailyQuota: () => cota.n, sendEmail: (para, assunto, corpo) => emails.push(typeof para === 'object' ? para : { to: para, subject: assunto, body: corpo }) },
+    ScriptApp: { requireAllScopes() {}, AuthMode: {} },
+    MailApp: { getRemainingDailyQuota: () => { if (cota.erro) throw new Error(cota.erro); return cota.n; }, sendEmail: m => { if (cota.recusa) throw new Error(cota.recusa); emails.push(m); } },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'pres@ateco.br' }), getScriptTimeZone: () => FUSO },
     ContentService: { createTextOutput: t => ({ setMimeType: () => t }), MimeType: {} },
     Utilities: {

@@ -7,6 +7,7 @@ const FIN = ['Diretoria de Financeiro', 'Presidência'], GP = ['Diretoria de Ges
 const REGRAS = {
   rbListar: FIN, rbAtualizar: FIN, itSalvar: FIN, vdCancelar: FIN, cpRegistrar: FIN, cpListar: FIN, cpAtualizar: FIN,
   cxListar: FIN, cxSalvar: FIN, cxCancelar: FIN, cxInicio: FIN,
+  emailTeste: ['Presidência'],
   mbListar: GP, mbSalvar: GP, mbRemover: GP, evListar: GP, evSalvar: GP, evApagar: GP, evPresencas: GP, evMarcar: GP,
   eu: TODOS, rbConfig: TODOS, rbCriar: TODOS, rbMeus: TODOS, rbReenviar: TODOS, dash: TODOS, itListar: TODOS, vdListar: TODOS, vdRegistrar: TODOS, trocarSenha: TODOS, contaFoto: TODOS,
   atvListar: TODOS, atvSalvar: TODOS, atvStatus: TODOS, atvExcluir: TODOS // o que cada um pode em cada atividade está em atividades.test.js

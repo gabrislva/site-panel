@@ -3,7 +3,7 @@
  * ------------------------------------------------------
  * TUDO em uma planilha só:
  *   Config | Membros | Avisos | Contatos | Reembolsos | Categorias e projetos |
- *   Itens | Vendas | Compras | Caixa | Eventos | Presenças | Atividades |
+ *   Itens | Vendas | Compras | Caixa | Eventos | Presenças | Atividades | E-mails |
  *   Site · Textos | Site · Notícias | Site · Sobre | Site · Eventos | Site · Treinos | Site · Resultados | Site · Parcerias
  *
  * 1) Crie uma planilha nova, abra Extensões > Apps Script e cole este arquivo.
@@ -170,7 +170,7 @@ function configurar() {
 
 /* ------------------------------------------------------------- roteador */
 
-function doGet() { return json_({ ok: true, servico: 'portal', versao: 'rapido-1' }); }
+function doGet() { return json_({ ok: true, servico: 'portal', versao: 'emails-1' }); }
 
 function doPost(e) {
   LIDAS = {}; PLANILHA = null;
@@ -185,6 +185,7 @@ function doPost(e) {
       cpRegistrar: cpRegistrar_, cpListar: cpListar_, cpAtualizar: cpAtualizar_,
       cxListar: cxListar_, cxSalvar: cxSalvar_, cxCancelar: cxCancelar_, cxInicio: cxInicio_,
       atvListar: atvListar_, atvSalvar: atvSalvar_, atvStatus: atvStatus_, atvExcluir: atvExcluir_,
+      emailTeste: emailTeste_,
       evListar: evListar_, evSalvar: evSalvar_, evApagar: evApagar_, evPresencas: evPresencas_, evMarcar: evMarcar_,
       publico: publico_, cmsPagina: cmsPagina_, cmsSalvar: cmsSalvar_, cmsExcluir: cmsExcluir_, cmsTextos: cmsTextos_
     };
@@ -261,10 +262,141 @@ function area_(r) { return areaDe_(papel_(r), r[M.area]); }
 function emailsPorPapel_(papeis) {
   return membros_().filter(x => ativo_(x.r) && papeis.indexOf(papel_(x.r)) >= 0).map(x => String(x.r[M.email]).trim());
 }
+/** Aviso simples (reembolsos): cada linha vira um parágrafo do modelo padrão. */
 function avisar_(para, assunto, corpo) {
-  const lista = (Array.isArray(para) ? para : [para]).filter(Boolean);
-  if (!lista.length) return;
-  try { MailApp.sendEmail(lista.join(','), assunto, corpo); } catch (e) { /* cota de e-mail: segue sem aviso */ }
+  enviarEmails_((Array.isArray(para) ? para : [para]).filter(Boolean).map(e => ({
+    tipo: 'Aviso', para: e, assunto, titulo: assunto, textos: corpo.split(/\n+/).filter(Boolean), botao: { rotulo: 'Abrir a Área do membro', hash: '' }
+  })));
+}
+
+/* ---------- E-mails: envio, modelo visual e registro ---------- */
+
+const ABA_EMAILS = 'E-mails';
+const COL_EMAILS = ['Data', 'Tipo', 'Para', 'Resultado'];
+
+/** Explica o erro do Google em português e diz o que fazer. */
+function erroEmail_(e) {
+  const t = String((e && e.message) || e);
+  if (/permi|authori[sz]|autoriza/i.test(t)) return 'O script não tem permissão para enviar e-mails. No Apps Script, rode a função testarEmail e marque todas as permissões.';
+  if (/too many times|limit|quota|cota|muitas vezes/i.test(t)) return 'O limite diário de e-mails do Google acabou. Ele volta em até 24 horas.';
+  return 'O Google recusou o envio: ' + t.slice(0, 200);
+}
+/** Quantos destinatários ainda cabem hoje, ou o motivo de não dar para enviar. */
+function cotaEmail_() {
+  try { const n = MailApp.getRemainingDailyQuota(); return n > 0 ? { n } : { n: 0, erro: erroEmail_('quota') }; }
+  catch (e) { return { n: 0, erro: erroEmail_(e) }; }
+}
+/** Guarda o resultado de cada envio na aba E-mails (nunca a senha nem o link). */
+function registrarEmails_(linhas) {
+  try {
+    const ss = ss_(); let a = ss.getSheetByName(ABA_EMAILS);
+    if (!a) { a = ss.insertSheet(ABA_EMAILS); a.getRange(1, 1, 1, COL_EMAILS.length).setValues([COL_EMAILS]).setFontWeight('bold').setBackground('#ffe3e6'); a.setFrozenRows(1); }
+    if (a.getLastRow() > 600) a.deleteRows(2, 200);
+    a.getRange(a.getLastRow() + 1, 1, linhas.length, COL_EMAILS.length).setValues(linhas);
+  } catch (e) { console.error('Registro de e-mails: ' + e.message); }
+}
+
+/**
+ * Envia um e-mail por pessoa. Nunca interrompe a ação que pediu o envio: devolve { total, enviados, erro }.
+ * m = { tipo, para, assunto, titulo, saudacao, textos: [], dados: [[rótulo, valor]], botao: { rotulo, hash }, rodape, responderPara }
+ */
+function enviarEmails_(lista) {
+  if (!lista.length) return { total: 0, enviados: 0 };
+  const cfg = lerConfig_(), cota = cotaEmail_(), linhas = [];
+  let enviados = 0, erro = '';
+  lista.forEach(m => {
+    let falha = cota.erro || (enviados >= cota.n ? erroEmail_('quota') : '');
+    if (!falha) {
+      try {
+        const msg = { to: m.para, subject: m.assunto.replace(/\s+/g, ' ').slice(0, 200), body: emailTexto_(m, cfg), htmlBody: emailHtml_(m, cfg), name: cfg.nome };
+        if (m.responderPara) msg.replyTo = m.responderPara;
+        MailApp.sendEmail(msg); enviados++;
+      } catch (e) { falha = erroEmail_(e); }
+    }
+    if (falha) erro = falha;
+    linhas.push([new Date(), m.tipo, m.para, falha ? 'Não enviado: ' + falha : 'Enviado']);
+  });
+  registrarEmails_(linhas);
+  return { total: lista.length, enviados, erro };
+}
+
+function linkPortal_(cfg, hash) { const base = cfg.link.split('#')[0].trim(); return base ? (/^https?:\/\//i.test(base) ? base : 'https://' + base) + (hash || '') : ''; }
+/** Versão sem visual, para programas de e-mail que não mostram HTML. */
+function emailTexto_(m, cfg) {
+  const url = m.botao ? linkPortal_(cfg, m.botao.hash) : '';
+  return [m.saudacao].concat(m.textos || [], [(m.dados || []).map(d => d[0] + ': ' + d[1]).join('\n'), url ? m.botao.rotulo + ':\n' + url : '', m.rodape, cfg.nome]).filter(Boolean).join('\n\n');
+}
+function html_(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\n/g, '<br>'); }
+/** Modelo visual de todos os e-mails, com a identidade do site. Estilos direto nas tags: é o que os programas de e-mail entendem. */
+function emailHtml_(m, cfg) {
+  const url = m.botao ? linkPortal_(cfg, m.botao.hash) : '', logo = linkPortal_(cfg).replace(/[^\/]*$/, '') + 'fotos/logo.png';
+  const fonte = 'font-family:Helvetica,Arial,sans-serif;', p = 'margin:0 0 16px;' + fonte + 'font-size:16px;line-height:1.5;color:#160a0c;';
+  const dados = (m.dados || []).map(d => '<tr><td style="padding:10px 16px;border-bottom:1px solid #f1e7e4;' + fonte + 'font-size:14px;color:#5d4f52;white-space:nowrap;vertical-align:top;">' + html_(d[0]) +
+    '</td><td style="padding:10px 16px;border-bottom:1px solid #f1e7e4;' + fonte + 'font-size:15px;font-weight:bold;color:#160a0c;">' + html_(d[1]) + '</td></tr>').join('');
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#fbf7f2;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf7f2;"><tr><td align="center" style="padding:24px 12px;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:2px solid #160a0c;border-radius:18px;border-collapse:separate;overflow:hidden;">' +
+    '<tr><td style="background:#e5112b;padding:18px 24px;border-bottom:2px solid #160a0c;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
+    (linkPortal_(cfg) ? '<td style="padding-right:12px;"><img src="' + html_(logo) + '" width="44" height="44" alt="" style="display:block;background:#ffffff;border:2px solid #160a0c;border-radius:10px;"></td>' : '') +
+    '<td style="' + fonte + 'font-size:18px;font-weight:bold;color:#ffffff;">' + html_(cfg.nome) + '</td></tr></table></td></tr>' +
+    '<tr><td style="padding:28px 24px 24px;"><h1 style="margin:0 0 18px;' + fonte + 'font-size:25px;line-height:1.2;color:#160a0c;">' + html_(m.titulo) + '</h1>' +
+    (m.saudacao ? '<p style="' + p + '">' + html_(m.saudacao) + '</p>' : '') + (m.textos || []).map(t => '<p style="' + p + '">' + html_(t) + '</p>').join('') +
+    (dados ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;background:#fbf7f2;border:1px solid #f1e7e4;border-radius:12px;border-collapse:separate;">' + dados + '</table>' : '') +
+    (url ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;"><tr><td style="background:#e5112b;border:2px solid #160a0c;border-radius:999px;"><a href="' + html_(url) + '" style="display:inline-block;padding:13px 26px;' + fonte +
+      'font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;">' + html_(m.botao.rotulo) + '</a></td></tr></table>' : '') +
+    (m.rodape ? '<p style="margin:0;' + fonte + 'font-size:14px;line-height:1.5;color:#5d4f52;">' + html_(m.rodape) + '</p>' : '') + '</td></tr></table>' +
+    '<p style="margin:16px 0 0;' + fonte + 'font-size:12px;color:#5d4f52;">Mensagem automática de ' + html_(cfg.nome) + '.</p></td></tr></table></body></html>';
+}
+
+/* Textos de cada e-mail. Para mudar as palavras, edite aqui. */
+const primeiroNome_ = nome => String(nome || '').trim().split(/\s+/)[0] || 'tudo bem';
+function modeloCadastro_(d, cfg) {
+  return {
+    tipo: d.novo ? 'Cadastro' : 'Acesso atualizado', para: d.email, assunto: (d.novo ? 'Seu acesso chegou: ' : 'Seu acesso foi atualizado: ') + cfg.nome,
+    titulo: d.novo ? 'Boas-vindas à equipe!' : 'Seu acesso foi atualizado', saudacao: 'Olá, ' + primeiroNome_(d.nome) + '!',
+    textos: [d.novo ? 'Sua conta na Área do membro está pronta. Use os dados abaixo para entrar.' : 'Os dados do seu acesso à Área do membro mudaram. Use estes a partir de agora.'],
+    dados: [['E-mail', d.email], ['Senha', d.senha], ['Cargo', d.papel]].concat(d.area ? [['Área', d.area]] : []),
+    botao: { rotulo: 'Entrar na Área do membro', hash: '' }, rodape: 'Depois de entrar, troque a senha em "Minha conta". Não compartilhe este e-mail.'
+  };
+}
+function modeloSenha_(d, cfg) {
+  return {
+    tipo: 'Esqueci a senha', para: d.email, assunto: 'Crie sua nova senha: ' + cfg.nome, titulo: 'Vamos criar uma nova senha?', saudacao: 'Olá, ' + primeiroNome_(d.nome) + '!',
+    textos: ['Recebemos um pedido para trocar a senha da sua conta. Clique no botão para escolher a nova.'],
+    botao: { rotulo: 'Criar nova senha', hash: '#redefinir=' + d.token }, rodape: 'O link vale por ' + RESET_MINUTOS + ' minutos e funciona uma vez só. Se não foi você, ignore este e-mail: sua senha continua a mesma.'
+  };
+}
+function modeloAtividade_(d) {
+  return {
+    tipo: 'Atividade', para: d.email, assunto: (d.area ? 'Nova atividade para a área ' + d.area : 'Nova atividade para você') + ': ' + d.atividade,
+    titulo: d.area ? 'Nova atividade para a sua área' : 'Você tem uma nova atividade', saudacao: 'Olá, ' + primeiroNome_(d.nome) + '!',
+    textos: [d.autor + (d.area ? ' designou uma atividade para a área ' + d.area + '.' : ' designou uma atividade para você.')],
+    dados: [['Atividade', d.atividade], ['Prazo', d.prazo.split('-').reverse().join('/')]].concat(d.descricao ? [['Descrição', d.descricao]] : []),
+    botao: { rotulo: 'Abrir o quadro de atividades', hash: '#atividades' }, rodape: 'Mude o status no quadro conforme a atividade avançar.'
+  };
+}
+
+/** Rode no editor do Apps Script se os e-mails não chegarem: pede as permissões que faltam e envia exemplos para você. */
+function testarEmail() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  const eu = Session.getEffectiveUser().getEmail(), r = enviarExemplos_(eu, 'Teste');
+  Logger.log('Conta que envia: ' + eu);
+  Logger.log('Link da Área do membro: ' + (lerConfig_().link || 'VAZIO: preencha na aba Config'));
+  Logger.log(r.erro ? 'NÃO ENVIADO: ' + r.erro : 'Enviados ' + r.enviados + ' exemplos para ' + eu + '. Restam ' + cotaEmail_().n + ' envios hoje. Confira também o spam.');
+}
+function enviarExemplos_(email, nome) {
+  const cfg = lerConfig_(), base = { email, nome };
+  return enviarEmails_([
+    modeloCadastro_(Object.assign({ novo: true, senha: '(exemplo)', papel: 'Membro', area: 'Marketing' }, base), cfg),
+    modeloSenha_(Object.assign({ token: 'exemplo' }, base), cfg),
+    modeloAtividade_(Object.assign({ area: '', autor: cfg.nome, atividade: 'Exemplo de atividade', prazo: hoje_(), descricao: 'Este é um teste do sistema.' }, base))
+  ].map(m => Object.assign(m, { tipo: 'Teste', assunto: '[Teste] ' + m.assunto })));
+}
+/** Botão "Testar e-mails" do painel (Presidência). */
+function emailTeste_(b) {
+  const p = sessao_(b.token, [PRES]), r = enviarExemplos_(p.email, p.nome);
+  if (r.erro) throw new Error(r.erro);
+  return { ok: true, para: p.email, enviados: r.enviados, restam: cotaEmail_().n };
 }
 function perfil_(r) { return { nome: String(r[M.nome] || ''), email: String(r[M.email]).trim().toLowerCase(), papel: papel_(r), area: area_(r), foto: String(r[M.foto] || '') }; }
 
@@ -319,13 +451,9 @@ function contato_(b) {
   aba_(ABAS.contatos).appendRow([new Date(), nome, email, assunto, msg]);
   const cfg = lerConfig_();
   if (cfg.emailContato) {
-    try {
-      MailApp.sendEmail({
-        to: cfg.emailContato, replyTo: email,
-        subject: '[Site] ' + (assunto || 'Nova mensagem de contato') + ' — ' + nome,
-        body: 'Nova mensagem pelo site\n\nNome: ' + nome + '\nE-mail: ' + email + '\nAssunto: ' + (assunto || '—') + '\n\n' + msg + '\n\n(Responda este e-mail para falar direto com a pessoa.)'
-      });
-    } catch (e) { /* cota de e-mail: a mensagem fica registrada na aba Contatos */ }
+    // Se falhar, a mensagem continua registrada na aba Contatos
+    enviarEmails_([{ tipo: 'Contato', para: cfg.emailContato, responderPara: email, assunto: '[Site] ' + (assunto || 'Nova mensagem de contato') + ' — ' + nome, titulo: 'Nova mensagem pelo site',
+      textos: [msg], dados: [['Nome', nome], ['E-mail', email], ['Assunto', assunto || '—']], rodape: 'Responda este e-mail para falar direto com a pessoa.' }]);
   }
   return { ok: true };
 }
@@ -378,30 +506,39 @@ function validarSenha_(s) {
 /* ---------- Esqueci minha senha ---------- */
 
 const RESET_MINUTOS = 30;       // validade do link
-const RESET_POR_EMAIL = 3;      // pedidos por pessoa a cada 6 horas
+const RESET_POR_EMAIL = 5;      // pedidos por pessoa a cada 6 horas
 const RESET_TOTAL = 30;         // pedidos no total a cada 6 horas (protege a cota diária de e-mails)
 
 /** Envia um link temporário. A resposta é sempre a mesma, para não revelar quem tem cadastro. */
 function esqueci_(b) {
   const email = String(b.email || '').trim().toLowerCase();
   if (!emailOk_(email) || email.length > 200) throw new Error('Confira o e-mail: ele parece incompleto.');
+  // Problemas do sistema aparecem para qualquer e-mail, antes de procurar o cadastro: assim não revelam quem é membro
+  const cfg = lerConfig_(), cota = cotaEmail_();
+  if (cota.erro || !linkPortal_(cfg)) {
+    registrarEmails_([[new Date(), 'Esqueci a senha', email, 'Não enviado: ' + (cota.erro || 'preencha "' + P.link + '" na aba Config.')]]);
+    throw new Error('O envio de e-mails está com problema. Peça uma nova senha à diretoria.');
+  }
   const resposta = { ok: true, minutos: RESET_MINUTOS };
   const m = acharMembro_(email);
   if (!m || !ativo_(m.r)) { Utilities.sleep(800); return resposta; }
 
   const cache = CacheService.getScriptCache(), kEmail = 'esq_' + email, kTotal = 'esq_total';
   const nEmail = Number(cache.get(kEmail)) || 0, nTotal = Number(cache.get(kTotal)) || 0;
-  if (nEmail >= RESET_POR_EMAIL || nTotal >= RESET_TOTAL) return resposta;
-  cache.put(kEmail, String(nEmail + 1), 21600); cache.put(kTotal, String(nTotal + 1), 21600);
-
-  const cfg = lerConfig_(), base = cfg.link.split('#')[0];
-  if (!base) { console.error('Esqueci a senha: preencha "' + P.link + '" na aba Config.'); return resposta; }
-  const anterior = cache.get('rse_' + email); if (anterior) cache.remove('rs_' + anterior); // só o último link vale
+  if (nEmail >= RESET_POR_EMAIL || nTotal >= RESET_TOTAL) {
+    if (!cache.get('esq_log_' + email)) { // uma linha só por período
+      cache.put('esq_log_' + email, '1', 21600);
+      registrarEmails_([[new Date(), 'Esqueci a senha', email, 'Não enviado: muitos pedidos em 6 horas. Espere ou defina uma senha em Membros.']]);
+    }
+    return resposta;
+  }
+  const anterior = cache.get('rse_' + email);
   const token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
-  cache.put('rs_' + token, email, RESET_MINUTOS * 60); cache.put('rse_' + email, token, RESET_MINUTOS * 60);
-  avisar_(email, 'Criar nova senha — ' + cfg.nome,
-    'Olá, ' + String(m.r[M.nome] || '').split(' ')[0] + '!\n\nRecebemos um pedido para criar uma nova senha na Área do membro. Abra o link em até ' + RESET_MINUTOS + ' minutos:\n\n' +
-    base + '#redefinir=' + token + '\n\nSe não foi você, ignore este e-mail: sua senha continua a mesma.');
+  cache.put('rs_' + token, email, RESET_MINUTOS * 60);
+  if (!enviarEmails_([modeloSenha_({ email, nome: m.r[M.nome], token }, cfg)]).enviados) { cache.remove('rs_' + token); return resposta; } // falhou: não gasta o limite
+  if (anterior) cache.remove('rs_' + anterior); // só o último link vale
+  cache.put('rse_' + email, token, RESET_MINUTOS * 60);
+  cache.put(kEmail, String(nEmail + 1), 21600); cache.put(kTotal, String(nTotal + 1), 21600);
   return resposta;
 }
 
@@ -694,14 +831,11 @@ function mbSalvar_(b) {
     if (existente && original !== email) atvTrocarEmail_(original, email); // as atividades seguem com a pessoa
     if (existente && original === p.email) guardarSessao_(b.token, atual); // mudou os próprios dados: continua conectado
 
+    let aviso;
     if (b.enviarEmail && senha) {
-      const cfg = lerConfig_();
-      avisar_(email, (existente ? 'Seu acesso foi atualizado — ' : 'Bem-vindo à Área do membro — ') + cfg.nome,
-        'Olá, ' + nome.split(' ')[0] + '!\n\n' + (existente ? 'Seu acesso à Área do membro foi atualizado.' : 'Você agora tem acesso à Área do membro.') +
-        '\n\nCargo: ' + papel + (atual[M.area] && !ehDiretoria_(papel) ? '\nÁrea: ' + atual[M.area] : '') + '\nE-mail: ' + email + '\nSenha: ' + senha + (cfg.link ? '\nLink: ' + cfg.link : '') +
-        '\n\nDepois de entrar, troque a senha em "Minha conta".');
+      aviso = enviarEmails_([modeloCadastro_({ novo: !existente, email, nome, senha, papel, area: ehDiretoria_(papel) ? '' : atual[M.area] }, lerConfig_())]);
     }
-    return { ok: true };
+    return { ok: true, email: aviso };
   } finally { lock.releaseLock(); }
 }
 
@@ -1373,11 +1507,11 @@ function atvPessoas_() {
 
 /** O que a pessoa p pode fazer com a atividade r. */
 function atvPode_(p, r) {
-  const coordena = p.papel === PRES || ehDiretoria_(p.papel), daArea = !!p.area && p.area === String(r[T.area]);
+  const daArea = !!p.area && p.area === String(r[T.area]);
   const editar = p.papel === PRES || (ehDiretoria_(p.papel) && String(r[T.email]).toLowerCase() === p.email);
   const minha = atvEmails_(r).indexOf(p.email) >= 0;
   return {
-    ver: coordena || daArea || minha,
+    ver: editar || daArea || minha,                         // Presidência vê tudo; diretoria, a própria área e o que criou
     mudar: editar || daArea || minha,                       // status
     editar,                                                 // nome, descrição, prazo, responsáveis e excluir
     designar: editar || (ehDiretoria_(p.papel) && daArea)   // a diretoria escolhe quem da área dela faz
@@ -1467,20 +1601,10 @@ function atvSalvar_(b) {
 
 /** Um e-mail por pessoa, para ninguém ver o endereço dos outros. Quem designou não recebe aviso de si mesmo. */
 function atvAvisar_(autor, avisos) {
-  const lista = avisos.filter(a => a.pessoa.email !== autor.email), cfg = lerConfig_(), base = cfg.link.split('#')[0];
-  let cota = 0, enviados = 0; try { cota = MailApp.getRemainingDailyQuota(); } catch (e) { }
   // Se a cota do dia não der para todos, quem foi designado pelo nome vem primeiro
-  lista.sort((a, c) => (a.area ? 1 : 0) - (c.area ? 1 : 0)).forEach(a => {
-    if (enviados >= cota) return;
-    try {
-      MailApp.sendEmail(a.pessoa.email, (a.area ? 'Nova atividade para a área ' + a.area : 'Nova atividade para você') + ': ' + a.dados.nome.replace(/\s+/g, ' '),
-        'Olá, ' + a.pessoa.nome.split(' ')[0] + '!\n\n' + autor.nome + (a.area ? ' designou uma atividade para a sua área, ' + a.area + '.' : ' designou uma atividade para você.') +
-        '\n\nAtividade: ' + a.dados.nome + '\nPrazo: ' + a.dados.prazo.split('-').reverse().join('/') + (a.dados.desc ? '\n\n' + a.dados.desc : '') +
-        '\n\nAcompanhe e mude o status no quadro de atividades' + (base ? ':\n' + base + '#atividades' : ', na Área do membro.'));
-      enviados++;
-    } catch (e) { console.error('Aviso de atividade não enviado: ' + e.message); }
-  });
-  return { total: lista.length, enviados };
+  return enviarEmails_(avisos.filter(a => a.pessoa.email !== autor.email).sort((a, c) => (a.area ? 1 : 0) - (c.area ? 1 : 0)).map(a => modeloAtividade_({
+    email: a.pessoa.email, nome: a.pessoa.nome, area: a.area, autor: autor.nome, atividade: a.dados.nome, prazo: a.dados.prazo, descricao: a.dados.desc
+  })));
 }
 
 function atvStatus_(b) {

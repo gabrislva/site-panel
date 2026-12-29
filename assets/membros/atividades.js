@@ -12,11 +12,12 @@ async function carregarAtividades() {
     quadro = await api('atvListar');
     const f = $('at-area'), antes = f.value; f.innerHTML = '';
     const opc = (v, t) => { const o = el('option', '', t); o.value = v; f.appendChild(o); };
-    opc('', quadro.podeCriar ? 'Todas as áreas' : 'Todas as minhas atividades'); opc('minhas', 'Designadas para mim');
-    if (quadro.podeCriar) quadro.areas.forEach(a => opc(a, a));
+    opc('', ehPres() ? 'Todas as áreas' : 'Todas as atividades'); opc('minhas', 'Designadas para mim');
+    if (quadro.podeCriar) quadro.areas.filter(a => ehPres() || quadro.atividades.some(x => x.area === a)).forEach(a => opc(a, a));
     f.value = [...f.options].some(o => o.value === antes) ? antes : '';
     $('at-novo').hidden = !quadro.podeCriar;
-    $('at-dica').textContent = quadro.podeCriar ? 'Crie atividades para qualquer área ou pessoa. Arraste o cartão ou mude o status nele.'
+    $('at-dica').textContent = ehPres() ? 'Crie atividades para qualquer área ou pessoa. Arraste o cartão ou mude o status nele.'
+      : quadro.podeCriar ? 'Aqui estão as atividades da área ' + quadro.area + ' e as que você criou. Você pode criar para qualquer área ou pessoa.'
       : quadro.area ? 'Atividades da área ' + quadro.area + ' e as designadas para você. Mude o status conforme avançar.'
       : 'Você ainda não tem uma área no cadastro: aqui aparecem só as atividades designadas para você. Peça a área à Gestão de Pessoas.';
     renderQuadro();
@@ -158,8 +159,8 @@ $('f-atv').addEventListener('submit', async e => {
   try {
     const r = await api('atvSalvar', { id: a ? a.id : '', nome: $('af-nome').value, descricao: $('af-desc').value, prazo: $('af-prazo').value, areas, pessoas });
     $('dlg-atv-form').close();
-    const { total, enviados } = r.avisos, feito = a ? 'Atividade salva.' : r.ids.length > 1 ? r.ids.length + ' cartões criados.' : 'Atividade criada.';
-    if (enviados < total) avisoAtv('erro', feito + ' Só ' + enviados + ' de ' + total + ' avisos por e-mail foram enviados: o limite diário do Google pode ter acabado. Avise as outras pessoas.');
+    const { total, enviados, erro: motivo } = r.avisos, feito = a ? 'Atividade salva.' : r.ids.length > 1 ? r.ids.length + ' cartões criados.' : 'Atividade criada.';
+    if (enviados < total) avisoAtv('erro', feito + ' Só ' + enviados + ' de ' + total + ' avisos por e-mail foram enviados. ' + (motivo || '') + ' Avise as outras pessoas.');
     else avisoAtv('info', feito + (total ? ' E-mails enviados: ' + total + '.' : a ? '' : ' Não havia outras pessoas para avisar por e-mail.'));
     await carregarAtividades();
   } catch (err) { if (!err.sessao) erro(err.message); }
