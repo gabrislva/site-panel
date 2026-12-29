@@ -270,7 +270,7 @@ As páginas públicas agora podem ser editadas pela Área do membro, sem mexer n
 
 | Aba do painel | Quem usa | O que edita |
 |---|---|---|
-| **Site: páginas e contato** | Presidência e Marketing | Foto de capa e textos do Início, **notícias** (postar, editar, ocultar, excluir), artigos e galeria de fotos do Sobre nós |
+| **Site: páginas e contato** | Presidência e Marketing | Três telas: **Início**, **Sobre nós** e **Contato e redes**. Capa, cores, textos, botões, ordem das seções, notícias, números, seções livres, linha do tempo, equipe e galeria (várias fotos de uma vez). *Pré-visualizar* mostra a mudança antes de salvar |
 | **Site: Eventos** | Presidência e Eventos | Eventos da página Eventos, com foto. Os que já passaram vão sozinhos para "Eventos anteriores" |
 | **Site: Esportes** | Presidência e Esportes | **Modalidades** (dias, local, foto, inscrições abertas ou fechadas) e **campeonatos** (categoria, datas, foto, resultado) |
 | **Site: Parcerias** | Presidência e Comercial | Parceiros com logo ou foto, texto dos benefícios e link. **Ocultar** tira do site sem apagar |
