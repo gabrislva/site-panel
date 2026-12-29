@@ -349,13 +349,13 @@ function emailHtml_(m, cfg) {
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#fbf7f2;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fbf7f2;"><tr><td align="center" style="padding:24px 12px;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:2px solid #160a0c;border-radius:18px;border-collapse:separate;overflow:hidden;">' +
-    '<tr><td style="background:#e5112b;padding:18px 24px;border-bottom:2px solid #160a0c;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
+    '<tr><td style="background:#a9262b;padding:18px 24px;border-bottom:2px solid #160a0c;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
     (linkPortal_(cfg) ? '<td style="padding-right:12px;"><img src="' + html_(logo) + '" width="44" height="44" alt="" style="display:block;background:#ffffff;border:2px solid #160a0c;border-radius:10px;"></td>' : '') +
     '<td style="' + fonte + 'font-size:18px;font-weight:bold;color:#ffffff;">' + html_(cfg.nome) + '</td></tr></table></td></tr>' +
     '<tr><td style="padding:28px 24px 24px;"><h1 style="margin:0 0 18px;' + fonte + 'font-size:25px;line-height:1.2;color:#160a0c;">' + html_(m.titulo) + '</h1>' +
     (m.saudacao ? '<p style="' + p + '">' + html_(m.saudacao) + '</p>' : '') + (m.textos || []).map(t => '<p style="' + p + '">' + html_(t) + '</p>').join('') +
     (dados ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;background:#fbf7f2;border:1px solid #f1e7e4;border-radius:12px;border-collapse:separate;">' + dados + '</table>' : '') +
-    (url ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;"><tr><td style="background:#e5112b;border:2px solid #160a0c;border-radius:999px;"><a href="' + html_(url) + '" style="display:inline-block;padding:13px 26px;' + fonte +
+    (url ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;"><tr><td style="background:#a9262b;border:2px solid #160a0c;border-radius:999px;"><a href="' + html_(url) + '" style="display:inline-block;padding:13px 26px;' + fonte +
       'font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;">' + html_(m.botao.rotulo) + '</a></td></tr></table>' : '') +
     (m.rodape ? '<p style="margin:0;' + fonte + 'font-size:14px;line-height:1.5;color:#5d4f52;">' + html_(m.rodape) + '</p>' : '') + '</td></tr></table>' +
     '<p style="margin:16px 0 0;' + fonte + 'font-size:12px;color:#5d4f52;">Mensagem automática de ' + html_(cfg.nome) + '.</p></td></tr></table></body></html>';
