@@ -1,11 +1,11 @@
 // Gerado por ferramentas/atualizar-conteudo.js. Não edite: use o painel do site.
 window.CONTEUDO_PAINEL = {
- "em": "2026-12-29T00:55:59.419Z",
+ "em": "2026-12-29T17:25:19.663Z",
  "textos": {
   "inicio.imagem": "https://lh3.googleusercontent.com/d/1Xfs7BcffjnhuAvJK86Z_FlmVA4dXKZ1z=w1600",
   "inicio.chamada": "Bem-vindo(a) ao site da ATECO!",
   "inicio.titulo": "Mais que uma atlética, uma família.",
-  "inicio.texto": "A ATECO é a Associação Atlética de Economia da UFSC, um espaço onde esporte, integração e espírito universitário se encontram. Desde 2014, trabalhamos para tornar a experiência na universidade ainda mais especial, promovendo competições esportivas, eventos, festas e ações que aproximam estudantes e fortalecem nossa comunidade. #CoiceNeles! 🐴❤️",
+  "inicio.texto": "A ATECO é a Associação Atlética de Economia da UFSC, um espaço onde esporte, integração e espírito universitário se encontram.\nDesde 2014, trabalhamos para tornar a experiência na universidade ainda mais especial, promovendo competições esportivas, eventos, festas e ações que aproximam estudantes e fortalecem nossa comunidade.",
   "inicio.botaoTexto": "Conheça a ATECO",
   "inicio.botaoLink": "sobre.html",
   "sobre.titulo": "Desde 2014",
@@ -16,18 +16,25 @@ window.CONTEUDO_PAINEL = {
  "colecoes": {
   "noticias": {
    "ativo": true,
-   "itens": [
-    {
-     "id": "NT-2026-001",
-     "data": "2026-11-12",
-     "titulo": "Novo site no AR!",
-     "resumo": "A primeira atlética a ter um site, e a primeira atlética a concentrar um painel de gestão totalmente próprio. Ateco não é para os fracos!",
-     "imagem": "https://lh3.googleusercontent.com/d/1fTTolnJn1SnBfTpisVAs3k3gbaRXAq3f=w1600",
-     "link": ""
-    }
-   ]
+   "itens": []
   },
   "sobre": {
+   "ativo": false,
+   "itens": []
+  },
+  "numeros": {
+   "ativo": false,
+   "itens": []
+  },
+  "blocos": {
+   "ativo": false,
+   "itens": []
+  },
+  "marcos": {
+   "ativo": false,
+   "itens": []
+  },
+  "equipe": {
    "ativo": false,
    "itens": []
   },
@@ -72,11 +79,22 @@ window.CONTEUDO_PAINEL = {
     }
    ]
   },
-  "treinos": {
-   "ativo": false,
-   "itens": []
+  "modalidades": {
+   "ativo": true,
+   "itens": [
+    {
+     "id": "MD-2026-001",
+     "ordem": 1,
+     "nome": "Basquete",
+     "horario": "terças e quintas",
+     "local": "G1 - CDS",
+     "descricao": "Treinos toda semana",
+     "imagem": "",
+     "inscricoes": "Abertas"
+    }
+   ]
   },
-  "resultados": {
+  "campeonatos": {
    "ativo": false,
    "itens": []
   },
