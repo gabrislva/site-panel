@@ -1,6 +1,6 @@
 // Gerado por ferramentas/atualizar-conteudo.js. Não edite: use o painel do site.
 window.CONTEUDO_PAINEL = {
- "em": "2026-12-29T00:50:00.000Z",
+ "em": "2026-12-29T00:55:59.419Z",
  "textos": {
   "inicio.imagem": "https://lh3.googleusercontent.com/d/1Xfs7BcffjnhuAvJK86Z_FlmVA4dXKZ1z=w1600",
   "inicio.chamada": "Bem-vindo(a) ao site da ATECO!",
@@ -66,7 +66,7 @@ window.CONTEUDO_PAINEL = {
      "data": "2026-11-27",
      "nome": "Recaída ft. ADM e ATACC",
      "local": "Gremio do HU",
-     "descricao": "O HH que une ADM, ATECO e ATACC chega mais uma vez para entregar muita música boa, diversão e encontros que podem render boas histórias!\n 📅 27/11 📍Grêmio do HU  ⏰ 20h",
+     "descricao": "O HH que une ADM, ATECO e ATACC chega mais uma vez para entregar muita música boa, diversão e encontros que podem render boas histórias!\n 📅 27/11 📍Grêmio do HU  ⏰ 20h",
      "imagem": "https://lh3.googleusercontent.com/d/1wmDMZwrDpBE6esFNwtm2StHFjQoIgTOS=w1600",
      "link": "https://www.instagram.com/p/DfqSCy_BF9l/"
     }
